@@ -5,10 +5,12 @@
 <link rel="stylesheet" href="shared/theme.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:15px system-ui,"Roboto",sans-serif}
+html{background:var(--bg)}
+/* fond de page sur html seulement : un fond sur body recouvrirait le fond animé (#wall, z-index -1) */
+html,body{height:100%;margin:0;overflow:hidden;color:var(--tx);font:15px system-ui,"Roboto",sans-serif}
 #wall{position:fixed;inset:0;z-index:-1;overflow:hidden}
 #wall .wcv{position:absolute;inset:0;width:100%;height:100%;display:block}
-main{height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:20px;padding:max(8vh,40px) 18px 28px}
+main{height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:20px;padding:max(7vh,44px) 18px 24px}
 .logo{width:min(230px,58vw);filter:drop-shadow(0 0 calc(18px + var(--beat,0) * 24px) var(--gl));animation:in .6s cubic-bezier(.2,.8,.2,1)}
 #clock{text-align:center;margin-top:-6px}
 #clock b{display:block;font-size:46px;font-weight:300;letter-spacing:-1px}
@@ -20,11 +22,11 @@ form:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,
 #q::placeholder{color:var(--dim)}
 .go{width:40px;height:40px;border:0;border-radius:50%;background:var(--ac);color:var(--bg);display:grid;place-items:center}
 .go svg{width:19px;height:19px}
-#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;width:100%;max-width:420px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:16px 4px;width:100%;max-width:440px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--tx);font-size:12px;text-decoration:none;border:0;background:none;font-family:inherit}
 .ic{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 88%,transparent);overflow:hidden;font-size:20px;color:var(--dim)}
 .ic img{width:28px;height:28px;object-fit:contain}
-.nm{max-width:76px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nm{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .fx .nm{text-shadow:0 1px 8px #000}
 .tile:active .ic{transform:scale(.92)}
 #player{display:none;align-items:center;gap:12px;width:100%;max-width:420px;padding:10px 10px 10px 16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg2) 85%,transparent);backdrop-filter:blur(8px)}
@@ -40,10 +42,17 @@ form:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,
 .playing .eq i{animation:eq .8s ease-in-out infinite alternate}
 .eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.55s!important}
 @keyframes eq{to{height:100%}}
-#themes{display:flex;gap:8px;overflow-x:auto;width:100%;max-width:560px;padding:2px 2px 6px;scrollbar-width:none}
-#themes::-webkit-scrollbar{display:none}
-#themes button{flex:none;padding:9px 15px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--bg2) 85%,transparent);color:var(--tx);font:inherit;font-size:13px}
-#themes button.on{border-color:var(--ac);color:var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--gl) 50%,transparent)}
+#themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:440px}
+.pv{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pv[data-v=dark]{background:radial-gradient(circle at 50% 35%,#a9c8ff55,transparent 60%),#101114}
+.pv[data-v=light]{background:radial-gradient(circle at 50% 35%,#4d7cff33,transparent 60%),#f4f6f9}
+.pv[data-v=tron]{background:linear-gradient(transparent 58%,#00e5ff 58% 62%,transparent 62%),repeating-linear-gradient(90deg,transparent 0 8px,#00e5ff66 8px 9px) 0 100%/100% 40% no-repeat,#000}
+.pv[data-v=matrix]{background:repeating-linear-gradient(90deg,transparent 0 6px,#1cff5b88 6px 8px,transparent 8px 13px),linear-gradient(#1cff5b33,#000);background-color:#000}
+.pv[data-v=outrun]{background:radial-gradient(circle at 50% 62%,#ffd65a 0 22%,transparent 23%),linear-gradient(#0b0221,#7a1068 55%,#ff3d8b 62%,#1a0430 62%)}
+#themes button{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:4px 0;border:0;background:none;color:var(--dim);font:inherit;font-size:12px}
+#themes button.on{color:var(--tx)}
+#themes button.on .pv{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent),0 0 16px var(--gl);transform:scale(1.06)}
+#themes button:active .pv{transform:scale(.92)}
 #stat{color:var(--dim);font-size:12px;text-align:center}
 .fx #stat{text-shadow:0 1px 8px #000}
 dialog{width:min(340px,90vw);padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--tx)}
@@ -60,7 +69,7 @@ dialog input{width:100%;margin-bottom:10px;padding:12px;border:1px solid var(--l
 </style>
 <body>
 <div id="wall"></div>
-<button id="gear" aria-label="Réglages" onclick="location.href='nx:settings'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg></button>
+<button id="gear" aria-label="Réglages" onclick="location.href='nx:settings'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <main>
   <img class="logo" src="shared/logo.png" alt="Nitroxyde">
   <div id="clock"><b id="ck"></b><span id="dt"></span></div>
@@ -106,7 +115,8 @@ function render(s) {
   document.body.classList.toggle('fx', !!want && want !== 'spectre');
   $('tiles').replaceChildren(...(s.shortcuts || []).slice(0, 15).map(tile),
     h('button', { className: 'tile', onclick: () => { $('an').value = ''; $('au').value = ''; $('add').showModal(); } }, h('span', { className: 'ic', textContent: '+' }), h('span', { className: 'nm', textContent: 'Ajouter' })));
-  $('themes').replaceChildren(...(s.themes || []).map(([id, n]) => h('button', { className: id === s.theme ? 'on' : '', textContent: n, onclick: () => id !== s.theme && nx('theme', { id }) })));
+  $('themes').replaceChildren(...(s.themes || []).map(([id, n]) => { const pv = h('span', { className: 'pv' }); pv.dataset.v = id;
+    return h('button', { className: id === s.theme ? 'on' : '', title: n, onclick: () => id !== s.theme && nx('theme', { id }) }, pv, n.split(' ·')[0]); }));
   const m = s.music || {};
   $('player').classList.toggle('on', !!m.has);
   $('player').classList.toggle('playing', !!m.playing);

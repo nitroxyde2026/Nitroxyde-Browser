@@ -13,6 +13,7 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -30,6 +31,7 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -62,6 +64,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewFeature;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -91,7 +97,7 @@ public class MainActivity extends Activity implements Music.Listener {
         { "startpage", "Startpage", "https://www.startpage.com/do/search?q=" }, { "qwant", "Qwant", "https://www.qwant.com/?q=" } };
     static final String SITE = "https://www.nitroxyde.fr";
 
-    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop; }
+    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop; Bitmap icon, thumb; }
 
     Store store;
     Music music;
@@ -104,6 +110,9 @@ public class MainActivity extends Activity implements Music.Listener {
     final ExecutorService bg = Executors.newSingleThreadExecutor();
 
     LinearLayout root, bar, urlBox, findBar, sugBox;
+    FrameLayout top;
+    SwipeRefreshLayout refresh;
+    final TabGrid grid = new TabGrid(this);
     FrameLayout webHost, fullHost;
     EditText url, findText;
     TextView tabsBtn, findCount;
@@ -193,6 +202,7 @@ public class MainActivity extends Activity implements Music.Listener {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         if (intro != null) { endIntro(); return; }
+        if (grid.isOpen()) { grid.hide(); return; }
         if (customView != null) { hideCustom(); return; }
         if (sugBox.getVisibility() == View.VISIBLE || url.hasFocus()) { url.clearFocus(); hideKeyboard(url); return; }
         if (findBar.getVisibility() == View.VISIBLE) { closeFind(); return; }
@@ -223,7 +233,12 @@ public class MainActivity extends Activity implements Music.Listener {
         // Zone des pages : la page, et par-dessus (en bas) les suggestions de la barre d'adresse
         FrameLayout pageArea = new FrameLayout(this);
         webHost = new FrameLayout(this);
-        pageArea.addView(webHost, new FrameLayout.LayoutParams(-1, -1));
+        refresh = new SwipeRefreshLayout(this);
+        refresh.addView(webHost, new ViewGroup.LayoutParams(-1, -1));
+        refresh.setOnRefreshListener(() -> { WebView w = web(); if (w != null) { buzz(refresh); w.reload(); } else refresh.setRefreshing(false); });
+        // seulement en haut d'une page web (pas sur le nouvel onglet ni les réglages)
+        refresh.setOnChildScrollUpCallback((p, ch) -> { WebView w = web(); String u = w == null ? null : w.getUrl(); return u == null || u.startsWith(ASSETS) || w.getScrollY() > 0 || w.canScrollVertically(-1); });
+        pageArea.addView(refresh, new FrameLayout.LayoutParams(-1, -1));
         sugBox = new LinearLayout(this);
         sugBox.setOrientation(LinearLayout.VERTICAL);
         sugBox.setPadding(0, dp(6), 0, dp(4));
@@ -267,7 +282,13 @@ public class MainActivity extends Activity implements Music.Listener {
         progress.setScaleX(0);
         root.addView(progress, new LinearLayout.LayoutParams(-1, dp(2)));
 
-        bar = new LinearLayout(this);
+        SwipeBar sbar = new SwipeBar(this);
+        sbar.listener = new SwipeBar.Listener() {
+            public boolean canSwipe() { return tabs.size() > 1 && !url.hasFocus() && !grid.isOpen(); }
+            public void onDrag(float dx) { webHost.setTranslationX(dx * .6f); webHost.setAlpha(1 - Math.min(.5f, Math.abs(dx) / Math.max(1, webHost.getWidth()))); }
+            public void onRelease(float dx, float vx) { swipeTab(dx, vx); }
+        };
+        bar = sbar;
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4), dp(6), dp(4), dp(6));
@@ -287,7 +308,7 @@ public class MainActivity extends Activity implements Music.Listener {
         url.setSingleLine(true);
         url.setBackground(null);
         url.setTextSize(15);
-        url.setHint("Rechercher ou saisir une adresse");
+        url.setHint("Recherche ou adresse");
         url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         url.setImeOptions(EditorInfo.IME_ACTION_GO);
         url.setSelectAllOnFocus(true);
@@ -325,8 +346,8 @@ public class MainActivity extends Activity implements Music.Listener {
         tabsBtn.setTypeface(Typeface.DEFAULT_BOLD);
         tabsBtn.setTextSize(13);
         tabsBtn.setContentDescription("Onglets");
-        tabsBtn.setOnClickListener(v -> showTabs());
-        tabsBtn.setOnLongClickListener(v -> { openTab(NEWTAB, true); toast("Nouvel onglet"); return true; });
+        tabsBtn.setOnClickListener(v -> { buzz(v); grid.show(); });
+        tabsBtn.setOnLongClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); openTab(NEWTAB, true); toast("Nouvel onglet"); return true; });
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(dp(28), dp(28));
         tlp.setMargins(dp(8), 0, dp(8), 0);
         bar.addView(tabsBtn, tlp);
@@ -337,7 +358,7 @@ public class MainActivity extends Activity implements Music.Listener {
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         // Plein écran (vidéos) et intro des thèmes spéciaux : par-dessus tout
-        FrameLayout top = new FrameLayout(this);
+        top = new FrameLayout(this);
         top.addView(root, new FrameLayout.LayoutParams(-1, -1));
         fullHost = new FrameLayout(this);
         fullHost.setBackgroundColor(Color.BLACK);
@@ -353,6 +374,8 @@ public class MainActivity extends Activity implements Music.Listener {
         bar.setBackgroundColor(th.bar);
         findBar.setBackgroundColor(th.bar);
         progress.setBackgroundColor(th.ac);
+        refresh.setColorSchemeColors(th.ac);
+        refresh.setProgressBackgroundColorSchemeColor(th.bar);
         GradientDrawable sb = new GradientDrawable();
         sb.setColor(th.bar);
         sb.setCornerRadii(new float[] { dp(18), dp(18), dp(18), dp(18), 0, 0, 0, 0 });
@@ -416,6 +439,7 @@ public class MainActivity extends Activity implements Music.Listener {
 
     void select(int i) {
         if (i < 0 || i >= tabs.size()) return;
+        if (i != cur) captureThumb(cur);
         cur = i;
         webHost.removeAllViews();
         WebView wv = tabs.get(i).wv;
@@ -439,52 +463,38 @@ public class MainActivity extends Activity implements Music.Listener {
 
     void updateTabsCount() { tabsBtn.setText(tabs.size() > 99 ? "99+" : String.valueOf(tabs.size())); }
 
-    /** Liste des onglets : toucher pour y aller, croix pour fermer */
-    void showTabs() {
-        AlertDialog[] dlg = new AlertDialog[1];
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(8), dp(8), dp(8), dp(8));
-        for (int i = 0; i < tabs.size(); i++) {
-            final int idx = i;
-            Tab t = tabs.get(i);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(14), dp(6), dp(4), dp(6));
-            GradientDrawable bgd = new GradientDrawable();
-            bgd.setCornerRadius(dp(14));
-            bgd.setColor(i == cur ? withAlpha(th.ac, 40) : withAlpha(th.tx, 12));
-            if (i == cur) bgd.setStroke(dp(1), th.ac);
-            row.setBackground(bgd);
-            LinearLayout txt = new LinearLayout(this);
-            txt.setOrientation(LinearLayout.VERTICAL);
-            TextView a = new TextView(this), b = new TextView(this);
-            String u = t.wv.getUrl();
-            boolean local = u == null || u.startsWith(ASSETS);
-            a.setText(local ? (u != null && u.startsWith(SETTINGS) ? "Réglages" : "Nouvel onglet") : TextUtils.isEmpty(t.title) ? u : t.title);
-            a.setTextColor(th.tx); a.setTextSize(15); a.setSingleLine(true); a.setEllipsize(TextUtils.TruncateAt.END);
-            b.setText(local ? "Nitroxyde" : host(u));
-            b.setTextColor(th.dim); b.setTextSize(12); b.setSingleLine(true); b.setEllipsize(TextUtils.TruncateAt.END);
-            txt.addView(a); txt.addView(b);
-            row.addView(txt, new LinearLayout.LayoutParams(0, -2, 1f));
-            ImageButton x = iconButton(R.drawable.ic_close, "Fermer l'onglet");
-            x.setColorFilter(th.dim);
-            x.setOnClickListener(v -> { dlg[0].dismiss(); closeTab(idx); if (tabs.size() > 1) showTabs(); });
-            row.addView(x);
-            row.setOnClickListener(v -> { select(idx); dlg[0].dismiss(); });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.setMargins(0, 0, 0, dp(6));
-            list.addView(row, lp);
-        }
-        ScrollView sv = new ScrollView(this);
-        sv.addView(list);
-        AlertDialog.Builder b = dialog().setTitle(tabs.size() + (tabs.size() > 1 ? " onglets" : " onglet")).setView(sv)
-                .setPositiveButton("Nouvel onglet", (d, w) -> openTab(NEWTAB, true));
-        if (tabs.size() > 1) b.setNeutralButton("Tout fermer", (d, w) -> { while (tabs.size() > 1) closeTab(tabs.size() - 1); closeTab(0); });
-        dlg[0] = b.show();
-        sv.post(() -> { View r = list.getChildAt(cur); if (r != null) sv.scrollTo(0, Math.max(0, r.getTop() - dp(40))); });   // l'onglet ouvert visible
+    /** Glissement sur la barre du bas : onglet suivant (vers la gauche) ou précédent (vers la droite) */
+    void swipeTab(float dx, float vx) {
+        int W = Math.max(1, webHost.getWidth());
+        int dir = dx < -W * .22f || vx < -1800 ? 1 : dx > W * .22f || vx > 1800 ? -1 : 0, target = cur + dir;
+        if (dir == 0 || target < 0 || target >= tabs.size()) { webHost.animate().translationX(0).alpha(1).setDuration(180).start(); return; }
+        buzz(bar);
+        webHost.animate().translationX(-dir * W).alpha(0).setDuration(130).withEndAction(() -> {
+                select(target);
+                webHost.setTranslationX(dir * W * .35f);
+                webHost.animate().translationX(0).alpha(1).setDuration(200).start();
+        }).start();
     }
+
+    /** Aperçu de la page pour la grille des onglets (40 % de la taille, 16 bits : peu de mémoire) */
+    void captureThumb(int i) {
+        if (i < 0 || i >= tabs.size()) return;
+        WebView w = tabs.get(i).wv;
+        int W = w.getWidth(), H = w.getHeight();
+        if (W == 0 || H == 0) return;
+        try {
+            Bitmap b = Bitmap.createBitmap(Math.round(W * .4f), Math.round(H * .4f), Bitmap.Config.RGB_565);
+            Canvas cv = new Canvas(b);
+            cv.scale(.4f, .4f);
+            cv.translate(-w.getScrollX(), -w.getScrollY());
+            w.draw(cv);
+            tabs.get(i).thumb = b;
+        } catch (Throwable ignored) { }
+    }
+
+    void closeAll() { while (tabs.size() > 1) closeTab(tabs.size() - 1); closeTab(0); }
+
+    void buzz(View v) { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
 
     AlertDialog.Builder dialog() {
         return new AlertDialog.Builder(this, th.light ? android.R.style.Theme_Material_Light_Dialog_Alert : android.R.style.Theme_Material_Dialog_Alert);
@@ -536,6 +546,8 @@ public class MainActivity extends Activity implements Music.Listener {
                     if (view == web()) { progress.animate().cancel(); progress.setScaleX(.08f); progress.setAlpha(1); showUrl(); closeFind(); }
                 }
                 @Override public void onPageFinished(WebView view, String u) {
+                    refresh.setRefreshing(false);
+                    if (view == web()) ui.postDelayed(() -> { if (view == web()) captureThumb(cur); }, 900);
                     if (view == web()) { progress.animate().cancel(); progress.animate().scaleX(1).alpha(0).setDuration(300).withEndAction(() -> progress.setScaleX(0)).start(); showUrl(); }
                     if (u != null && u.startsWith("http")) store.addHistory(view.getTitle(), u);
                 }
@@ -543,6 +555,7 @@ public class MainActivity extends Activity implements Music.Listener {
 
         wv.setWebChromeClient(new WebChromeClient() {
                 @Override public void onProgressChanged(WebView view, int p) { if (view == web() && p < 100) { progress.setAlpha(1); progress.animate().scaleX(Math.max(.08f, p / 100f)).setDuration(150).start(); } }
+                @Override public void onReceivedIcon(WebView view, Bitmap icon) { t.icon = icon; }
                 @Override public void onReceivedTitle(WebView view, String title) {
                     t.title = title;
                     String u = view.getUrl();
@@ -584,7 +597,8 @@ public class MainActivity extends Activity implements Music.Listener {
     void applySiteSettings(WebView wv) {
         WebSettings s = wv.getSettings();
         s.setTextZoom(store.num("zoom", 100));
-        if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(store.bool("dark", false) && !th.light);
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, store.bool("dark", false) && !th.light);
+        s.setSafeBrowsingEnabled(true);   // Google Safe Browsing : alerte sur les sites de hameçonnage et de logiciels malveillants
         CookieManager.getInstance().setAcceptThirdPartyCookies(wv, !store.bool("cookies3", false));
     }
 
@@ -667,7 +681,7 @@ public class MainActivity extends Activity implements Music.Listener {
         String u = w == null ? null : w.getUrl();
         boolean local = u == null || u.startsWith(ASSETS);
         url.setText(local ? "" : host(u));
-        url.setHint(u != null && u.startsWith(SETTINGS) ? "Réglages" : "Rechercher ou saisir une adresse");
+        url.setHint(u != null && u.startsWith(SETTINGS) ? "Réglages" : "Recherche ou adresse");
         lockIcon.setImageResource(local ? R.drawable.ic_shield : R.drawable.ic_lock);
         lockIcon.setColorFilter(local ? th.ac : u.startsWith("https") ? th.dim : Color.parseColor("#ff8a8a"));
     }
@@ -789,7 +803,7 @@ public class MainActivity extends Activity implements Music.Listener {
             o.put("anim", store.bool("anim", true)).put("blocked", Blocker.blocked).put("version", Updater.installed(this));
             o.put("shortcuts", store.shortcuts());
             o.put("musicStart", store.bool("musicStart", false)).put("adblock", adblock).put("suggest", store.bool("suggest", true));
-            o.put("cookies3", store.bool("cookies3", false)).put("dark", store.bool("dark", false)).put("darkOk", Build.VERSION.SDK_INT >= 33).put("zoom", store.num("zoom", 100));
+            o.put("cookies3", store.bool("cookies3", false)).put("dark", store.bool("dark", false)).put("darkOk", WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)).put("zoom", store.num("zoom", 100));
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             o.put("notifs", nm == null || nm.areNotificationsEnabled());
             JSONObject m = new JSONObject();

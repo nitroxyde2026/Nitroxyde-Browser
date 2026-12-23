@@ -63,3 +63,10 @@ tasks.register('copierFichiersPartages', Copy) {
     from("$nav/themes") { include '*/*.mp3', '*/*.ogg', '*/*.m4a'; into 'themes' }
 }
 tasks.named('preBuild') { dependsOn 'copierFichiersPartages' }
+
+dependencies {
+    // Fonctions avancées de WebView (assombrissement des sites sur plus de téléphones, injection de scripts)
+    implementation 'androidx.webkit:webkit:1.18.0'
+    // Tirer vers le bas pour actualiser
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+}
