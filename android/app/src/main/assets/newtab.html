@@ -54,9 +54,13 @@ dialog input{width:100%;margin-bottom:10px;padding:12px;border:1px solid var(--l
 .acts button{padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg3);color:var(--tx);font:inherit}
 .acts button[value=ok]{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
+#gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--bg2) 80%,transparent);color:var(--tx);backdrop-filter:blur(8px)}
+#gear svg{width:21px;height:21px}
+#gear:active{transform:rotate(60deg)}
 </style>
 <body>
 <div id="wall"></div>
+<button id="gear" aria-label="Réglages" onclick="location.href='nx:settings'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg></button>
 <main>
   <img class="logo" src="shared/logo.png" alt="Nitroxyde">
   <div id="clock"><b id="ck"></b><span id="dt"></span></div>

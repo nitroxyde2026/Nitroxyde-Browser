@@ -1,0 +1,1 @@
+Mises à jour automatiques : notification Windows dès qu'une version sort, installation en un clic avec progression dans la barre des tâches.

@@ -1,0 +1,53 @@
+name: Publier l'application Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/app/version.properties']
+
+permissions:
+  contents: write
+
+concurrency: publier-android
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Clé de signature (secrets du dépôt)
+        env:
+          NX_KEYSTORE_B64: ${{ secrets.NX_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$NX_KEYSTORE_B64" ]; then echo "Secret NX_KEYSTORE_B64 manquant : l'APK ne pourrait pas mettre à jour les applis installées."; exit 1; fi
+          echo "$NX_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/nitroxyde.jks"
+
+      - name: Construire l'APK signé
+        working-directory: android
+        env:
+          NX_KEYSTORE: ${{ runner.temp }}/nitroxyde.jks
+          NX_KEYSTORE_PASS: ${{ secrets.NX_KEYSTORE_PASS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --console=plain
+
+      - name: Vérifier la signature
+        run: |
+          APK=$(ls android/app/build/outputs/apk/release/*.apk)
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$APK" | head -3
+
+      - name: Publier la Release et mettre à jour version.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node android/outils/release-android.js

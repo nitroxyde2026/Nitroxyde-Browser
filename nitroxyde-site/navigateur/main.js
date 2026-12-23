@@ -29,6 +29,9 @@ const vpn = require('./vpn');
 const passwords = require('./passwords');
 const popup = require('./popup');
 
+// Identité Windows (même valeur que l'appId de l'installateur) : notifications système, épingle de la barre des tâches
+if (process.platform === 'win32') app.setAppUserModelId('fr.nitroxyde.navigation');
+
 // Rendu GPU : animations plus fluides, moins de charge CPU
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('enable-zero-copy');

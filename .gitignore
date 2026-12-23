@@ -6,6 +6,3 @@ android/local.properties
 android/signature.properties
 *.jks
 *.keystore
-# Musiques protégées : gardées en local, pas distribuées publiquement
-nitroxyde-site/navigateur/themes/matrix/*.mp3
-nitroxyde-site/navigateur/themes/outrun/*.mp3

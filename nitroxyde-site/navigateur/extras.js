@@ -698,52 +698,87 @@ async function translate({ text, from, to }) {
 }
 
 // ---- Mises à jour : version.json sur nitroxyde.fr (écrit par la publication GitHub) ----
-// Au démarrage puis toutes les 6 h, le navigateur compare sa version à celle du site. S'il y a plus récent,
-// « Mettre à jour » télécharge l'installateur depuis GitHub Releases, vérifie son empreinte SHA-256,
+// Vérifiée au démarrage, toutes les 30 min et au retour sur la fenêtre (au plus toutes les 30 min). S'il y a plus récent :
+// notification Windows (visible même navigateur réduit) + notification dans le navigateur. « Mettre à jour » télécharge
+// l'installateur depuis GitHub Releases (progression dans la barre des tâches), vérifie son empreinte SHA-256,
 // l'installe en silencieux par-dessus la version actuelle (réglages et données gardés) puis relance Nitroxyde.
 const cmpV = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
-let updating = false;
+const REMIND = 24 * 3600000;   // « Plus tard » : rappel le lendemain
+let updating = false, offered = '', lastCheck = 0, osNote = null;
 async function checkUpdate(manual) {
   const s = store.get('settings');
+  lastCheck = Date.now();
   try {
-    const j = await (await net.fetch(s.updateUrl, { signal: AbortSignal.timeout(6000), cache: 'no-store' })).json();
-    if (cmpV(j.version, app.getVersion()) > 0) {
-      if ((!manual && s.updateSeen === j.version) || updating) return;
-      const file = j.files?.win ? new URL(j.files.win, s.updateUrl).href : '';
-      const auto = process.platform === 'win32' && app.isPackaged && /^https:\/\//.test(file) && /^[0-9a-f]{64}$/.test(j.sha256?.win || '');
-      const v = await api.toast({ icon: '⬆', title: `Nitroxyde ${j.version} disponible`,
-        text: auto ? 'Installation en un clic : tes réglages, favoris et onglets sont gardés.' : 'Une nouvelle version est prête à être téléchargée.', ms: 30000,
-        actions: [{ label: auto ? 'Mettre à jour' : 'Télécharger', value: true }, { label: 'Plus tard', value: false }] });
-      if (v === false) { s.updateSeen = j.version; store.save('settings'); }   // « Plus tard » : on ne redemande qu'à la version suivante
-      if (v !== true) return;
-      if (auto) installUpdate(j, file);
-      else if (/^https:\/\//.test(String(j.url))) api.createTab(j.url);
-    } else if (manual) api.toast({ icon: '✔', title: 'À jour', text: `Version ${app.getVersion()}`, ms: 3500 });
-  } catch { if (manual) api.toast({ icon: '⚠', title: 'Vérification impossible', text: 'Le serveur de mises à jour ne répond pas.', ms: 4500 }); }
+    const u = new URL(s.updateUrl); u.searchParams.set('t', Date.now());   // jamais la copie en cache
+    const j = await (await net.fetch(u.href, { signal: AbortSignal.timeout(8000), cache: 'no-store' })).json();
+    if (cmpV(j.version, app.getVersion()) <= 0) { if (manual) api.toast({ icon: 'check', title: 'Nitroxyde est à jour', text: `Version ${app.getVersion()}`, ms: 3500 }); return; }
+    if (updating) { if (manual) api.toast({ icon: 'download', title: 'Mise à jour en cours', text: `Nitroxyde ${j.version} se télécharge…`, ms: 3500 }); return; }
+    if (!manual && (offered === j.version || (s.updateSeen === j.version && Date.now() - (s.updateSeenAt || 0) < REMIND))) return;
+    offered = j.version;
+    offerUpdate(j);
+  } catch { if (manual) api.toast({ icon: 'warn', title: 'Vérification impossible', text: 'Le serveur de mises à jour ne répond pas (hors ligne ?).', ms: 4500 }); }
+}
+async function offerUpdate(j) {
+  const s = store.get('settings'), file = j.files?.win ? new URL(j.files.win, s.updateUrl).href : '';
+  const auto = process.platform === 'win32' && app.isPackaged && /^https:\/\//.test(file) && /^[0-9a-f]{64}$/.test(j.sha256?.win || '');
+  const notes = String(j.notes || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  // Notification Windows : utile quand le navigateur est réduit ou derrière un jeu
+  try {
+    const { Notification } = require('electron');
+    if (Notification.isSupported()) {
+      osNote?.close();
+      osNote = new Notification({ title: `Nitroxyde ${j.version} est disponible`, body: (notes || 'Une nouvelle version est prête.') + (auto ? ' Clique pour l’installer.' : ' Clique pour la télécharger.'),
+        icon: path.join(__dirname, 'src', 'icon.png'), silent: false });
+      osNote.on('click', () => { const w = api.state.win; if (w && !w.isDestroyed()) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); } go(); });
+      osNote.show();
+    }
+  } catch {}
+  let started = false;
+  function go() { if (started) return; started = true; osNote?.close(); if (auto) installUpdate(j, file); else if (/^https:\/\//.test(String(j.url))) api.createTab(j.url); }
+  const v = await api.toast({ icon: 'update', title: `Nitroxyde ${j.version} disponible`,
+    text: notes || (auto ? 'Installation en un clic : tes réglages, favoris et onglets sont gardés.' : 'Une nouvelle version est prête à être téléchargée.'), ms: 45000,
+    actions: [{ label: auto ? 'Mettre à jour' : 'Télécharger', value: true }, { label: 'Plus tard', value: false }] });
+  if (v === true) go();
+  else if (v === false && !started) { s.updateSeen = j.version; s.updateSeenAt = Date.now(); store.save('settings'); osNote?.close(); }
 }
 async function installUpdate(j, file) {
   updating = true;
+  const win = api.state.win, bar = p => { try { if (win && !win.isDestroyed()) win.setProgressBar(p); } catch {} };
   const dest = path.join(os.tmpdir(), `Nitroxyde-Browser-Setup-${String(j.version).replace(/[^\d.]/g, '')}.exe`);
-  api.toast({ icon: '⬇', title: `Téléchargement de Nitroxyde ${j.version}…`, text: 'Tu peux continuer à naviguer.', ms: 8000 });
+  api.toast({ icon: 'download', title: `Téléchargement de Nitroxyde ${j.version}…`, text: 'Tu peux continuer à naviguer : la progression s’affiche dans la barre des tâches.', ms: 7000, soft: true });
   try {
-    const res = await net.fetch(file, { signal: AbortSignal.timeout(15 * 60000) });
-    if (!res.ok) throw new Error('téléchargement refusé (' + res.status + ')');
-    const buf = Buffer.from(await res.arrayBuffer());
-    const sha = require('crypto').createHash('sha256').update(buf).digest('hex');
-    if (sha !== j.sha256.win) throw new Error('fichier altéré ou incomplet (empreinte différente)');   // jamais installé s'il ne correspond pas
-    await fs.promises.writeFile(dest, buf);
-    const v = await api.toast({ icon: '⬆', title: 'Mise à jour prête', text: 'Nitroxyde va se fermer quelques secondes pour l’installer, puis se rouvrir avec tes onglets.', ms: 60000,
-      actions: [{ label: 'Redémarrer maintenant', value: true }, { label: 'À la fermeture', value: false }] });
+    const res = await net.fetch(file, { signal: AbortSignal.timeout(20 * 60000) });
+    if (!res.ok || !res.body) throw new Error('téléchargement refusé (' + res.status + ')');
+    const total = +res.headers.get('content-length') || j.size?.win || 0, hash = require('crypto').createHash('sha256'), out = fs.createWriteStream(dest);
+    let got = 0, last = 0;
+    const reader = res.body.getReader();
+    for (;;) {   // en flux : le fichier n'est jamais chargé en entier en mémoire
+      const { done, value } = await reader.read();
+      if (done) break;
+      hash.update(value); got += value.length;
+      if (!out.write(value)) await new Promise(r => out.once('drain', r));
+      if (total && Date.now() - last > 250) { last = Date.now(); bar(got / total); }
+    }
+    await new Promise((ok, ko) => out.end(e => (e ? ko(e) : ok())));
+    bar(-1);
+    if (hash.digest('hex') !== j.sha256.win) { fs.promises.unlink(dest).catch(() => {}); throw new Error('fichier altéré ou incomplet (empreinte différente)'); }   // jamais installé s'il ne correspond pas
     const run = () => require('child_process').spawn(dest, ['/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref();   // installateur silencieux, relance à la fin
-    if (v === true) { run(); app.quit(); }
+    const v = await api.toast({ icon: 'check', title: `Nitroxyde ${j.version} est prêt`, text: 'Le navigateur se ferme quelques secondes pour s’installer, puis se rouvre avec tes onglets.', ms: 120000,
+      actions: [{ label: 'Redémarrer maintenant', value: true }, { label: 'À la fermeture', value: false }] });
+    if (v === true) { workspaceSave(); run(); app.quit(); }
     else app.once('will-quit', run);
   } catch (err) {
-    updating = false;
-    const v = await api.toast({ icon: '⚠', title: 'Mise à jour impossible', text: err.message, ms: 12000, actions: [{ label: 'Télécharger depuis le site', value: true }] });
+    updating = false; offered = ''; bar(-1);
+    const v = await api.toast({ icon: 'warn', title: 'Mise à jour impossible', text: err.message, ms: 12000, actions: [{ label: 'Télécharger depuis le site', value: true }, { label: 'Fermer', value: false }] });
     if (v === true && /^https:\/\//.test(String(j.url))) api.createTab(j.url);
   }
 }
-exports.updateStart = () => { setTimeout(() => checkUpdate(false), 10000); setInterval(() => checkUpdate(false), 6 * 3600000); };
+const workspaceSave = () => { try { require('./workspace').snapshot(); } catch {} };
+exports.updateStart = () => {
+  setTimeout(() => checkUpdate(false), 8000);
+  setInterval(() => checkUpdate(false), 30 * 60000);
+  try { api.state.win.on('focus', () => { if (Date.now() - lastCheck > 30 * 60000) checkUpdate(false); }); } catch {}
+};
 
 // ---- Commandes des pages internes (version 0.6) ----
 async function handle2(e, cmd, arg, s) {

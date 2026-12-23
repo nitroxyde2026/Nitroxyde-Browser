@@ -26,7 +26,10 @@ else sh(`gh release create ${tag} "${file}" --repo ${repo} --title "Nitroxyde Br
 // Les autres plateformes (application Android…) déjà publiées sont conservées
 let old = {};
 try { old = JSON.parse(fs.readFileSync(path.join(site, 'version.json'), 'utf8')); } catch {}
-const info = { ...old, version, url: 'https://nitroxyde.fr/telecharger',
+// Texte affiché dans la notification de mise à jour (fichier notes.txt du navigateur)
+let maj = '';
+try { maj = fs.readFileSync(path.join(nav, 'notes.txt'), 'utf8').replace(/^\uFEFF/, '').trim().slice(0, 300); } catch {}
+const info = { ...old, version, notes: maj, url: 'https://nitroxyde.fr/telecharger',
   files: { ...old.files, win: `https://github.com/${repo}/releases/download/${tag}/${name}` }, sha256: { ...old.sha256, win: sha }, size: { ...old.size, win: buf.length } };
 fs.writeFileSync(path.join(site, 'version.json'), JSON.stringify(info, null, 2) + '\n');
 console.log(`\nversion.json → ${version} · ${(buf.length / 1048576).toFixed(1)} Mo · ${sha}`);

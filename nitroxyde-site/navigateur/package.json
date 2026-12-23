@@ -1,6 +1,6 @@
 {
   "name": "nitroxyde-browser",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Nitroxyde Browser : navigateur basé sur Chromium, rapide et fluide (projet éducatif)",
   "main": "main.js",
   "scripts": {

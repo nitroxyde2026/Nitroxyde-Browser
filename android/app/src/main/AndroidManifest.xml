@@ -3,11 +3,16 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Notification « mise à jour disponible » (Android 13+ la demande à l'utilisateur) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Vérification planifiée conservée après un redémarrage du téléphone -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Installer la nouvelle version téléchargée (Android demande l'accord une fois) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"
  android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
  android:label="Nitroxyde"
         android:theme="@style/Nx"
         android:usesCleartextTraffic="true"
@@ -23,18 +28,29 @@
   <action android:name="android.intent.action.MAIN" />
   <category android:name="android.intent.category.LAUNCHER" />
      </intent-filter>
-     <!-- Nitroxyde peut être choisi comme navigateur pour ouvrir les liens -->
+     <!-- Nitroxyde peut être choisi comme navigateur par défaut -->
      <intent-filter>
-         <action android:name="android.intent.action.VIEW" />
+  <action android:name="android.intent.action.VIEW" />
   <category android:name="android.intent.category.DEFAULT" />
   <category android:name="android.intent.category.BROWSABLE" />
-         <data android:scheme="http" />
+  <data android:scheme="http" />
   <data android:scheme="https" />
      </intent-filter>
      <intent-filter>
-         <action android:name="android.intent.action.WEB_SEARCH" />
+  <action android:name="android.intent.action.WEB_SEARCH" />
+  <category android:name="android.intent.category.DEFAULT" />
+     </intent-filter>
+     <!-- Texte partagé depuis une autre appli : recherche ou lien ouvert dans Nitroxyde -->
+     <intent-filter>
+         <action android:name="android.intent.action.SEND" />
          <category android:name="android.intent.category.DEFAULT" />
+  <data android:mimeType="text/plain" />
      </intent-filter>
         </activity>
+
+        <service
+            android:name=".UpdateJob"
+     android:exported="false"
+     android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

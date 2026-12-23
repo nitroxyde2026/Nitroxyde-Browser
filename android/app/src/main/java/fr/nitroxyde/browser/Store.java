@@ -28,13 +28,13 @@ final class Store {
     // ---- Raccourcis du nouvel onglet ----
     JSONArray shortcuts() {
         if (!p.contains("shortcuts")) {
-     JSONArray a = new JSONArray();
-     add(a, "YouTube", "https://m.youtube.com/");
-     add(a, "Wikipédia", "https://fr.m.wikipedia.org/");
-     add(a, "Discord", "https://discord.com/app");
-     add(a, "Nitroxyde", "https://nitroxyde.fr/");
-     list("shortcuts", a);
- }
+            JSONArray a = new JSONArray();
+            add(a, "YouTube", "https://m.youtube.com/");
+            add(a, "Wikipédia", "https://fr.m.wikipedia.org/");
+            add(a, "Discord", "https://discord.com/app");
+            add(a, "Nitroxyde", "https://nitroxyde.fr/");
+            list("shortcuts", a);
+        }
         return list("shortcuts");
     }
 
@@ -51,23 +51,23 @@ final class Store {
     void addHistory(String title, String url) {
         if (url == null || !url.startsWith("http")) return;
         JSONArray a = list("history"), out = new JSONArray();
- try {
-     JSONObject o = new JSONObject().put("t", title == null ? url : title).put("u", url).put("d", System.currentTimeMillis());
+        try {
+            JSONObject o = new JSONObject().put("t", title == null ? url : title).put("u", url).put("d", System.currentTimeMillis());
             out.put(o);
-     for (int i = 0; i < a.length() && out.length() < 500; i++) { JSONObject x = a.getJSONObject(i); if (!url.equals(x.optString("u"))) out.put(x); }
+            for (int i = 0; i < a.length() && out.length() < 500; i++) { JSONObject x = a.getJSONObject(i); if (!url.equals(x.optString("u"))) out.put(x); }
         } catch (JSONException ignored) { }
- list("history", out);
+        list("history", out);
     }
     void updateHistoryTitle(String url, String title) {
- JSONArray a = list("history");
- try { if (a.length() > 0 && url.equals(a.getJSONObject(0).optString("u"))) { a.getJSONObject(0).put("t", title); list("history", a); } } catch (JSONException ignored) { }
+        JSONArray a = list("history");
+        try { if (a.length() > 0 && url.equals(a.getJSONObject(0).optString("u"))) { a.getJSONObject(0).put("t", title); list("history", a); } } catch (JSONException ignored) { }
     }
 
     static void add(JSONArray a, String t, String u) {
         try { a.put(new JSONObject().put("t", t).put("u", u)); } catch (JSONException ignored) { }
     }
     static int indexOf(JSONArray a, String url) {
- for (int i = 0; i < a.length(); i++) if (url != null && url.equals(a.optJSONObject(i).optString("u"))) return i;
+        for (int i = 0; i < a.length(); i++) if (url != null && url.equals(a.optJSONObject(i).optString("u"))) return i;
         return -1;
     }
 }
