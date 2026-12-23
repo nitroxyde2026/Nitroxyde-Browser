@@ -3,16 +3,16 @@ const path = require('path');
 const store = require('./store');
 
 let api, ts = null, tsHidden = 0;
-const SPACES = { perso: ['Personnel', '🏠'], gaming: ['Gaming', '🎮'], travail: ['Travail', '💼'], etudes: ['Études', '📚'] };
+const SPACES = { perso: ['Personnel', 'P'], gaming: ['Gaming', 'G'], travail: ['Travail', 'T'], etudes: ['Études', 'É'] };   // initiale (plus d'emoji)
 const COLORS = { Rouge: '#ff5d5d', Orange: '#ff9f43', Jaune: '#ffd93d', Vert: '#2ee59d', Bleu: '#4d7cff', Violet: '#9b5cff', Rose: '#ff5fb0', Gris: '#9aa3ad' };
 const tab = id => api.state.tabs.find(t => t.id === id);
-const ask = (title, value, ok) => api.toast({ icon: '✎', title, input: { placeholder: title, value }, actions: [{ label: ok, value: true }, { label: 'Annuler', value: false }] });
+const ask = (title, value, ok) => api.toast({ icon: 'edit', title, input: { placeholder: title, value }, actions: [{ label: ok, value: true }, { label: 'Annuler', value: false }] });
 
 exports.init = a => {
   api = a;
   ipcMain.handle('ts', (e, cmd, arg) => {
     if (!ts || e.sender !== ts.webContents) return;
-    if (cmd === 'list') return api.state.tabs.map(t => ({ id: t.id, title: t.title, url: t.url.startsWith('http') ? t.url : '', space: SPACES[t.space]?.[1] || '' }));
+    if (cmd === 'list') return api.state.tabs.map(t => ({ id: t.id, title: t.title, url: t.url.startsWith('http') ? t.url : '', space: SPACES[t.space]?.[0] || '' }));
     if (cmd === 'go') { hideTs(); api.activate(arg); }
     if (cmd === 'close') hideTs();
   });
@@ -57,7 +57,7 @@ function switchSpace(id) {
   if (t) api.activate(t.id); else api.createTab();
 }
 exports.spaceMenu = () => Menu.buildFromTemplate(Object.entries(SPACES).map(([id, [name, icon]]) => ({
-  label: `${icon} ${name}`, type: 'radio', checked: api.state.space === id, click: () => switchSpace(id),
+  label: name, type: 'radio', checked: api.state.space === id, click: () => switchSpace(id),
 }))).popup({ window: api.state.win });
 
 const closeMany = pred => { for (const x of [...api.state.tabs].filter(pred)) api.closeTab(x.id); };

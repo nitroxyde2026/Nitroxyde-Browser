@@ -33,8 +33,9 @@
 
   <p class="warn"><b>Version de test.</b> Nitroxyde est en cours de développement : tu peux rencontrer des bugs. Il n’est pas encore signé numériquement, ce qui explique les avertissements de Windows.</p>
 
-  <div class="grid g3">
+  <div class="grid g4">
     <article class="card" data-os="win"><span class="tag">Disponible</span><h3>Windows</h3><p>Windows 10 et 11 · 64 bits · installateur .exe<span data-size="win"></span></p><a class="btn main" data-file="win" data-label="Télécharger pour Windows" href="telecharger/Nitroxyde-Browser-Setup-0.10.3.exe" download>Télécharger pour Windows</a></article>
+    <article class="card" data-os="android" id="android"><span class="tag">Nouveau</span><h3>Android</h3><p>Android 8 ou plus récent · application .apk · version <span data-aversion>1.0.0</span><span data-size="android"></span></p><a class="btn main" data-file="android" data-label="Télécharger pour Android" href="/telecharger/Nitroxyde-Browser-Android-1.0.0.apk" download>Télécharger pour Android</a></article>
     <article class="card" data-os="mac"><span class="tag">Plus tard</span><h3>macOS</h3><p>macOS 11 ou plus récent · image disque .dmg<span data-size="mac"></span></p><a class="btn" data-file="mac" data-label="Télécharger pour macOS" aria-disabled="true">Bientôt disponible</a></article>
     <article class="card" data-os="linux"><span class="tag">Plus tard</span><h3>Linux</h3><p>Distributions 64 bits · AppImage portable<span data-size="linux"></span></p><a class="btn" data-file="linux" data-label="Télécharger pour Linux" aria-disabled="true">Bientôt disponible</a></article>
   </div>
@@ -51,6 +52,17 @@
     </div>
   </section>
 
+  <section class="sec" style="padding-bottom:0" id="installer-android">
+    <h2>Installer sur Android.</h2>
+    <p class="sub">Nitroxyde n’est pas (encore) sur le Play Store : tu installes directement le fichier .apk. Trois étapes, une minute.</p>
+    <div class="list">
+      <div class="row"><span class="n">1</span><h3>Télécharge l’application</h3><p>Depuis ton téléphone, touche « Télécharger pour Android ». Chrome peut prévenir que « ce type de fichier peut être dangereux » : touche « Télécharger quand même ». C’est l’avertissement habituel pour toute application hors Play Store.</p></div>
+      <div class="row"><span class="n">2</span><h3>Autorise l’installation</h3><p>Ouvre le fichier (notification de téléchargement ou appli Fichiers). La première fois, Android demande d’autoriser ton navigateur à « installer des applications inconnues » : touche « Paramètres », active l’option, puis reviens en arrière.</p></div>
+      <div class="row"><span class="n">3</span><h3>Installe et lance</h3><p>Touche « Installer ». Play Protect peut proposer une analyse : accepte-la, ou choisis « Installer quand même ». Nitroxyde apparaît ensuite avec tes autres applications, et tu peux en faire ton navigateur par défaut.</p></div>
+    </div>
+    <p class="sub" style="margin-top:18px">Dans l’application : barre d’adresse en bas, à portée du pouce ; le menu donne accès aux thèmes TRON, Matrix et Outrun, à la musique, au bloqueur de pubs, aux favoris et à l’historique. Les mises à jour sont proposées automatiquement.</p>
+  </section>
+
   <section class="sec">
     <h2>Pourquoi cet avertissement ?</h2>
     <p class="sub">Windows SmartScreen vérifie que l’éditeur d’un programme est connu et que le programme a déjà été téléchargé par beaucoup de monde. Nitroxyde est un nouveau projet gratuit, sans certificat de signature (payant) : Windows ne le connaît donc pas encore. L’avertissement ne prouve pas qu’un fichier est dangereux, mais il ne prouve pas non plus qu’il est sûr. Par prudence, télécharge uniquement depuis nitroxyde.fr et vérifie l’empreinte.</p>
@@ -60,6 +72,7 @@
     <h2>Vérifie ton fichier.</h2>
     <p class="sub">L’empreinte SHA-256 est comme une carte d’identité du fichier : si tu obtiens la même chez toi, le fichier n’a pas été modifié.</p>
     <p class="sha"><b>Windows :</b> <span data-sha="win">Publiée avec chaque version.</span></p>
+    <p class="sha"><b>Android :</b> <span data-sha="android">Publiée avec chaque version.</span></p>
     <p style="margin-top:14px"><a href="/aide#verifier">Comment calculer l’empreinte sur ton ordinateur</a></p>
   </section>
 

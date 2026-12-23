@@ -3,7 +3,9 @@ nxt(skin);
 nxo.onToast(d => {
   const t = $('t'), inp = $('tin');
   t.classList.remove('in', 'timed');
-  $('ic').textContent = d.icon || 'ℹ';
+  const ic = nxIconOf(d.icon);
+  $('ic').replaceChildren(nxIcon(ic));
+  $('ic').dataset.k = ic;   // couleur selon le type (alerte, succès…)
   $('ti').textContent = d.title || '';
   $('tt').textContent = d.text || '';
   $('tt').hidden = !!d.input;

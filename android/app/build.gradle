@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ver = new Properties()
+file('version.properties').withInputStream { ver.load(it) }
+
+// Signature : variables d'environnement (GitHub Actions, secrets) ou fichier local signature.properties (jamais publié)
+def sign = new Properties()
+def signFile = rootProject.file('signature.properties')
+if (signFile.exists()) signFile.withInputStream { sign.load(it) }
+def ksPath = System.getenv('NX_KEYSTORE') ?: sign.getProperty('storeFile')
+def ksPass = System.getenv('NX_KEYSTORE_PASS') ?: sign.getProperty('storePassword')
+
+android {
+    namespace 'fr.nitroxyde.browser'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'fr.nitroxyde.browser'
+        minSdk 26
+ targetSdk 34
+        versionCode ver.getProperty('versionCode').toInteger()
+        versionName ver.getProperty('versionName')
+    }
+
+    signingConfigs {
+        release {
+     if (ksPath && ksPass) {
+         storeFile file(ksPath)
+  storePassword ksPass
+         keyAlias 'nitroxyde'
+  keyPassword ksPass
+     }
+ }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig = (ksPath && ksPass) ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Fichiers partagés avec le navigateur PC (fonds animés, thèmes, intro, logo, musiques) : copiés à la construction
+    sourceSets { main { assets.srcDirs += ["$buildDir/generated/nxassets"] } }
+
+    applicationVariants.all { v ->
+ v.outputs.all { outputFileName = "Nitroxyde-Browser-Android-${v.versionName}.apk" }
+    }
+}
+
+def nav = rootProject.file('../nitroxyde-site/navigateur')
+tasks.register('copierFichiersPartages', Copy) {
+    into "$buildDir/generated/nxassets"
+    from("$nav/src") { include 'walls.js', 'theme.css', 'intro.html', 'logo.png', 'icon.png'; into 'shared' }
+    from("$nav/music") { include '*.mp3', '*.ogg', '*.m4a'; into 'music' }
+    from("$nav/themes") { include '*/*.mp3', '*/*.ogg', '*/*.m4a'; into 'themes' }
+}
+tasks.named('preBuild') { dependsOn 'copierFichiersPartages' }

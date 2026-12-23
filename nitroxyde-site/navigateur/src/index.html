@@ -10,29 +10,30 @@
 <body>
   <header id="tabs"><button id="plus" title="Nouvel onglet (Ctrl+T)">+</button></header>
   <nav id="bar">
-    <button id="back" title="Précédent">‹</button>
-    <button id="fwd" title="Suivant">›</button>
-    <button id="rl" title="Actualiser (Ctrl+R)">↻</button>
-    <button id="home" title="Page d'accueil">⌂</button>
+    <button id="back" class="ib" data-i="back" title="Précédent (Alt+←)"></button>
+    <button id="fwd" class="ib" data-i="forward" title="Suivant (Alt+→)"></button>
+    <button id="rl" class="ib" data-i="reload" title="Actualiser (Ctrl+R)"></button>
+    <button id="home" class="ib" data-i="home" title="Page d'accueil"></button>
     <input id="url" spellcheck="false" autocomplete="off" placeholder="Rechercher ou saisir une adresse">
-    <span id="hud" hidden></span>
-    <button id="shield" title="Bouclier : éléments bloqués sur cette page">🛡<span id="sc"></span></button>
-    <button id="ai" title="Assistant IA (Ctrl+Maj+A)">✦</button>
-    <button id="music" title="Musique : clic pour pause, clic droit pour les pistes">♪</button>
-    <button id="star" title="Ajouter aux favoris (Ctrl+D)">☆</button>
+    <span id="hud" hidden><b id="hcpu">CPU</b><i></i><b id="hram">RAM</b></span>
+    <button id="shield" class="ib" data-i="shield" title="Bouclier : éléments bloqués sur cette page"><span id="sc"></span></button>
+    <button id="ai" class="ib" data-i="sparkle" title="Assistant IA (Ctrl+Maj+A)"></button>
+    <button id="music" title="Musique : clic pour le lecteur, clic droit pour le menu rapide"></button>
+    <button id="star" class="ib" data-i="star" title="Ajouter aux favoris (Ctrl+D)"></button>
     <button id="vpn" title="VPN (Alt+V)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6z"/><path class="ck" d="m8.6 12 2.4 2.4 4.6-4.8" stroke-linecap="round"/></svg><span id="vcc">VPN</span></button>
-    <button id="menu" title="Menu (Alt+F)">☰</button>
+    <button id="menu" class="ib" data-i="menu" title="Menu (Alt+F)"></button>
   </nav>
   <aside id="rail"></aside>
   <div id="sidehead" hidden></div>
   <div id="grip" hidden title="Glisser pour élargir le panneau · double-clic : taille par défaut"></div>
   <div id="find" hidden>
     <input id="q" spellcheck="false" placeholder="Rechercher dans la page"><span id="cnt"></span>
-    <button id="fp" title="Précédent">↑</button><button id="fn" title="Suivant">↓</button><button id="fx" title="Fermer (Échap)">✕</button>
+    <button id="fp" class="ib" data-i="up" title="Précédent (Maj+Entrée)"></button><button id="fn" class="ib" data-i="down" title="Suivant (Entrée)"></button><button id="fx" class="ib" data-i="close" title="Fermer (Échap)"></button>
   </div>
   <div id="load"></div>
   <audio id="bgm" hidden></audio>
   <script src="skin.js"></script>
+  <script src="icons.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+﻿# Android : constructions, outils locaux et signature (ne jamais publier la clé)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/signature.properties
+*.jks
+*.keystore
+# Musiques protégées : gardées en local, pas distribuées publiquement
+nitroxyde-site/navigateur/themes/matrix/*.mp3
+nitroxyde-site/navigateur/themes/outrun/*.mp3

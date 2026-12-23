@@ -170,9 +170,29 @@ exports.musicBoot = () => {
   exports.sendMusic();
 };
 
-// Thèmes spéciaux : chacun a sa propre musique, jouée en boucle tant qu'il est actif
-const SPECIAL = { tron: { name: 'Tron', track: path.join(UNP, 'themes', 'tron', 'End of Line - Daft Punk.mp3'), wall: 'anim:tron' } };
-const themeTrack = s => { const sp = SPECIAL[s.theme]; return sp && fs.existsSync(sp.track) ? sp.track : ''; };
+// Thèmes spéciaux : chacun a son fond animé et, s'il y en a une, sa propre musique jouée en boucle tant qu'il est actif.
+// La musique d'un thème = le premier fichier audio de themes/<id>/ (livré) ou de <données>/themes/<id>/ (ajouté par l'utilisateur).
+const SPECIAL = {
+  tron: { name: 'Tron', wall: 'anim:tron' },
+  matrix: { name: 'Matrix', wall: 'anim:matrix' },
+  outrun: { name: 'Outrun', wall: 'anim:outrun' },
+};
+exports.SPECIAL_IDS = Object.keys(SPECIAL);
+const spTracks = new Map();
+const themeTrack = s => {
+  if (!SPECIAL[s.theme]) return '';
+  if (!spTracks.has(s.theme)) {
+    let found = '';
+    for (const d of [user('themes', s.theme), path.join(UNP, 'themes', s.theme)]) {
+      try { const n = fs.readdirSync(d).sort().find(x => AUDIO.test(x)); if (n) { found = path.join(d, n); break; } } catch {}
+    }
+    spTracks.set(s.theme, found);
+  }
+  return spTracks.get(s.theme);
+};
+
+// « Titre - Artiste.mp3 » → { title, artist }
+const meta = f => { const n = path.parse(f).name, i = n.lastIndexOf(' - '); return i > 0 ? { title: n.slice(0, i).trim(), artist: n.slice(i + 3).trim() } : { title: n, artist: '' }; };
 
 exports.sendMusic = () => {
   const s = store.get('settings'), all = tracks(), tt = themeTrack(s);
@@ -181,8 +201,37 @@ exports.sendMusic = () => {
     api.state.win.webContents.send('music', {
       on: !!(s.musicOn && t && !(ducked && s.musicAuto) && !(away === 'min' && s.musicMinimize !== false) && !(away && s.musicBlur)),
       src: t ? pathToFileURL(t).href : '', vol: s.musicVol, loop: !!tt || s.musicRepeat !== false || all.length < 2,   // « Répéter » : la piste choisie tourne en boucle
+      ...(t ? meta(t) : { title: '', artist: '' }), special: tt ? SPECIAL[s.theme].name : '', react: s.musicReact !== false,
     });
   } catch {}
+  try { require('./popup').musicChanged(); } catch {}   // lecteur ouvert : il se met à jour
+};
+
+// État complet pour le lecteur (panneau ♪ de la barre)
+exports.musicInfo = () => {
+  const s = store.get('settings'), all = tracks(), tt = themeTrack(s), cur = tt || curTrack(s, all);
+  return { on: !!s.musicOn, start: !!s.musicStart, auto: !!s.musicAuto, repeat: s.musicRepeat !== false, shuffle: !!s.musicShuffle, react: s.musicReact !== false, vol: s.musicVol,
+    track: cur, ...(cur ? meta(cur) : { title: '', artist: '' }), special: tt ? SPECIAL[s.theme].name : '',
+    tracks: all.map(f => ({ path: f, ...meta(f), user: isUserTrack(f), def: path.parse(f).name === DEFAULT_TRACK })) };
+};
+
+// Commandes du lecteur : lecture, pistes, modes, volume, position
+exports.musicCtl = a => {
+  const s = store.get('settings'), op = a?.op;
+  if (op === 'toggle') exports.musicToggle();
+  else if (op === 'next') exports.musicNext();
+  else if (op === 'prev') exports.musicPrev();
+  else if (op === 'play') { if (tracks().includes(a.v) && !themeTrack(s)) { s.musicTrack = a.v; s.musicOn = true; store.save('settings'); exports.sendMusic(); } }
+  else if (op === 'vol') { s.musicVol = Math.max(0, Math.min(1, +a.v || 0)); store.save('settings'); exports.sendMusic(); }
+  else if (op === 'seek') { try { api.state.win.webContents.send('music-seek', Math.max(0, +a.v || 0)); } catch {} }
+  else if (['shuffle', 'repeat', 'start', 'auto', 'react'].includes(op)) {
+    const k = { shuffle: 'musicShuffle', repeat: 'musicRepeat', start: 'musicStart', auto: 'musicAuto', react: 'musicReact' }[op];
+    s[k] = k === 'musicRepeat' || k === 'musicReact' ? s[k] === false : !s[k];
+    store.save('settings'); exports.sendMusic();
+  }
+  else if (op === 'del') return delMusic(String(a.v)).then(exports.musicInfo);
+  else if (op === 'add') return exports.addMusic().then(exports.musicInfo);
+  return exports.musicInfo();
 };
 
 // Activation d'un thème spécial : thème + fond animé + musique, puis redémarrage avec l'animation d'intro
@@ -206,10 +255,26 @@ exports.specialTrack = themeTrack;
 exports.away = v => { if (v !== away) { away = v; exports.sendMusic(); } };
 exports.duck = on => { if (on !== ducked) { ducked = on; exports.sendMusic(); } };
 
+// Piste suivante : dans l'ordre, ou au hasard (jamais deux fois la même d'affilée) ; l'historique permet de revenir en arrière
+const played = [];
 exports.musicNext = () => {
   const s = store.get('settings'), all = tracks();
   if (!all.length || themeTrack(s)) return;   // thème spécial : sa musique tourne en boucle
-  s.musicTrack = all[(all.indexOf(curTrack(s, all)) + 1) % all.length];
+  const cur = curTrack(s, all);
+  let next;
+  if (s.musicShuffle && all.length > 2) { const pool = all.filter(f => f !== cur && f !== played[played.length - 1]); next = pool[Math.floor(Math.random() * pool.length)]; }
+  else if (s.musicShuffle && all.length === 2) next = all.find(f => f !== cur);
+  else next = all[(all.indexOf(cur) + 1) % all.length];
+  if (cur) { played.push(cur); if (played.length > 50) played.shift(); }
+  s.musicTrack = next; s.musicOn = true;
+  store.save('settings'); exports.sendMusic();
+};
+exports.musicPrev = () => {
+  const s = store.get('settings'), all = tracks();
+  if (!all.length || themeTrack(s)) return;
+  const back = played.pop();
+  s.musicTrack = back && all.includes(back) ? back : all[(all.indexOf(curTrack(s, all)) - 1 + all.length) % all.length];
+  s.musicOn = true;
   store.save('settings'); exports.sendMusic();
 };
 
@@ -239,8 +304,11 @@ exports.musicMenu = () => {
   const set = (k, v) => () => { s[k] = v; store.save('settings'); exports.sendMusic(); };
   Menu.buildFromTemplate([
     { label: s.musicOn ? 'Mettre la musique en pause' : 'Lancer la musique', click: set('musicOn', !s.musicOn) },
+    { label: 'Ouvrir le lecteur', click: () => require('./popup').toggle('music') },
+    { label: 'Piste précédente', click: exports.musicPrev },
     { label: 'Piste suivante', click: exports.musicNext },
     { label: 'Répéter la piste en boucle', type: 'checkbox', checked: s.musicRepeat !== false, click: () => { s.musicRepeat = s.musicRepeat === false; store.save('settings'); exports.sendMusic(); } },
+    { label: 'Lecture aléatoire', type: 'checkbox', checked: !!s.musicShuffle, click: () => { s.musicShuffle = !s.musicShuffle; store.save('settings'); exports.sendMusic(); } },
     { type: 'separator' },
     ...all.slice(0, 25).map(f => ({ label: path.parse(f).name, type: 'radio', checked: f === cur, click: () => { s.musicTrack = f; s.musicOn = true; store.save('settings'); exports.sendMusic(); } })),
     ...(all.length ? [{ type: 'separator' }] : []),
@@ -253,7 +321,7 @@ exports.musicMenu = () => {
 // ---- Synchronisation par dossier (OneDrive, Google Drive, Dropbox…) : le plus récent gagne ----
 const SYNC_SET = ['engine', 'adblock', 'strip', 'sleepMin', 'theme', 'custom', 'wall', 'https', 'gpc', 'restore', 'news', 'newsSource', 'stats',
   'tabsPos', 'anim', 'mode', 'clock', 'notes', 'perf', 'dns', 'dnsCustom', 'dlSort', 'aiModel', 'aiAuto', 'sidebar', 'accent', 'clockStyle', 'clock24', 'clockSec',
-  'weather', 'city', 'calendar', 'tasks', 'widgets', 'searchSize', 'searchShape', 'cookies3', 'dlLimitKB', 'musicStart', 'musicAuto', 'musicVol', 'wallFavs'];
+  'weather', 'city', 'calendar', 'tasks', 'widgets', 'searchSize', 'searchShape', 'cookies3', 'dlLimitKB', 'musicStart', 'musicAuto', 'musicVol', 'wallFavs', 'musicShuffle', 'musicReact'];
 
 exports.syncNow = () => {
   const s = store.get('settings'), meta = store.get('meta');
@@ -430,9 +498,15 @@ exports.perf = () => {
 
 // ---- Musique : le disque de la barre met en pause d'un clic ----
 exports.musicToggle = () => {
-  if (!tracks().length) return exports.musicMenu();
   const s = store.get('settings');
+  if (!tracks().length && !themeTrack(s)) return exports.musicMenu();
   s.musicOn = !s.musicOn; store.save('settings'); exports.sendMusic();
+};
+// Touches multimédia du clavier / contrôles de Windows : lecture ou pause explicites
+exports.musicSet = on => {
+  const s = store.get('settings');
+  if (s.musicOn === !!on) return;
+  s.musicOn = !!on; store.save('settings'); exports.sendMusic();
 };
 
 // ---- Bouclier : compteur de la page, bloqueur par site, effacement des données du site ----
@@ -763,11 +837,7 @@ async function handle2(e, cmd, arg, s) {
         tracks: all.map(f => ({ path: f, name: path.parse(f).name, user: isUserTrack(f), def: path.parse(f).name === DEFAULT_TRACK })) };
     }
     case 'musicDel': return delMusic(String(arg));
-    case 'musicCtl':
-      if (arg.op === 'toggle') exports.musicToggle();
-      else if (arg.op === 'next') exports.musicNext();
-      else if (arg.op === 'vol') { s.musicVol = Math.max(0, Math.min(1, +arg.v || 0)); store.save('settings'); exports.sendMusic(); }
-      return;
+    case 'musicCtl': await exports.musicCtl(arg); return;
     case 'musicPlay': if (tracks().includes(arg) && !themeTrack(s)) { s.musicTrack = arg; s.musicOn = true; store.save('settings'); exports.sendMusic(); } return;
     case 'checkUpdate': return checkUpdate(true);
     default: return NOT;

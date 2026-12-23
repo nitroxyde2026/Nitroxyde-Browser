@@ -8,7 +8,9 @@ body{box-sizing:border-box;display:flex;justify-content:center;align-items:flex-
   box-shadow:0 2px 6px #0006;
   transform:translateY(-140%) scale(.96);opacity:0;transition:transform .38s cubic-bezier(.2,1.25,.3,1),opacity .22s}
 #t.in{transform:none;opacity:1}
-#ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--bg3);font-size:18px}
+#ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--bg3);color:var(--ac);font-size:19px}
+#ic[data-k=warn],#ic[data-k=crash]{background:color-mix(in srgb,#ff9f43 18%,var(--bg3));color:#ffb46b}
+#ic[data-k=check]{background:color-mix(in srgb,#2ee59d 18%,var(--bg3));color:#2ee59d}
 #tx{flex:1;min-width:0}
 #ti{display:block;overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 #tt{display:block;overflow:hidden;color:var(--dim);text-overflow:ellipsis;white-space:nowrap}
@@ -26,4 +28,5 @@ body{box-sizing:border-box;display:flex;justify-content:center;align-items:flex-
 <body class="ov">
 <div id="t"><span id="ic"></span><span id="tx"><b id="ti"></b><span id="tt"></span><input id="tin" hidden spellcheck="false"></span><div id="ac"></div></div>
 <script src="skin.js"></script>
+<script src="icons.js"></script>
 <script src="toast.js"></script>

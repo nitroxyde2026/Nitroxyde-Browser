@@ -21,10 +21,12 @@ const act = (icon, label, id) => item(icon, label, () => nxm.call('act', id), id
 const call = (cmd, arg) => nxm.call(cmd, arg);
 const fit = () => requestAnimationFrame(() => nxm.call('size', box.scrollHeight + 8));
 
+let view = '';
 nxm.onOpen((kind, info) => {
-  document.body.dataset.kind = kind;
+  document.body.dataset.kind = kind; view = kind; stopViz();
   if (kind === 'suggest') return suggestView(info);
-  I = info; K = info.keys || {}; (kind === 'vpn' ? vpnView : menuView)(); fit();
+  I = info; K = info.keys || {}; if (kind === 'music') MU = info.music;
+  (kind === 'vpn' ? vpnView : kind === 'music' ? musicView : menuView)(); fit();
 });
 
 // ---------------- Suggestions de la barre d'adresse ----------------
@@ -118,6 +120,112 @@ function menuView() {
       item('', 'Aide', () => call('act', 'help')),
       item('', 'Quitter', () => call('act', 'quit'))));
   box.querySelector('.it')?.focus();
+}
+
+// ---------------- Lecteur de musique ----------------
+// Visualiseur alimenté par le pouls envoyé par l'interface ; il s'arrête dès que le panneau est fermé.
+const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const ico = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = d; return s; };
+const PI = {
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor" stroke="none"/>',
+  prev: '<path d="M18 6v12L9.5 12zM6.5 6v12" />', next: '<path d="M6 6v12l8.5-6zM17.5 6v12"/>',
+  shuffle: '<path d="M4 7h3.5c4.5 0 4.5 10 9 10H20m0 0-2.5-2.5M20 17l-2.5 2.5M4 17h3.5c1.7 0 2.7-1.4 3.6-3.2m2.3-3.6c.8-1.7 1.8-3.2 3.6-3.2H20m0 0-2.5-2.5M20 7l-2.5 2.5"/>',
+  repeat: '<path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19m0 0-2.5-2.5M19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5m0 0 2.5 2.5M5 17l2.5-2.5"/>',
+  vol: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M7 7l10 10M17 7 7 17"/>',
+};
+let MU = null, beat = null, shown = new Array(48).fill(0), vizRaf = 0, lastBeat = 0, dragging = false, peak = 0;
+function stopViz() { cancelAnimationFrame(vizRaf); vizRaf = 0; }
+nxm.onMusic(d => { if (view === 'music') { MU = d; musicView(); } });
+nxm.onBeat(d => {
+  beat = d; lastBeat = Date.now();
+  if (view !== 'music') return;
+  const pr = $('mprog'), tt = $('mtime');
+  if (pr && !dragging && d.dur) { pr.max = d.dur; pr.value = d.t; pr.style.setProperty('--p', (d.t / d.dur * 100).toFixed(2) + '%'); }
+  if (tt) tt.textContent = `${fmt(d.t)} / ${fmt(d.dur)}`;
+  if (!vizRaf) vizRaf = requestAnimationFrame(drawViz);
+});
+
+function drawViz() {
+  vizRaf = 0;
+  const cv = $('mviz');
+  if (!cv || view !== 'music') return;
+  const r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+  const g = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
+  const ac = cs.getPropertyValue('--ac').trim() || '#fff', gl = cs.getPropertyValue('--gl').trim() || ac;
+  g.setTransform(r, 0, 0, r, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const live = beat && beat.playing && Date.now() - lastBeat < 400, n = shown.length, src = beat?.bands || [];
+  // 16 bandes étirées en 48 barres (interpolation), montée rapide, descente douce
+  for (let i = 0; i < n; i++) {
+    const p = i / (n - 1) * 15, a = Math.floor(p), f = p - a, v = live ? (src[a] || 0) * (1 - f) + (src[Math.min(15, a + 1)] || 0) * f : 0;
+    shown[i] = v > shown[i] ? shown[i] + (v - shown[i]) * 0.6 : shown[i] * 0.88;
+  }
+  peak = Math.max(peak * 0.94, beat?.kick || 0);
+  const bw = W / n, mid = H * 0.62;
+  const grad = g.createLinearGradient(0, 0, 0, mid);
+  grad.addColorStop(0, gl); grad.addColorStop(1, ac);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(0.02, shown[i]), bh = v * (mid - 6), x = i * bw + bw * 0.18, w = bw * 0.64;
+    g.fillStyle = grad; g.globalAlpha = 0.95;
+    g.fillRect(x, mid - bh, w, bh);
+    g.globalAlpha = 0.22;       // reflet sous la ligne
+    g.fillRect(x, mid + 2, w, bh * 0.45);
+  }
+  g.globalAlpha = 0.35 + peak * 0.65;          // ligne d'horizon qui s'allume sur les basses
+  g.fillStyle = ac; g.fillRect(0, mid, W, 1);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  if (live || shown.some(x => x > 0.01)) vizRaf = requestAnimationFrame(drawViz);
+}
+
+async function mcall(op, v) { MU = await call('music', { op, v }); musicView(); }
+function musicView() {
+  const m = MU || I.music, sp = !!m.special;
+  const btn = (name, title, fn, cls = '') => { const b = h('button', { className: 'mb ' + cls, title, onclick: fn }); b.append(ico(PI[name])); return b; };
+  const prog = h('input', { type: 'range', id: 'mprog', min: 0, max: beat?.dur || 1, step: 0.1, value: beat?.t || 0, title: 'Position dans la piste' });
+  prog.style.setProperty('--p', beat?.dur ? (beat.t / beat.dur * 100).toFixed(2) + '%' : '0%');
+  prog.onpointerdown = () => { dragging = true; };
+  prog.oninput = () => { prog.style.setProperty('--p', (prog.value / prog.max * 100).toFixed(2) + '%'); $('mtime').textContent = `${fmt(prog.value)} / ${fmt(prog.max)}`; };
+  prog.onchange = () => { dragging = false; call('music', { op: 'seek', v: +prog.value }); };
+  const vol = h('input', { type: 'range', className: 'mvol', min: 0, max: 1, step: 0.01, value: m.vol, title: 'Volume', oninput: e => { e.target.style.setProperty('--p', e.target.value * 100 + '%'); call('music', { op: 'vol', v: +e.target.value }); } });
+  vol.style.setProperty('--p', m.vol * 100 + '%');
+  const list = h('div', { className: 'mlist' }, ...m.tracks.map(t => {
+    const on = t.path === m.track, row = h('div', { className: 'mt' + (on ? ' on' : '') + (sp ? ' dis' : ''), title: sp ? 'Thème spécial actif : sa musique tourne en boucle' : 'Jouer',
+      onclick: () => !sp && mcall('play', t.path) },
+      h('span', { className: 'eq', hidden: !on || !m.on }, h('i'), h('i'), h('i')),
+      h('span', { className: 'tn' }, h('b', { textContent: t.title }), t.artist ? h('small', { textContent: t.artist }) : null),
+      t.def ? h('small', { className: 'tag', textContent: 'défaut' }) : null);
+    if (t.user) { const x = btn('x', 'Supprimer cette musique', e => { e.stopPropagation(); mcall('del', t.path); }, 'del'); row.append(x); }
+    return row;
+  }));
+  const chip = (op, label, on) => h('button', { className: 'mc' + (on ? ' on' : ''), textContent: label, onclick: () => mcall(op) });
+  box.replaceChildren(
+    h('div', { className: 'mhead' }, h('canvas', { id: 'mviz' }),
+      h('div', { className: 'mmeta' },
+ h('b', { textContent: m.title || 'Aucune musique' }),
+ h('small', { textContent: sp ? `Thème ${m.special}${m.artist ? ' · ' + m.artist : ''}` : m.artist || (m.tracks.length ? 'Nitroxyde' : 'Ajoute tes musiques ci-dessous') }))),
+    h('div', { className: 'mprog' }, prog, h('small', { id: 'mtime', textContent: `${fmt(beat?.t)} / ${fmt(beat?.dur)}` })),
+    h('div', { className: 'mctl' },
+      btn('shuffle', 'Lecture aléatoire', () => mcall('shuffle'), (m.shuffle ? 'on' : '') + (sp ? ' dis' : '')),
+      btn('prev', 'Précédente (Ctrl+Alt+←)', () => mcall('prev'), sp ? 'dis' : ''),
+      btn(m.on ? 'pause' : 'play', m.on ? 'Pause' : 'Lecture', () => mcall('toggle'), 'big'),
+      btn('next', 'Suivante (Ctrl+Alt+→)', () => mcall('next'), sp ? 'dis' : ''),
+      btn('repeat', 'Répéter la piste', () => mcall('repeat'), (m.repeat ? 'on' : '') + (sp ? ' dis' : ''))),
+    h('div', { className: 'mvolr' }, ico(PI.vol), vol, h('small', { className: 'mvv', textContent: Math.round(m.vol * 100) + ' %' })),
+    h('hr'),
+    sp ? h('div', { className: 'tip', textContent: `Le thème ${m.special} impose sa musique. Choisis un autre thème pour retrouver ta playlist.` }) : null,
+    list,
+    h('div', { className: 'foot' }, (() => { const b = h('button', { className: 'it', onclick: () => mcall('add') }, h('span', { className: 'l', textContent: 'Ajouter des musiques…' })); b.prepend(ico(PI.plus)); return b; })()),
+    h('div', { className: 'chips' }, chip('start', 'Au démarrage', m.start), chip('auto', 'Pause si un site joue du son', m.auto), chip('react', 'Fonds réactifs', m.react)),
+    h('hr'),
+    h('div', { className: 'msrc' }, h('small', { textContent: 'Ta musique en ligne, dans le panneau latéral :' }),
+      ...[['ytmusic', 'YouTube Music'], ['spotify', 'Spotify'], ['deezer', 'Deezer']].map(([id, n]) => h('button', { textContent: n, onclick: () => call('musicSide', id) }))));
+  vol.addEventListener('input', () => { box.querySelector('.mvv').textContent = Math.round(vol.value * 100) + ' %'; });
+  fit();
+  if (!vizRaf) vizRaf = requestAnimationFrame(drawViz);
 }
 
 // ---------------- VPN ----------------

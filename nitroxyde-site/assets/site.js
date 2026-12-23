@@ -14,9 +14,9 @@
 
   // Plateforme du visiteur
   const ua = navigator.userAgent;
-  const mobile = /Android|iPhone|iPad|iPod/i.test(ua);
-  const os = /Windows/i.test(ua) ? 'win' : /Mac/i.test(ua) ? 'mac' : /Linux|X11/i.test(ua) ? 'linux' : 'win';
-  const NAMES = { win: 'Windows', mac: 'macOS', linux: 'Linux' };
+  const android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua), mobile = android || ios;
+  const os = android ? 'android' : /Windows/i.test(ua) ? 'win' : /Mac/i.test(ua) && !ios ? 'mac' : /Linux|X11/i.test(ua) ? 'linux' : 'win';
+  const NAMES = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android' };
   document.querySelector(`.card[data-os="${os}"]`)?.classList.add('me');
 
   // Boutons « copier » des commandes
@@ -39,6 +39,7 @@
     for (const k of ['win', 'mac', 'linux']) if (j.files?.[k]) names[k] = j.files[k].split('/').pop();
     fill();
     document.querySelectorAll('[data-version]').forEach(e => { e.textContent = j.version; });
+    document.querySelectorAll('[data-aversion]').forEach(e => { e.textContent = j.android?.version || '—'; });
     document.querySelectorAll('[data-file]').forEach(e => {
       const f = j.files?.[e.dataset.file];
       if (f) { e.href = f; e.setAttribute('download', ''); e.removeAttribute('aria-disabled'); e.classList.remove('off'); if (e.dataset.label) e.textContent = e.dataset.label; }
@@ -49,7 +50,8 @@
     const dl = document.getElementById('dl'), meta = document.getElementById('meta');
     if (dl) {
       const target = j.files?.[os] ? os : j.files?.win ? 'win' : null;
-      if (mobile) { dl.textContent = 'Voir le téléchargement'; dl.href = '/telecharger'; if (meta) meta.textContent = `Gratuit · version ${j.version} · pour ordinateur, l’application mobile viendra plus tard`; }
+      if (android && j.android) { dl.textContent = 'Télécharger pour Android'; dl.href = '/telecharger#android'; if (meta) meta.textContent = `Gratuit · application Android ${j.android.version} · ${Math.round(j.android.size / 1048576)} Mo`; }
+      else if (mobile) { dl.textContent = 'Voir le téléchargement'; dl.href = '/telecharger'; if (meta) meta.textContent = `Gratuit · disponible sur ordinateur et Android, iPhone plus tard`; }
       else if (target) { dl.textContent = `Télécharger pour ${NAMES[target]}`; dl.href = '/telecharger'; if (meta) meta.textContent = `Gratuit · version ${j.version}${target !== os ? ` · ${NAMES[os]} bientôt disponible` : ''}`; }
     }
   }

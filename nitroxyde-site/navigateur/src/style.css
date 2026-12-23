@@ -160,6 +160,85 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 [data-theme=tron] #vpn.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
 [data-theme=tron] #vpn.on svg{filter:drop-shadow(0 0 5px var(--ac))}
 
+/* ---- Icônes vectorielles de la barre (icons.js) ---- */
+#bar .ib,#find .ib{display:grid;place-items:center}
+#bar .ib .nxi{width:18px;height:18px}
+#bar #back .nxi,#bar #fwd .nxi{width:20px;height:20px;stroke-width:2}
+#find .ib .nxi{width:15px;height:15px}
+#bar #rl:active .nxi{transform:rotate(200deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#star.on .nxi{fill:currentColor}
+#bar #shield{display:flex;align-items:center;justify-content:center;gap:3px}
+#bar #shield #sc:empty{display:none}
+#sc{margin-left:0;font-weight:600;font-variant-numeric:tabular-nums}
+#ai:hover .nxi{color:var(--ac)}
+/* Badge Gaming : texte seul, chiffres à chasse fixe (ils ne font plus « sauter » la barre) */
+#hud{display:flex;align-items:center;gap:9px;padding:5px 11px;border:1px solid var(--line);font:600 11px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--dim)}
+#hud b{font-weight:600;color:var(--tx)}
+#hud i{width:1px;height:11px;background:var(--line)}
+#hud[data-load=mid] #hcpu{color:#ffd166}
+#hud[data-load=hi] #hcpu{color:#ff6b6b}
+/* Son d'un onglet */
+.tab .au{display:grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;color:var(--dim);font-size:13px}
+.tab .au:hover{background:var(--bg3);color:var(--tx)}
+.tab .au[data-m=true]{color:#ff8a8a}
+/* Rail : logos officiels des messageries, icônes au trait pour les outils, repère de l'élément ouvert */
+.gl.tool{width:auto;height:auto;border-radius:0;background:none;color:inherit;font-size:18px;font-weight:400}
+#rail .gl.tool{width:auto;height:auto;font-size:20px;color:var(--dim);transition:color .15s}
+#rail button:hover .gl.tool{color:var(--tx)}
+#rail button.on .gl.tool{color:var(--ac)}
+#rail .gl.ok img{border-radius:7px}
+#rail .gl:not(.ok,.tool){font-size:13px;box-shadow:inset 0 0 0 1px #ffffff26}
+#rail button{position:relative;display:grid;place-items:center}
+#rail button.on::before{content:"";position:absolute;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--ac);box-shadow:0 0 8px var(--gl)}
+[data-rail=left] #rail button.on::before{left:-6px}
+[data-rail=right] #rail button.on::before{right:-6px}
+#rail button:active{transform:scale(.94)}
+#sidehead .gl.tool{font-size:15px}
+
+/* Disque de musique : il s'illumine au rythme des basses (variables --beat et --kick posées par le spectre) */
+#bar #music.on{box-shadow:inset 0 0 0 1px var(--ac),0 0 calc(4px + var(--beat,0) * 16px) calc(var(--kick,0) * 3px) var(--gl)}
+
+/* ================= TRON : interface de la Grille ================= */
+/* Onglets en panneaux biseautés, arête lumineuse sur l'onglet actif */
+[data-theme=tron] .tab{border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%);padding:0 16px;letter-spacing:.04em}
+[data-theme=tron] .tab:hover{background:linear-gradient(#00e5ff10,#00e5ff06)}
+[data-theme=tron] .tab.on{background:linear-gradient(#00e5ff22,#02070b 70%)}
+[data-theme=tron] .tab.on:not(.pin)::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:linear-gradient(90deg,transparent,#00e5ff,transparent);box-shadow:0 0 8px #00e5ff}
+[data-theme=tron] .tab.on::after{left:0;right:0;height:2px;border-radius:0;background:#00e5ff;box-shadow:0 0 10px #00e5ff,0 0 24px #00b8ff}
+[data-pos=bottom][data-theme=tron] .tab{clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,10px 100%)}
+[data-pos=left][data-theme=tron] .tab,[data-pos=right][data-theme=tron] .tab{clip-path:none;border-radius:0}
+[data-theme=tron] .tab.pin{padding:0}
+/* Barre d'adresse : coins coupés et reflet qui balaye la barre toutes les 7 s */
+[data-theme=tron] #bar{overflow:hidden}
+[data-theme=tron][data-pos=top] #bar{position:relative}   /* en bas / sur les côtés, la barre est déjà positionnée */
+[data-theme=tron] #bar::after{content:"";position:absolute;left:0;bottom:0;width:34%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#bff6ff,transparent);box-shadow:0 0 10px #00e5ff;transform:translateX(-110%);animation:glint 7s cubic-bezier(.5,0,.5,1) 2s infinite}
+@keyframes glint{0%{transform:translateX(-110%)}22%,100%{transform:translateX(310%)}}
+[data-theme=tron] #url{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(90deg,#00e5ff0a,transparent 30%),#000;letter-spacing:.02em}
+[data-theme=tron] #url:focus{box-shadow:inset 0 0 0 1px #00e5ff,inset 0 0 18px #00e5ff26}
+[data-theme=tron] #bar button{border-radius:4px}
+[data-theme=tron] #plus{border-radius:0;color:#00e5ff;text-shadow:0 0 8px #00e5ff}
+/* Le disque de musique devient le disque d'identité */
+[data-theme=tron] #bar #music{background:radial-gradient(circle,#e6fbff 0 9%,#000 10% 30%,#00e5ff 31% 34%,#000 35% 55%,transparent 56%),conic-gradient(#00e5ff 0 40deg,#000 40deg 60deg,#00e5ff 60deg 160deg,#000 160deg 180deg,#00e5ff 180deg 280deg,#000 280deg 300deg,#00e5ff 300deg);
+  box-shadow:0 0 6px #00e5ff88,inset 0 0 0 1px #00e5ff}
+[data-theme=tron] #bar #music.on{box-shadow:0 0 calc(8px + var(--beat,0) * 22px) calc(var(--kick,0) * 4px) #00e5ff,inset 0 0 0 1px #bff6ff}
+[data-theme=tron] #rail{border-right:1px solid #00e5ff33}
+[data-theme=tron] #rail button.on{box-shadow:inset 0 0 0 1px #00e5ff,0 0 10px #00e5ff55}
+[data-theme=tron] #find{border-top-color:#00e5ff44}
+[data-theme=tron] #hud{border:1px solid #00e5ff55;border-radius:0;background:#000;color:#00e5ff;font-family:"Cascadia Mono",Consolas,monospace;letter-spacing:.06em}
+
+/* ================= MATRIX et OUTRUN : détails de l'interface ================= */
+[data-theme=matrix] .tab{border-radius:0}
+[data-theme=matrix] .tab.on::after{left:0;right:0;border-radius:0;background:#1cff5b;box-shadow:0 0 10px #1cff5b}
+[data-theme=matrix] #url{border-radius:2px;background:#000;caret-color:#1cff5b}
+[data-theme=matrix] #bar #music{background:radial-gradient(circle,#c9ffd6 0 9%,#000 10% 32%,#1cff5b 33% 36%,#000 37% 100%);box-shadow:inset 0 0 0 1px #1cff5b}
+[data-theme=matrix] #bar #music.on{box-shadow:inset 0 0 0 1px #c9ffd6,0 0 calc(6px + var(--beat,0) * 18px) #1cff5b}
+[data-theme=matrix] #load::before{background:linear-gradient(90deg,transparent,#1cff5b);box-shadow:0 0 10px #1cff5b}
+[data-theme=outrun] .tab.on{background:linear-gradient(#ff2bd61f,transparent)}
+[data-theme=outrun] #url{background:linear-gradient(90deg,#00e5ff0d,transparent 40%,#ff2bd60d),#12031f;caret-color:#ff4fd8}
+[data-theme=outrun] #bar #music{background:repeating-linear-gradient(transparent 0 3px,#1c063099 3px 4px),radial-gradient(circle,#ffe66d,#ff8a3d 55%,#ff2f8e 72%,#12031f 74%)}
+[data-theme=outrun] #bar #music.on{box-shadow:0 0 calc(6px + var(--beat,0) * 20px) #ff2bd6,inset 0 0 0 1px #ffb3ef}
+[data-theme=outrun] #load::before{background:linear-gradient(90deg,transparent,#00e5ff,#ff2bd6,#ffb347);box-shadow:0 0 10px #ff2bd6}
+
 /* TRON : la barre de chargement est une moto de lumière */
 [data-theme=tron] #load{height:3px}
 [data-theme=tron] #load::before{background:linear-gradient(90deg,transparent,#00e5ff 75%,#fff);box-shadow:0 0 10px #00e5ff,0 0 22px #00b8ff}

@@ -56,7 +56,7 @@ const views = {
       list.replaceChildren(...(all.length ? all.map(d => {
         const pct = d.total > 0 ? d.got / d.total : 0;
         const label = { progress: Math.round(pct * 100) + ' %', paused: 'En pause', completed: 'Terminé', cancelled: 'Annulé', interrupted: 'Interrompu' }[d.state];
-        const sc = d.scan === 'clean' ? ' · analysé : sain' : d.scan === 'threat' ? ' · ⚠ menace détectée' : d.risk === 'danger' ? ' · ⚠ fichier dangereux' : d.risk === 'warn' ? ' · ⚠ type de fichier à risque' : '';
+        const sc = d.scan === 'clean' ? ' · analysé : sain' : d.scan === 'threat' ? ' · menace détectée' : d.risk === 'danger' ? ' · fichier dangereux' : d.risk === 'warn' ? ' · type de fichier à risque' : '';
         const acts = d.state === 'progress' ? [btn('Pause', () => nxp('dlPause', d.id)), btn('Annuler', () => nxp('dlCancel', d.id))]
           : d.state === 'paused' ? [btn('Reprendre', () => nxp('dlResume', d.id)), btn('Annuler', () => nxp('dlCancel', d.id))]
           : d.state === 'completed' ? [btn('Ouvrir', () => nxp('dlOpen', d.id)), btn('Dossier', () => nxp('dlShow', d.id))] : [];
@@ -79,7 +79,7 @@ const views = {
         return row(ico(x.origin), h('span', {}, h('b', { textContent: x.host }), '  ', h('span', { textContent: x.user || '(sans identifiant)' })),
           `${x.used ? 'Utilisé le ' + new Date(x.used).toLocaleDateString('fr-FR') : 'Enregistré le ' + new Date(x.at).toLocaleDateString('fr-FR')}`,
           val,
-          btn('👁', async () => { shown = !shown; val.textContent = shown ? await nxp('pwReveal', x.i) : '••••••••'; }),
+          btn('Afficher', async () => { shown = !shown; val.textContent = shown ? await nxp('pwReveal', x.i) : '••••••••'; }),
           btn('Copier', async e => { await nxp('pwCopy', x.i); e.target.textContent = 'Copié'; setTimeout(() => { e.target.textContent = 'Copier'; }, 1500); }),
           btn('✕', async () => { if (confirm(`Supprimer le mot de passe de ${x.host} ?`)) { await nxp('pwDel', x.i); draw(); } }));
       }) : [h('p', { textContent: f ? 'Aucun résultat.' : 'Aucun mot de passe enregistré. Connecte-toi sur un site : Nitroxyde proposera de le retenir.' })]));
@@ -89,7 +89,7 @@ const views = {
     const neverBox = h('div');
     q.oninput = draw; draw();
     return [h('h2', { textContent: 'Mots de passe' }),
-      h('small', { className: 'note', textContent: 'Chiffrés par Windows sur ce PC et liés au site exact où ils ont été saisis. Un site ne peut jamais lire ceux d’un autre ; le remplissage se fait d’un clic sur la suggestion 🔑 sous le champ.' }),
+      h('small', { className: 'note', textContent: 'Chiffrés par Windows sur ce PC et liés au site exact où ils ont été saisis. Un site ne peut jamais lire ceux d’un autre ; le remplissage se fait d’un clic sur la suggestion qui apparaît sous le champ.' }),
       h('div', { className: 'row' }, q,
         btn('Importer (CSV)', async () => { const r = await nxp('pwImport'); info.textContent = r?.err || (r?.n ? `${r.n} mot(s) de passe importé(s).` : ''); draw(); }),
         btn('Exporter', () => nxp('pwExport'))),
@@ -106,8 +106,8 @@ const views = {
       head.replaceChildren(h('span', { className: 'm', textContent: `Total : ${fmt(d.total)} · CPU ${String(d.cpu).replace('.', ',')} %` }));
       const tabs = d.rows.filter(r => r.kind === 'tab').sort((a, b) => b.mem - a.mem), sys = d.rows.filter(r => r.kind === 'sys').sort((a, b) => b.mem - a.mem);
       const line = r => h('div', { className: 'row trow' + (r.active ? ' on' : '') },
-        r.kind === 'tab' ? ico(r.url) : h('span', { className: 'ico', textContent: '⚙' }),
-        h('div', { className: 'm' }, h('span', { textContent: (r.audio ? '🔊 ' : '') + r.name }), h('small', { textContent: r.sleeping ? 'En veille (0 Mo)' : r.shared ? 'Processus partagé avec un autre onglet' : r.pid ? 'Processus ' + r.pid : '' })),
+        r.kind === 'tab' ? ico(r.url) : h('span', { className: 'ico' }, nxIcon('gear')),
+        h('div', { className: 'm' }, h('span', { textContent: (r.audio ? 'Son · ' : '') + r.name }), h('small', { textContent: r.sleeping ? 'En veille (0 Mo)' : r.shared ? 'Processus partagé avec un autre onglet' : r.pid ? 'Processus ' + r.pid : '' })),
         h('span', { className: 'num', textContent: r.sleeping ? '—' : fmt(r.mem) }),
         h('span', { className: 'num', textContent: r.sleeping ? '—' : String(r.cpu).replace('.', ',') + ' %' }),
         r.kind === 'tab' ? btn('Aller', () => nxp('procGo', r.id)) : h('span'),
@@ -132,7 +132,7 @@ const views = {
     const dir = (k, label, none) => lab(`${label} : ${s[k] || none}`, btn('Changer', async () => { await nxp('pickDir', k); route(); }));
     const status = h('small', { className: 'note' });
     let cssTimer;
-    const themes = [['auto', 'Automatique (selon ton appareil)'], ['dark', 'Sombre'], ['light', 'Clair'], ['arcade', 'Arcade 8-bit'], ['galaxy', 'Galaxie'], ['tron', 'TRON (thème spécial, redémarre)'], ...(s.theme === 'custom' ? [['custom', 'Personnalisé']] : [])];
+    const themes = [['auto', 'Automatique (selon ton appareil)'], ['dark', 'Sombre'], ['light', 'Clair'], ['arcade', 'Arcade 8-bit'], ['galaxy', 'Galaxie'], ['tron', 'TRON (thème spécial, redémarre)'], ['matrix', 'MATRIX (thème spécial, redémarre)'], ['outrun', 'OUTRUN (thème spécial, redémarre)'], ...(s.theme === 'custom' ? [['custom', 'Personnalisé']] : [])];
     const cap = id => e => {   // capture d'un raccourci : Ctrl/Alt + touche, ou touche F
       e.preventDefault();
       if (e.key === 'Escape') return e.target.blur();
@@ -168,7 +168,7 @@ const views = {
       sec('Recherche', pick('engine', 'Moteur de recherche (barre du haut et nouvel onglet)', [['google', 'Google'], ['duckduckgo', 'DuckDuckGo'], ['bing', 'Bing'], ['brave', 'Brave Search'], ['ecosia', 'Ecosia'], ['qwant', 'Qwant'], ['startpage', 'Startpage']]),
         chk('suggestOn', 'Suggestions de recherche pendant la saisie (envoie ce que tu tapes au moteur choisi)')),
       sec('Assistant IA',
-        pick('aiProvider', 'Fournisseur de l’aperçu et du panneau ✦', [['groq', 'Groq (gratuit)'], ['openai', 'ChatGPT (OpenAI)'], ['gemini', 'Gemini (Google)'], ['claude', 'Claude (Anthropic)']]),
+        pick('aiProvider', 'Fournisseur de l’aperçu et du panneau Assistant', [['groq', 'Groq (gratuit)'], ['openai', 'ChatGPT (OpenAI)'], ['gemini', 'Gemini (Google)'], ['claude', 'Claude (Anthropic)']]),
         ...[['groq', 'Groq', 'gsk_…'], ['openai', 'ChatGPT (OpenAI)', 'sk-…'], ['gemini', 'Gemini', 'AIza…'], ['claude', 'Claude', 'sk-ant-…']].map(([id, name, ph]) =>
           h('div', {},
             lab(`Clé ${name}${s.hasKeys[id] ? ' (enregistrée)' : ''}`, h('input', { type: 'password', placeholder: s.hasKeys[id] ? '••••••••' : ph, id: 'k_' + id }),
@@ -183,10 +183,10 @@ const views = {
               })),
             h('small', { className: 'note', id: 'kr_' + id }))),
         chk('aiAuto', 'Aperçu IA au-dessus des résultats de recherche'),
-        note('Une recherche tapée dans la barre d’adresse ou sur le nouvel onglet affiche la réponse du fournisseur choisi au-dessus des résultats, qui restent visibles en dessous. Il faut une clé API : Groq et Gemini en proposent une gratuite, ChatGPT et Claude fonctionnent avec des crédits payants. Un abonnement ChatGPT, Gemini ou Claude ne donne pas de clé : pour discuter avec ton compte, utilise le bouton ✦ de la barre latérale. Ta question (et le texte de la page si tu coches « Utiliser le contenu de la page ») part chez le fournisseur choisi.')),
+        note('Une recherche tapée dans la barre d’adresse ou sur le nouvel onglet affiche la réponse du fournisseur choisi au-dessus des résultats, qui restent visibles en dessous. Il faut une clé API : Groq et Gemini en proposent une gratuite, ChatGPT et Claude fonctionnent avec des crédits payants. Un abonnement ChatGPT, Gemini ou Claude ne donne pas de clé : pour discuter avec ton compte, utilise le bouton Assistants de la barre latérale. Ta question (et le texte de la page si tu coches « Utiliser le contenu de la page ») part chez le fournisseur choisi.')),
       sec('Confidentialité',
         chk('adblock', 'Bloquer les publicités et les traceurs'),
-        note(blk.engine ? 'Moteur avancé actif : EasyList, EasyPrivacy et listes uBlock, renouvelées chaque semaine. Le bouclier 🛡 permet de désactiver le bloqueur sur un site.' : 'Moteur avancé non chargé (premier lancement hors ligne, ou npm install à refaire) : seule la liste intégrée protège.'),
+        note(blk.engine ? 'Moteur avancé actif : EasyList, EasyPrivacy et listes uBlock, renouvelées chaque semaine. Le bouclier de la barre permet de désactiver le bloqueur sur un site.' : 'Moteur avancé non chargé (premier lancement hors ligne, ou npm install à refaire) : seule la liste intégrée protège.'),
         chk('strip', 'Retirer les paramètres de suivi des liens (utm_, fbclid…)'),
         chk('https', "Passer automatiquement les sites en HTTPS quand c'est possible"),
         chk('gpc', 'Envoyer le signal « ne pas me suivre » (GPC et DNT)'),
@@ -204,7 +204,7 @@ const views = {
         note('Si plus aucun site ne se charge, remets « Désactivé » : le mode sécurisé n’a pas de repli.'),
         lab('VPN (NordVPN, Proton, Mullvad, Tor, proxy)', btn('Ouvrir le panneau VPN', () => nxp('vpnOpen'))),
         pick('netLimit', 'Limiteur réseau (débit maximal du navigateur)', [[0, 'Illimité'], [2, '2 Mbit/s'], [5, '5 Mbit/s'], [10, '10 Mbit/s'], [25, '25 Mbit/s'], [50, '50 Mbit/s'], [100, '100 Mbit/s']], Number),
-        note('Le limiteur laisse la bande passante à tes jeux et appels (comme Opera GX). Il se règle aussi depuis le menu ☰.')),
+        note('Le limiteur laisse la bande passante à tes jeux et appels (comme Opera GX). Il se règle aussi depuis le menu de la barre.')),
       sec('Performance', pick('sleepMin', 'Mettre en veille les onglets inactifs après', [[0, 'Jamais'], [1, '1 min'], [2, '2 min'], [3, '3 min'], [5, '5 min'], [15, '15 min'], [30, '30 min']], Number),
         pick('ramBudgetMB', 'Budget mémoire du navigateur', [[0, 'Sans limite'], [800, '800 Mo'], [1200, '1,2 Go'], [1500, '1,5 Go'], [2000, '2 Go'], [3000, '3 Go']], Number),
         lab('Gestionnaire des tâches (Maj+Échap)', btn('Ouvrir', () => { location.hash = 'tasks'; })),
@@ -214,17 +214,17 @@ const views = {
         pick('dlLimitKB', 'Limite de débit des téléchargements', [[0, 'Aucune'], [256, '256 Ko/s'], [512, '512 Ko/s'], [1024, '1 Mo/s'], [2048, '2 Mo/s'], [5120, '5 Mo/s']], Number),
         note('Chaque fichier téléchargé est analysé : empreinte SHA-256, types de fichiers à risque et, sous Windows, analyse par Microsoft Defender.')),
       sec('Musique de fond', chk('musicStart', 'Lancer la musique au démarrage du navigateur'), chk('musicRepeat', 'Répéter la piste en boucle (décoché : les pistes s’enchaînent)'),
-        chk('musicMinimize', 'Couper la musique quand le navigateur est réduit'), chk('musicBlur', 'Couper aussi quand une autre application (un jeu…) passe au premier plan'), chk('musicAuto', 'Mettre en pause quand un onglet joue du son'),
+        chk('musicMinimize', 'Couper la musique quand le navigateur est réduit'), chk('musicBlur', 'Couper aussi quand une autre application (un jeu…) passe au premier plan'), chk('musicShuffle', 'Lecture aléatoire quand les pistes s’enchaînent'), chk('musicReact', 'Fonds animés et logo réactifs à la musique (Égaliseur, TRON, Matrix, Outrun…)'), chk('musicAuto', 'Mettre en pause quand un onglet joue du son'),
         ...(mus.special ? [note(`Thème ${mus.special} actif : sa musique « ${mus.name} » tourne en boucle. Choisis un autre thème pour retrouver tes pistes.`)] : []),
-        lab(mus.on ? 'Lecture en cours : ' + mus.name : 'Musique en pause', btn(mus.on ? '⏸ Pause' : '▶ Lecture', async () => { await nxp('musicCtl', { op: 'toggle' }); route(); }),
-          btn('⏭ Suivante', async () => { await nxp('musicCtl', { op: 'next' }); route(); })),
+        lab(mus.on ? 'Lecture en cours : ' + mus.name : 'Musique en pause', btn(mus.on ? 'Pause' : 'Lecture', async () => { await nxp('musicCtl', { op: 'toggle' }); route(); }),
+          btn('Suivante', async () => { await nxp('musicCtl', { op: 'next' }); route(); })),
         lab('Volume', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: mus.vol, oninput: e => nxp('musicCtl', { op: 'vol', v: +e.target.value }) })),
         h('div', { className: 'row' }, h('span', { className: 'm', textContent: 'Pistes (clic pour jouer)' })),
         ...mus.tracks.map(t => h('div', { className: 'row trk' + (t.path === mus.track ? ' on' : '') },
-          h('button', { className: 'm', textContent: (t.path === mus.track ? '♪ ' : '') + t.name + (t.def ? '  (par défaut)' : t.user ? '  (ajoutée)' : ''), onclick: async () => { await nxp('musicPlay', t.path); route(); } }),
+          h('button', { className: 'm', textContent: t.name + (t.def ? '  (par défaut)' : t.user ? '  (ajoutée)' : ''), onclick: async () => { await nxp('musicPlay', t.path); route(); } }),
           ...(t.user ? [btn('Supprimer', async () => { await nxp('musicDel', t.path); route(); })] : []))),
         lab('Ajouter tes musiques', btn('Choisir des fichiers…', async () => { await nxp('addMusic'); route(); })),
-        note('Cinq musiques sont livrées avec le navigateur ; « Seismic Souls » de NUYA démarre au lancement. Par défaut, la piste choisie se répète en boucle. Le bouton ♪ de la barre met en pause d’un clic ; clic droit pour changer de piste.')),
+        note('Cinq musiques sont livrées avec le navigateur ; « Seismic Souls » de NUYA démarre au lancement. Par défaut, la piste choisie se répète en boucle. Le disque de musique de la barre ouvre le lecteur (Alt+M) ; clic molette : pause ; clic droit : menu rapide. Les touches multimédia du clavier fonctionnent aussi (Ctrl+Alt+M, Ctrl+Alt+← / →).')),
       sec('Synchronisation', dir('syncDir', 'Dossier de synchronisation', 'aucun'),
         lab('Synchroniser favoris, raccourcis et réglages', btn('Synchroniser', async () => { status.textContent = '…'; const r = await nxp('syncNow'); status.textContent = r === 'ok' ? 'Synchronisé' : r; }), status),
         note("Choisis un dossier déjà synchronisé (OneDrive, Google Drive, Dropbox…) pour retrouver tes données sur un autre PC. Le fichier n'est pas chiffré et le plus récent écrase l'autre. L'historique, les mots de passe et la clé Groq ne sont pas synchronisés.")),

@@ -110,7 +110,8 @@ function resolve(q) {
 const shown = u => u.startsWith(PAGES) ? 'nitroxyde://' + u.slice(PAGES.length + 1) : u === NEWTAB || u.startsWith(WELCOME) ? '' : u;
 
 // ---- Thèmes et fond d'écran ----
-const BARS = { dark: ['#050506', '#eef2f7'], light: ['#ffffff', '#14171c'], arcade: ['#0a0a14', '#ffd400'], galaxy: ['#0d0830', '#f1ecff'], tron: ['#000000', '#6fefff'] };
+const BARS = { dark: ['#050506', '#eef2f7'], light: ['#ffffff', '#14171c'], arcade: ['#0a0a14', '#ffd400'], galaxy: ['#0d0830', '#f1ecff'], tron: ['#000000', '#6fefff'],
+  matrix: ['#000300', '#5dff7a'], outrun: ['#12031f', '#ff4fd8'] };
 
 const themeBg = () => { const d = look(); return /^#[0-9a-f]{6}/i.test(d.vars?.bg || '') ? d.vars.bg.slice(0, 7) : (BARS[d.theme] || BARS.dark)[0]; };
 
@@ -119,7 +120,7 @@ function look() {
   const theme = s.theme === 'auto' ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light') : s.theme;
   const wallUrl = extras.wallUrl(s);
   const custom = s.theme === 'custom' ? s.custom : null;
-  return { theme, pick: s.theme, wall: s.wall, wallUrl, vars: custom?.vars, light: custom ? !!custom.light : theme === 'light', neon: !!custom?.neon || theme === 'tron', cname: custom?.name || '',
+  return { theme, pick: s.theme, wall: s.wall, wallUrl, vars: custom?.vars, light: custom ? !!custom.light : theme === 'light', neon: !!custom?.neon || extras.SPECIAL_IDS.includes(theme), special: extras.SPECIAL_IDS.includes(theme), cname: custom?.name || '',
     pos: s.tabsPos, rail: s.sidebar ? (s.tabsPos === 'left' ? 'right' : 'left') : '', anim: s.anim && s.mode !== 'gaming', css: s.customCss, accent: s.accent, wallFavs: s.wallFavs };
 }
 
@@ -178,7 +179,8 @@ function guard(ses) {
         if (u.href !== d.url) { extras.count('params'); return cb({ redirectURL: u.href }); }
       } catch {}
     }
-    cb({});
+    const r = adblock.request(d);   // moteur avancé (Ghostery), s'il est chargé et actif
+    cb(r || {});
   });
   ses.webRequest.onBeforeSendHeaders((d, cb) => {
     if (store.get('settings').gpc || ses === session.fromPartition(PRIV)) { d.requestHeaders['Sec-GPC'] = '1'; d.requestHeaders.DNT = '1'; }
@@ -197,6 +199,12 @@ function push() {
     star: !!active && features.isBookmarked(active.url),
     ...workspace.view(shown), mode: store.get('settings').mode, vpn: vpn.badge(),
   });
+  wantBeat();
+}
+// L'interface n'envoie le spectre de la musique que si quelqu'un l'affiche : nouvel onglet visible ou lecteur ouvert
+function wantBeat() {
+  const w = !!(state.active?.view && !state.full && state.active.url.startsWith(NEWTAB)) || popup.musicVisible();
+  if (w !== state.beatWant && state.win && !state.win.isDestroyed()) { state.beatWant = w; state.win.webContents.send('beat-want', w); }
 }
 
 // Espace occupé par l'interface selon la position de la barre d'onglets et le panneau IA
@@ -274,6 +282,15 @@ function toast(d) {
 }
 
 ipcMain.on('toast-answer', (e, id, v, text) => { if (toastView && e.sender === toastView.webContents) toastRes.get(id)?.(v, true, text); });
+
+// Pouls de la musique (spectre, basses, position) envoyé ~30 fois/s par l'interface pendant la lecture :
+// relayé au nouvel onglet affiché (fonds réactifs) et au lecteur ouvert. Rien n'est envoyé aux sites web.
+ipcMain.on('beat', (e, d) => {
+  if (!state.win || e.sender !== state.win.webContents) return;
+  const t = state.active;
+  if (t?.view && !state.full && t.url.startsWith(NEWTAB)) t.view.webContents.send('beat', d);
+  popup.beat(d);
+});
 
 function layout() {
   layoutToast();
@@ -356,6 +373,10 @@ const ACTIONS = {
   passwords: ['Mots de passe', 'Ctrl+Shift+P', () => page('passwords')],
   menu: ['Menu principal', 'Alt+F', () => popup.toggle('menu')],
   vpn: ['Panneau VPN', 'Alt+V', () => popup.toggle('vpn')],
+  musicPanel: ['Lecteur de musique', 'Alt+M', () => popup.toggle('music')],
+  musicToggle: ['Musique : lecture / pause', 'Ctrl+Alt+M', () => extras.musicToggle()],
+  musicNext: ['Musique : piste suivante', 'Ctrl+Alt+ArrowRight', () => extras.musicNext()],
+  musicPrev: ['Musique : piste précédente', 'Ctrl+Alt+ArrowLeft', () => extras.musicPrev()],
   help: ['Aide', 'F1', () => createTab('https://nitroxyde.fr/aide')],
   quit: ['Quitter', 'Ctrl+Shift+Q', () => app.quit()],
 };
@@ -497,6 +518,9 @@ ipcMain.handle('nav', (e, cmd, arg) => {
     case 'music': extras.musicMenu(); break;
     case 'musicNext': extras.musicNext(); break;
     case 'musicToggle': extras.musicToggle(); break;
+    case 'musicPrev': extras.musicPrev(); break;
+    case 'musicSet': extras.musicSet(!!arg); break;
+    case 'musicPanel': popup.toggle('music'); break;
     case 'home': if (wc) { active.url = NEWTAB; load(wc, NEWTAB); } break;
     case 'shield': extras.shieldMenu(); break;
     case 'ai': ai.toggle(!state.ai); break;
@@ -527,7 +551,11 @@ app.whenReady().then(() => {
   for (const p of [PART, PRIV]) guard(session.fromPartition(p));
   // Identité « navigateur Chrome » : sans le mot Electron, Google, Discord ou WhatsApp acceptent la connexion plus souvent
   const UA = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*nitroxyde[\s-]?(browser|navigation)\/\S+/i, '');
-  for (const p of [PART, PRIV, SIDE]) { const ses = session.fromPartition(p); ses.setUserAgent(UA); ses.setSpellCheckerEnabled(false); }   // le correcteur orthographique coûte de la mémoire
+  for (const p of [PART, PRIV, SIDE]) {
+    const ses = session.fromPartition(p);
+    ses.setUserAgent(UA); ses.setSpellCheckerEnabled(false);   // le correcteur orthographique coûte de la mémoire
+    try { ses.registerPreloadScript({ type: 'frame', id: 'nx-webauthn', filePath: path.join(__dirname, 'webauthn.js') }); } catch {}   // plus de fenêtres « clé d'accès » surprises
+  }
   extras.cookieGuard(session.fromPartition(PART), false);
   extras.cookieGuard(session.fromPartition(PRIV), true);
   extras.loadExtensions();

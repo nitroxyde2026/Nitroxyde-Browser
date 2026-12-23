@@ -12,7 +12,7 @@ exports.init = a => {
 };
 const wc = () => api.state.active?.view?.webContents;
 const url = () => api.state.active?.url || '';
-const WIDTH = { menu: 344, vpn: 372 };
+const WIDTH = { menu: 344, vpn: 372, music: 392 };
 
 const LANGS = [['fr', 'Français'], ['en', 'Anglais'], ['es', 'Espagnol'], ['de', 'Allemand'], ['it', 'Italien'], ['pt', 'Portugais'], ['nl', 'Néerlandais'],
   ['ar', 'Arabe'], ['tr', 'Turc'], ['pl', 'Polonais'], ['ru', 'Russe'], ['uk', 'Ukrainien'], ['zh-CN', 'Chinois'], ['ja', 'Japonais'], ['ko', 'Coréen'], ['hi', 'Hindi']];
@@ -46,6 +46,7 @@ exports.toggle = async k => {
   S.win.contentView.addChildView(pop);   // au-dessus de tout
   pop.webContents.focus();
   pop.webContents.send('pop-open', k, await info());
+  if (k === 'music') api.push();   // le spectre doit maintenant être envoyé
 };
 // ---- Suggestions de la barre d'adresse : liste sous le champ, la saisie reste dans la barre ----
 let sug = { items: [], sel: -1, rect: null, n: 0, q: '' };
@@ -95,9 +96,14 @@ function place(h) {
   const y = Math.max(40, i.top - 4);
   pop.setBounds({ x: Math.max(8, W - right - w - (kind === 'vpn' ? 40 : 0)), y, width: w, height: Math.min(Math.round(h), H - y - 8) });
 }
-function hide() { if (pop?.getVisible()) { pop.setVisible(false); hiddenAt = Date.now(); closedAt = Date.now(); } }
+function hide() { if (pop?.getVisible()) { pop.setVisible(false); hiddenAt = Date.now(); closedAt = Date.now(); if (kind === 'music') api.push(); } }
 exports.hide = hide;
 exports.theme = d => { try { pop?.webContents.send('theme', d); } catch {} };
+// Lecteur de musique ouvert : spectre en direct et mise à jour quand la piste change
+const musicOpen = () => kind === 'music' && !!pop?.getVisible();
+exports.musicVisible = musicOpen;
+exports.beat = d => { if (musicOpen()) { try { pop.webContents.send('beat', d); } catch {} } };
+exports.musicChanged = () => { if (musicOpen()) { try { pop.webContents.send('pop-music', require('./extras').musicInfo()); } catch {} } };
 exports.reap = () => {
   if (pop && hiddenAt && Date.now() - hiddenAt > 60000) {
     try { api.state.win.contentView.removeChildView(pop); pop.webContents.close(); } catch {}
@@ -115,6 +121,7 @@ function untranslate(u) {   // https://fr-wikipedia-org.translate.goog/x?_x_tr_s
 
 async function info() {
   const s = store.get('settings'), w = wc(), u = url();
+  if (kind === 'music') return { music: require('./extras').musicInfo(), keys: api.keys() };
   return {
     zoom: w ? Math.round(w.getZoomFactor() * 100) : 100, web: /^https?:/.test(u), translated: isTr(u), lang: s.transLang || 'fr', langs: LANGS,
     mode: s.mode, full: api.state.win.isFullScreen(), priv: !!api.state.active?.priv, version: app.getVersion(), netLimit: s.netLimit || 0,
@@ -193,6 +200,13 @@ async function command(cmd, a) {
       const v = await api.toast({ icon: '🧹', title: 'Effacer les données de navigation ?', text: 'Historique, cookies, cache et données des sites. Favoris, mots de passe et réglages sont gardés.', ms: 15000,
         actions: [{ label: 'Effacer', value: true }, { label: 'Annuler', value: false }] });
       if (v === true) { await api.clearData(); api.toast({ icon: '🧹', title: 'Données effacées', ms: 3000 }); }
+      return;
+    }
+    case 'music': return require('./extras').musicCtl(a);
+    case 'musicSide': {   // Spotify, YouTube Music, Deezer dans la barre latérale (affichée si elle était masquée)
+      hide();
+      if (!s.sidebar) { s.sidebar = true; store.save('settings'); api.applyLook(); }
+      require('./sidebar').show(String(a));
       return;
     }
     case 'vpn': {

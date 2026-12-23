@@ -19,7 +19,9 @@ const SCENES = {
   lagon:      { name: 'Lagon',           seed: 11, sky: ['#0e5f8a', '#35b6c9', '#c9f2ea'], orb: [.25, .22, .05, '#fffbe0'], ridges: ['#1f8a8a', '#126d78'] },
   hiver:      { name: 'Hiver',           seed: 12, sky: ['#2d3b5c', '#7a8fb5', '#dfe8f5'], orb: [.8, .28, .04, '#ffffff'], ridges: ['#e9f0fa', '#b8c8dd', '#8197b3', '#566a87'] },
 };
-const ANIMS = { tron: 'Grille Tron', aurore: 'Aurore animée', etoiles: 'Étoiles', pluie: 'Pluie', synthwave: 'Synthwave', braises: 'Braises' };
+// Fonds animés : en CSS (légers) ou sur canvas (walls.js, réactifs à la musique)
+const ANIMS = { spectre: 'Égaliseur', tron: 'Grille Tron', matrix: 'Pluie de code', outrun: 'Nightcall', aurore: 'Aurore animée', etoiles: 'Étoiles', pluie: 'Pluie', synthwave: 'Synthwave', braises: 'Braises' };
+let stopWall = null;
 
 function ridge(seed, base, amp, w, h) {
   let d = `M0 ${h}`;
@@ -89,14 +91,18 @@ function animWall(id) {
       e.style.boxShadow = pts.join(',');
     });
   } else if (id === 'synthwave') { add('div', {}, 'sun'); add('div', {}, 'grid'); }
-  else if (id === 'tron') {   // la grille du film : sol et plafond bleu néon, horizon lumineux, motos de lumière
-    add('div', {}, 'haze'); add('div', {}, 'ceil'); add('div', {}, 'floor').append(document.createElement('i')); add('div', {}, 'hz');
-    const lanes = add('div', {}, 'lanes');
-    [['#00e5ff', 38, 7, 0], ['#ff9a1f', 61, 9, -4], ['#00e5ff', 22, 11, -7]].forEach(([c, x, d, l]) => {
-      const b = document.createElement('b'); b.style.cssText = `--c:${c};left:${x}%;animation-duration:${d}s;animation-delay:${l}s`; lanes.append(b);
-    });
-  }
+  else if (WALLS.has(id)) { WALLS.retheme(); stopWall = WALLS.start(id, w); }   // TRON, Matrix, Outrun, Égaliseur : canvas
 }
+
+// Pouls de la musique : fonds canvas, fonds CSS (variable --beat) et lueur du logo
+const logo = document.querySelector('.logo');
+if (typeof nxbeat === 'function') nxbeat(d => {
+  WALLS.feed(d);
+  const b = d.playing ? d.bass : 0, k = d.playing ? d.kick : 0;
+  $('wall').style.setProperty('--beat', b.toFixed(3));
+  logo.style.setProperty('--beat', b.toFixed(3));
+  logo.style.setProperty('--kick', k.toFixed(3));
+});
 
 function videoWall(url) {
   const w = $('wall'), v = h('video', { src: url, autoplay: true, loop: true, playsInline: true });
@@ -114,6 +120,7 @@ async function apply(d) {
   const w = $('wall'), id = !d.wall || d.wall === 'none' ? 'off' : d.wall, key = id + '|' + (d.wallUrl || '');
   if (key !== wallKey) {   // le fond n'est reconstruit que s'il a changé (un changement de couleur ne relance pas l'animation)
     wallKey = key;
+    stopWall?.(); stopWall = null;
     w.className = ''; w.style.backgroundImage = ''; w.replaceChildren();
     if (id === 'auto') { const a = await autoWall(); if (n !== applyN) return; w.style.backgroundImage = bg(a.url); }
     else if (id.startsWith('anim:') && ANIMS[id.slice(5)]) animWall(id.slice(5));
@@ -121,8 +128,8 @@ async function apply(d) {
     else if (SCENES[id]) w.style.backgroundImage = bg(uri(id));
     else if (id !== 'off' && d.wallUrl) w.style.backgroundImage = bg(d.wallUrl);
     document.body.classList.toggle('hasw', w.childElementCount > 0 || !!w.style.backgroundImage);
-    document.body.classList.toggle('tronw', id === 'anim:tron');
-  }
+    document.body.classList.toggle('tronw', id.startsWith('anim:') && WALLS.has(id.slice(5)));   // fonds canvas : pas de voile sombre par-dessus
+  } else if (stopWall) WALLS.retheme();   // l'égaliseur suit la couleur du thème
   if (galLoaded && $('panel').classList.contains('open')) { gal = await nxp('gallery'); if (n !== applyN) return; }   // après une suppression
   thumbs();
   marks();
@@ -153,7 +160,8 @@ function thumbs() {
   ];
   items.sort((a, b) => favs.includes(b.id) - favs.includes(a.id));   // favoris en premier
   for (const it of items) {
-    const b = mkb(th, 'th', it.id, it.video ? '🎞 ' + it.name : '', () => set('wall', it.id));
+    const b = mkb(th, 'th', it.id, it.video ? it.name : '', () => set('wall', it.id));
+    if (it.video) b.prepend(nxIcon('film'));
     if (it.scene) b.style.backgroundImage = bg(uri(it.scene)); else if (it.thumb) b.style.backgroundImage = bg(it.thumb);
     b.title = it.name + (favs.includes(it.id) ? ' ★' : '');
     if (favs.includes(it.id)) b.classList.add('fav');
@@ -184,7 +192,11 @@ async function loadThemes() {
 $('lreset').onclick = () => nxp('lookReset');
 
 // ---- Thèmes spéciaux : thème + fond animé + musique ; l'activation redémarre le navigateur avec une intro ----
-const SPECIALS = [['tron', 'TRON', 'Legacy', 'Grille bleu néon, musique « End of Line »']];
+const SPECIALS = [
+  ['tron', 'TRON', 'Legacy', 'Grille et motos de lumière, musique « End of Line »'],
+  ['matrix', 'MATRIX', 'Code', 'Pluie de code, musique « Clubbed to Death »'],
+  ['outrun', 'OUTRUN', 'Nightcall', 'Ville néon, autoroute de nuit, musique « Nightcall »'],
+];
 for (const [id, name, tag, text] of SPECIALS) {
   $('special').append(h('button', { className: 'sp sp-' + id, title: 'Le navigateur redémarre pour lancer le thème', onclick: e => {
     if (cur.pick === id) return;
@@ -285,7 +297,10 @@ function card(id, on) {
   return e;
 }
 
-const WMO = c => c === 0 ? '☀️' : c < 3 ? '🌤️' : c === 3 ? '☁️' : c < 50 ? '🌫️' : c < 60 ? '🌦️' : c < 70 ? '🌧️' : c < 80 ? '❄️' : c < 85 ? '🌧️' : c < 90 ? '❄️' : '⛈️';
+// Codes météo WMO → icône au trait
+const WMO = c => nxIcon(c === 0 ? 'sun' : c < 3 ? 'partly' : c === 3 ? 'cloud' : c < 50 ? 'fog' : c < 60 ? 'drizzle' : c < 70 ? 'rain' : c < 80 ? 'snow' : c < 85 ? 'rain' : c < 90 ? 'snow' : 'storm');
+$('nbtn').prepend(nxIcon('notes'));
+$('cust').prepend(nxIcon('edit'));
 async function showWeather(on) {
   const box = card('wx', on);
   if (!on) return;
@@ -298,10 +313,10 @@ async function showWeather(on) {
     box.append(h('b', { textContent: 'Météo' }), h('small', { textContent: w.error || 'Choisis une ville pour afficher la météo.' }), inp, h('button', { textContent: 'OK', onclick: go }));
     return;
   }
-  box.append(h('div', { className: 'wnow' }, h('span', { textContent: WMO(w.code) }), h('b', { textContent: w.temp + '°' })),
+  box.append(h('div', { className: 'wnow' }, WMO(w.code), h('b', { textContent: w.temp + '°' })),
     h('small', { textContent: `${w.city} · vent ${w.wind} km/h` }),
     h('div', { className: 'wdays' }, ...w.days.slice(1).map(d => h('div', {}, h('small', { textContent: new Date(d.d).toLocaleDateString('fr-FR', { weekday: 'short' }) }),
-      h('span', { textContent: WMO(d.code) }), h('small', { textContent: `${d.min}°/${d.max}°` })))));
+      WMO(d.code), h('small', { textContent: `${d.min}°/${d.max}°` })))));
 }
 
 function showCal(on) {

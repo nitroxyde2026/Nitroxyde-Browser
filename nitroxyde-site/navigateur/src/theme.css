@@ -26,6 +26,9 @@
 @keyframes tw{from{opacity:.15}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){[data-theme=galaxy] body.sky::after{animation:none}}
 
+/* Icônes au trait (icons.js) */
+.nxi{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;overflow:visible}
+
 /* Logo blanc : il passe en noir sur les thèmes clairs */
 .logo{display:block;max-width:100%}
 [data-light="1"] .logo{filter:invert(1)}
@@ -55,6 +58,52 @@ input,select,textarea,button{color-scheme:dark}
 [data-theme=tron] #stats,[data-theme=tron] #cust,[data-theme=tron] .card,[data-theme=tron] .wd{border-color:#00e5ff55;box-shadow:inset 0 0 14px #00e5ff10}
 [data-theme=tron] .ico{border-color:#00e5ff66;box-shadow:0 0 10px #00e5ff22}
 [data-theme=tron] h2,[data-theme=tron] h3{letter-spacing:.06em}
+/* TRON : le logo respire avec la musique ; pages internes aux arêtes lumineuses */
+[data-theme=tron] .logo{filter:drop-shadow(0 0 4px #00e5ff) drop-shadow(0 0 calc(18px + var(--beat,0) * 30px) #00b8ffaa) brightness(calc(1 + var(--kick,0) * .3))}
+[data-theme=tron] ::selection{background:#00e5ff55;color:#fff}
+[data-theme=tron] h2{text-transform:uppercase;letter-spacing:.32em;font-weight:300;text-shadow:0 0 10px #00e5ff88}
+[data-theme=tron] h3{text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:#5fd8f0}
+[data-theme=tron] section{border-color:#00e5ff44!important;box-shadow:inset 0 0 18px #00e5ff0d,0 0 0 1px #00e5ff10}
+[data-theme=tron] :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea):focus{border-color:#00e5ff!important;box-shadow:0 0 0 1px #00e5ff55,0 0 14px #00e5ff44!important;outline:0}
+[data-theme=tron] input[type=checkbox],[data-theme=tron] input[type=radio]{accent-color:#00e5ff}
+[data-theme=tron] ::-webkit-scrollbar-thumb{background:#00e5ff44 padding-box!important}
+[data-theme=tron] ::-webkit-scrollbar-thumb:hover{background:#00e5ff88 padding-box!important}
+[data-theme=tron] #box{border-color:#00e5ff66;box-shadow:0 0 0 1px #00e5ff14,0 0 18px #00e5ff22,0 6px 18px #000c}
+[data-theme=tron] #panel{border-left-color:#00e5ff66;box-shadow:-8px 0 30px #00e5ff14}
+[data-theme=tron] .sw.on,[data-theme=tron] .th.on{border-color:#00e5ff;box-shadow:0 0 14px #00e5ff88,inset 0 0 10px #00e5ff33}
+
+/* ---- Thème spécial MATRIX : noir absolu, vert phosphore, police terminal ---- */
+:root[data-theme=matrix]{--bg:#000300;--bg2:#020a03;--bg3:#06180a;--tx:#c9ffd6;--dim:#4fa864;--ac:#1cff5b;--gl:#0fd94a;--line:#0c3a17}
+[data-theme=matrix] :is(body,button,input,select,textarea){font-family:"Cascadia Mono",Consolas,"Courier New",monospace!important}
+[data-theme=matrix] .logo{filter:sepia(1) hue-rotate(70deg) saturate(6) drop-shadow(0 0 calc(10px + var(--beat,0) * 26px) #1cff5b) brightness(calc(1 + var(--kick,0) * .3))}
+[data-theme=matrix] #clock b{font-weight:400;color:#c9ffd6;text-shadow:0 0 10px #1cff5b,0 0 26px #0fd94a88}
+[data-theme=matrix] #sbox,[data-theme=matrix] #url{border-color:#1cff5b77;box-shadow:0 0 12px #1cff5b22,inset 0 0 12px #1cff5b10}
+[data-theme=matrix] #s::placeholder,[data-theme=matrix] #url::placeholder{color:#2f7a42}
+[data-theme=matrix] #bar{border-bottom:1px solid #1cff5b44;box-shadow:0 1px 12px #1cff5b1a}
+[data-theme=matrix] .tab.on{color:#e6ffe9;text-shadow:0 0 8px #1cff5b}
+[data-theme=matrix] .tab .t::before{content:"> ";color:#1cff5b}
+[data-theme=matrix] .card,[data-theme=matrix] .wd,[data-theme=matrix] #stats,[data-theme=matrix] #cust,[data-theme=matrix] section{border-color:#1cff5b44!important;box-shadow:inset 0 0 14px #1cff5b0d}
+[data-theme=matrix] h2,[data-theme=matrix] h3{letter-spacing:.12em}
+[data-theme=matrix] h2::after{content:"_";margin-left:4px;animation:mxblink 1s steps(2) infinite}
+@keyframes mxblink{50%{opacity:0}}
+[data-theme=matrix] ::selection{background:#1cff5b;color:#000}
+[data-theme=matrix] input[type=checkbox],[data-theme=matrix] input[type=radio]{accent-color:#1cff5b}
+[data-theme=matrix] ::-webkit-scrollbar-thumb{background:#1cff5b44 padding-box!important}
+[data-theme=matrix] body:not(.ov)::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;background:repeating-linear-gradient(0deg,#0000001f 0 1px,transparent 1px 3px)}
+
+/* ---- Thème spécial OUTRUN : coucher de soleil rétro 1984, magenta et cyan ---- */
+:root[data-theme=outrun]{--bg:#12031f;--bg2:#1c0630;--bg3:#2c0b48;--tx:#ffe8fb;--dim:#c58bd6;--ac:#ff4fd8;--gl:#ff2bd6;--line:#4a1670}
+[data-theme=outrun] .logo{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 calc(14px + var(--beat,0) * 26px) #ff2bd6) brightness(calc(1 + var(--kick,0) * .3))}
+[data-theme=outrun] #clock b{font-style:italic;font-weight:700;letter-spacing:.04em;background:linear-gradient(#fff 20%,#7ee8ff 48%,#1a0430 50%,#ff8ae6 52%,#ffe0fa 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff2bd6aa)}
+[data-theme=outrun] #sbox,[data-theme=outrun] #url{border-color:#ff4fd888;box-shadow:0 0 14px #ff2bd633,inset 0 0 12px #00e5ff14}
+[data-theme=outrun] #bar{background:linear-gradient(90deg,#1c0630,#240843 50%,#1c0630);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,#00e5ff,#ff2bd6,#ffb347) 1}
+[data-theme=outrun] .tab.on{color:#fff;text-shadow:0 0 8px #ff2bd6}
+[data-theme=outrun] .tab.on::after{background:linear-gradient(90deg,#00e5ff,#ff2bd6,#ffb347)}
+[data-theme=outrun] .card,[data-theme=outrun] .wd,[data-theme=outrun] #stats,[data-theme=outrun] #cust,[data-theme=outrun] section{border-color:#ff4fd855!important;box-shadow:inset 0 0 14px #ff2bd610}
+[data-theme=outrun] h2{font-style:italic;letter-spacing:.08em;text-shadow:0 0 12px #ff2bd6aa}
+[data-theme=outrun] ::selection{background:#ff2bd6;color:#fff}
+[data-theme=outrun] input[type=checkbox],[data-theme=outrun] input[type=radio]{accent-color:#ff4fd8}
+[data-theme=outrun] ::-webkit-scrollbar-thumb{background:#ff4fd855 padding-box!important}
 
 /* Vues superposées (menu, VPN, notifications, recherche d'onglets) : aucun fond de thème autour de la carte */
 body.ov{background:transparent!important}

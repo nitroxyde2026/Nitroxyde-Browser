@@ -8,7 +8,7 @@ const DEFAULTS = {
     theme: 'dark', wall: 'off', wallFile: '', wallV: 0,
     https: false, gpc: true, restore: true,
     news: true, newsSource: 'francetvinfo', stats: true, syncDir: '', downloadDir: '',
-    musicOn: true, musicStart: true, musicRepeat: true, musicMinimize: true, musicBlur: false, musicTrack: '', musicVol: 0.3, musicAuto: true, custom: {},
+    musicOn: true, musicStart: true, musicRepeat: true, musicMinimize: true, musicBlur: false, musicTrack: '', musicVol: 0.3, musicAuto: true, musicShuffle: false, musicReact: true, custom: {},
     mode: 'normal', onboarded: false, tabsPos: 'top', anim: true, customCss: '', dns: 'off', dnsCustom: '', allow: [], dlSort: false,
     aiModel: 'openai/gpt-oss-120b', aiAuto: true, groqKey: '', openaiKey: '', geminiKey: '', claudeKey: '', aiProvider: 'groq', aiModels: {},
     musicSource: 'music', aiSource: 'chatgpt', ramBudgetMB: 1500, wallFavs: [], clock: true, notes: false, perf: false,

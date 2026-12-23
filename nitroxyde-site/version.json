@@ -2,12 +2,22 @@
   "version": "0.11.1",
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
-    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.11.1/Nitroxyde-Browser-Setup-0.11.1.exe"
+    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.11.1/Nitroxyde-Browser-Setup-0.11.1.exe",
+    "android": "/telecharger/Nitroxyde-Browser-Android-1.0.0.apk"
   },
   "sha256": {
-    "win": "665be7ce3c850147eb9e38bd7070a5aa88fc70a01c9b17765b9bc8092eaa1263"
+    "win": "665be7ce3c850147eb9e38bd7070a5aa88fc70a01c9b17765b9bc8092eaa1263",
+    "android": "561cdd7c39df07d368e76e6c22e77730e671657139af364ccb38dceb3ddd47df"
   },
   "size": {
-    "win": 135705497
+    "win": 135705497,
+    "android": 13902409
+  },
+  "android": {
+    "version": "1.0.0",
+    "file": "https://www.nitroxyde.fr/telecharger/Nitroxyde-Browser-Android-1.0.0.apk",
+    "page": "https://www.nitroxyde.fr/telecharger#android",
+    "sha256": "561cdd7c39df07d368e76e6c22e77730e671657139af364ccb38dceb3ddd47df",
+    "size": 13902409
   }
 }

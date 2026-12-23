@@ -11,6 +11,9 @@ if (location.protocol === 'file:') {
       onState: cb => ipcRenderer.on('state', (_, s) => cb(s)),
       onTheme: theme,
       onMusic: cb => ipcRenderer.on('music', (_, m) => cb(m)),
+      onSeek: cb => ipcRenderer.on('music-seek', (_, t) => cb(t)),
+      beat: d => ipcRenderer.send('beat', d),
+      onBeatWant: cb => ipcRenderer.on('beat-want', (_, w) => cb(w)),
       onExtra: cb => ipcRenderer.on('extra', (_, n) => cb(n)),
       onSideW: cb => ipcRenderer.on('sidew', (_, n) => cb(n)),
       onFocusUrl: cb => ipcRenderer.on('focus-url', () => cb()),
@@ -20,6 +23,7 @@ if (location.protocol === 'file:') {
   } else if (page('pages.html') || page('newtab.html') || page('welcome.html') || page('side.html')) {
     contextBridge.exposeInMainWorld('nxp', (cmd, arg) => ipcRenderer.invoke('pg', cmd, arg));
     contextBridge.exposeInMainWorld('nxt', theme);
+    if (page('newtab.html')) contextBridge.exposeInMainWorld('nxbeat', cb => ipcRenderer.on('beat', (_, d) => cb(d)));   // fonds animés réactifs à la musique
   } else if (page('toast.html')) {
     contextBridge.exposeInMainWorld('nxt', theme);
     contextBridge.exposeInMainWorld('nxo', {
@@ -50,6 +54,8 @@ if (location.protocol === 'file:') {
     contextBridge.exposeInMainWorld('nxm', {
       call: (cmd, arg) => ipcRenderer.invoke('pop', cmd, arg),
       onOpen: cb => ipcRenderer.on('pop-open', (_, kind, data) => cb(kind, data)),
+      onBeat: cb => ipcRenderer.on('beat', (_, d) => cb(d)),
+      onMusic: cb => ipcRenderer.on('pop-music', (_, d) => cb(d)),
     });
   }
 } else if (/^https?:$/.test(location.protocol) && window === window.top) {
@@ -98,7 +104,8 @@ if (location.protocol === 'file:') {
     sh.innerHTML = '<style>:host{all:initial}div{font:13px system-ui,sans-serif;background:#111318;color:#eef2f7;border:1px solid #2a2f3a;border-radius:10px;box-shadow:0 10px 30px #0008;padding:4px;min-width:220px}button{display:flex;gap:8px;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:7px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}button:hover{background:#232833}small{display:block;padding:4px 10px 2px;color:#7c8594;font-size:11px}</style><div><small>Nitroxyde · mots de passe enregistrés</small></div>';
     for (const u of accounts.slice(0, 6)) {
       const b = document.createElement('button');
-      b.textContent = '🔑  ' + (u || '(sans identifiant)');
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8fb0ea" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6m-3 3 2.5 2.5m-5-.5 2 2"/></svg>';
+      b.append(u || '(sans identifiant)');
       b.onmousedown = async ev => {
         ev.preventDefault();
         const pass = await ipcRenderer.invoke('pw', 'fill', u).catch(() => null);

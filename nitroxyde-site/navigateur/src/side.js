@@ -69,11 +69,11 @@ const tools = {
     const draw = async () => {
       const m = await nxp('musicState');
       box.replaceChildren(
-        h('div', { className: 'res', textContent: m.on ? `▶ ${m.name || '—'}` : `⏸ ${m.name || 'Aucune piste'}` }),
+        h('div', { className: 'res', textContent: m.on ? `En lecture : ${m.name || '—'}` : `En pause : ${m.name || 'Aucune piste'}` }),
         ...(m.special ? [h('small', { textContent: `Musique du thème ${m.special} (en boucle)` })] : []),
-        h('div', { className: 'row' }, h('button', { textContent: m.on ? '⏸ Pause' : '▶ Lecture', onclick: async () => { await nxp('musicCtl', { op: 'toggle' }); draw(); } }),
-          h('button', { textContent: '⏭ Suivant', onclick: async () => { await nxp('musicCtl', { op: 'next' }); draw(); } }),
-          h('button', { className: m.repeat ? 'on' : '', textContent: m.repeat ? '🔁 Répéter : oui' : '🔁 Répéter : non', title: 'Répéter la piste en boucle', onclick: async () => { await nxp('set', { k: 'musicRepeat', v: !m.repeat }); draw(); } })),
+        h('div', { className: 'row' }, h('button', { textContent: m.on ? 'Pause' : 'Lecture', onclick: async () => { await nxp('musicCtl', { op: 'toggle' }); draw(); } }),
+          h('button', { textContent: 'Suivant', onclick: async () => { await nxp('musicCtl', { op: 'next' }); draw(); } }),
+          h('button', { className: m.repeat ? 'on' : '', textContent: m.repeat ? 'Répéter : oui' : 'Répéter : non', title: 'Répéter la piste en boucle', onclick: async () => { await nxp('set', { k: 'musicRepeat', v: !m.repeat }); draw(); } })),
         h('div', { className: 'row' }, h('span', { textContent: 'Volume' }), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: m.vol, oninput: e => nxp('musicCtl', { op: 'vol', v: e.target.value }) })),
         ...m.tracks.map(t => h('button', { className: 'trk' + (t.path === m.track ? ' on' : ''), textContent: t.name, onclick: async () => { await nxp('musicPlay', t.path); draw(); } })),
         ...(m.tracks.length ? [] : [h('small', { textContent: 'Ajoute des musiques dans Paramètres > Musique de fond.' })]));
