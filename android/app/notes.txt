@@ -1,1 +1,1 @@
-﻿Nouvelle page Reglages, suggestions pendant la saisie, mises a jour en un geste et notifications.
+Nouvelle page Réglages, suggestions pendant la saisie, assombrissement des sites, et mises à jour en un geste avec notification.
