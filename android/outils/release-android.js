@@ -25,24 +25,24 @@ fs.writeFileSync(path.join(android, 'notes.md'), `Nitroxyde Browser ${version} p
 if (ok(`gh release view ${tag} --repo ${repo}`)) sh(`gh release upload ${tag} "${file}" --clobber --repo ${repo}`);
 else sh(`gh release create ${tag} "${file}" --repo ${repo} --title "Nitroxyde Android ${version}" --notes-file "${path.join(android, 'notes.md')}" --latest=false`);
 
-// 2. version.json : partie Android mise à jour, le reste (navigateur PC) conservé
-const vf = path.join(site, 'version.json'), j = JSON.parse(fs.readFileSync(vf, 'utf8'));
-const url = `https://github.com/${repo}/releases/download/${tag}/${name}`;
-j.files = { ...j.files, android: url }; j.sha256 = { ...j.sha256, android: sha }; j.size = { ...j.size, android: buf.length };
-j.android = { version, file: url, page: 'https://www.nitroxyde.fr/telecharger#android', sha256: sha, size: buf.length, notes };
-fs.writeFileSync(vf, JSON.stringify(j, null, 2) + '\n');
-console.log(`\nversion.json → Android ${version} · ${(buf.length / 1048576).toFixed(1)} Mo · ${sha}`);
-
-// 3. Enregistrement (Vercel republie le site, les applis voient la nouvelle version)
+// 2 et 3. version.json : partie Android mise à jour, le reste (navigateur PC) conservé, puis enregistrement.
+// L'autre publication peut pousser en même temps : on repart à chaque essai de la dernière version en ligne.
+const vf = path.join(site, 'version.json'), url = `https://github.com/${repo}/releases/download/${tag}/${name}`, branch = process.env.GITHUB_REF_NAME || 'main';
 process.chdir(repoRoot);
 const who = process.env.GITHUB_ACTOR || 'nitroxyde', id = process.env.GITHUB_ACTOR_ID;
 sh(`git config user.name "${who}"`);
 sh(`git config user.email "${id ? id + '+' : ''}${who}@users.noreply.github.com"`);
-sh('git add nitroxyde-site/version.json');
-if (ok('git diff --cached --quiet')) { console.log('version.json déjà à jour.'); process.exit(0); }
-sh(`git commit -m "Android ${version} disponible au téléchargement"`);
-const branch = process.env.GITHUB_REF_NAME || 'main';
-for (let i = 0; i < 3; i++) {   // l'autre publication (navigateur PC) peut pousser en même temps : on réessaie
-  try { sh(`git pull --rebase origin ${branch}`); sh(`git push origin HEAD:${branch}`); process.exit(0); } catch { execSync('sleep 5'); }
+for (let attempt = 1; ; attempt++) {
+  sh(`git fetch origin ${branch}`);
+  sh(`git reset --hard origin/${branch}`);
+  const j = JSON.parse(fs.readFileSync(vf, 'utf8'));
+  j.files = { ...j.files, android: url }; j.sha256 = { ...j.sha256, android: sha }; j.size = { ...j.size, android: buf.length };
+  j.android = { version, file: url, page: 'https://www.nitroxyde.fr/telecharger#android', sha256: sha, size: buf.length, notes };
+  fs.writeFileSync(vf, JSON.stringify(j, null, 2) + '\n');
+  sh('git add nitroxyde-site/version.json');
+  if (ok('git diff --cached --quiet')) { console.log('version.json déjà à jour.'); process.exit(0); }
+  sh(`git commit -m "Android ${version} disponible au téléchargement"`);
+  if (ok(`git push origin HEAD:${branch}`)) { console.log(`\nversion.json → Android ${version} · ${(buf.length / 1048576).toFixed(1)} Mo · ${sha}`); process.exit(0); }
+  if (attempt >= 5) { console.error('Envoi de version.json impossible après 5 essais.'); process.exit(1); }
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 6000);   // pause de 6 s avant de réessayer
 }
-process.exit(1);

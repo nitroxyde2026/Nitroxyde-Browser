@@ -22,27 +22,29 @@ fs.writeFileSync(path.join(nav, 'dist', 'notes.md'), notes);
 if (ok(`gh release view ${tag} --repo ${repo}`)) sh(`gh release upload ${tag} "${file}" --clobber --repo ${repo}`);
 else sh(`gh release create ${tag} "${file}" --repo ${repo} --title "Nitroxyde Browser ${version}" --notes-file "${path.join(nav, 'dist', 'notes.md')}" --latest`);
 
-// 2. version.json du site
-// Les autres plateformes (application Android…) déjà publiées sont conservées
-let old = {};
-try { old = JSON.parse(fs.readFileSync(path.join(site, 'version.json'), 'utf8')); } catch {}
-// Texte affiché dans la notification de mise à jour (fichier notes.txt du navigateur)
-let maj = '';
+// 2 et 3. version.json : partie Windows mise à jour, le reste (application Android…) conservé, puis enregistrement.
+// Une autre publication peut pousser en même temps : on repart à chaque essai de la dernière version en ligne
+// et on ne réécrit que notre partie (jamais de conflit à résoudre).
+let maj = '';   // texte affiché dans la notification de mise à jour (fichier notes.txt du navigateur)
 try { maj = fs.readFileSync(path.join(nav, 'notes.txt'), 'utf8').replace(/^\uFEFF/, '').trim().slice(0, 300); } catch {}
-const info = { ...old, version, notes: maj, url: 'https://nitroxyde.fr/telecharger',
-  files: { ...old.files, win: `https://github.com/${repo}/releases/download/${tag}/${name}` }, sha256: { ...old.sha256, win: sha }, size: { ...old.size, win: buf.length } };
-fs.writeFileSync(path.join(site, 'version.json'), JSON.stringify(info, null, 2) + '\n');
-console.log(`\nversion.json → ${version} · ${(buf.length / 1048576).toFixed(1)} Mo · ${sha}`);
-
-// 3. Enregistrement de version.json dans le dépôt (GitHub Pages republie le site tout seul)
+const vf = path.join(site, 'version.json'), branch = process.env.GITHUB_REF_NAME || 'main';
 process.chdir(site);
 // Commit signé du nom de la personne qui a lancé la publication : Vercel accepte alors de redéployer le site
 const who = process.env.GITHUB_ACTOR || 'nitroxyde', id = process.env.GITHUB_ACTOR_ID;
 sh(`git config user.name "${who}"`);
 sh(`git config user.email "${id ? id + '+' : ''}${who}@users.noreply.github.com"`);
-sh('git add version.json');
-if (ok('git diff --cached --quiet')) { console.log('version.json déjà à jour.'); process.exit(0); }
-sh(`git commit -m "Navigateur ${version} disponible au téléchargement"`);
-const branch = process.env.GITHUB_REF_NAME || 'main';
-sh(`git pull --rebase origin ${branch}`);
-sh(`git push origin HEAD:${branch}`);
+for (let attempt = 1; ; attempt++) {
+  sh(`git fetch origin ${branch}`);
+  sh(`git reset --hard origin/${branch}`);
+  let old = {};
+  try { old = JSON.parse(fs.readFileSync(vf, 'utf8')); } catch {}
+  const info = { ...old, version, notes: maj, url: 'https://nitroxyde.fr/telecharger',
+    files: { ...old.files, win: `https://github.com/${repo}/releases/download/${tag}/${name}` }, sha256: { ...old.sha256, win: sha }, size: { ...old.size, win: buf.length } };
+  fs.writeFileSync(vf, JSON.stringify(info, null, 2) + '\n');
+  sh('git add version.json');
+  if (ok('git diff --cached --quiet')) { console.log('version.json déjà à jour.'); process.exit(0); }
+  sh(`git commit -m "Navigateur ${version} disponible au téléchargement"`);
+  if (ok(`git push origin HEAD:${branch}`)) { console.log(`\nversion.json → ${version} · ${(buf.length / 1048576).toFixed(1)} Mo · ${sha}`); process.exit(0); }
+  if (attempt >= 5) { console.error('Envoi de version.json impossible après 5 essais.'); process.exit(1); }
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 6000);   // pause de 6 s avant de réessayer
+}
