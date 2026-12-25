@@ -3,23 +3,23 @@
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
     "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.13.0/Nitroxyde-Browser-Setup-0.13.0.exe",
-    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.2.1/Nitroxyde-Browser-Android-1.2.1.apk"
+    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.3.0/Nitroxyde-Browser-Android-1.3.0.apk"
   },
   "sha256": {
     "win": "e45f8a0f161e189dc991bed6666ed193c92cc05363227dbe6e013f440b804e86",
-    "android": "23426d02396dd171f4a66af44382442857be77b06c6b6c6b48f825f05520048a"
+    "android": "456093f6740708bc2a0ac1030c05610bc21fea4840651e08b0b1158858b2ff38"
   },
   "size": {
     "win": 147546683,
-    "android": 26649799
+    "android": 26679271
   },
   "android": {
-    "version": "1.2.1",
-    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.2.1/Nitroxyde-Browser-Android-1.2.1.apk",
+    "version": "1.3.0",
+    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.3.0/Nitroxyde-Browser-Android-1.3.0.apk",
     "page": "https://www.nitroxyde.fr/telecharger#android",
-    "sha256": "23426d02396dd171f4a66af44382442857be77b06c6b6c6b48f825f05520048a",
-    "size": 26649799,
-    "notes": "Thème Sombre plus sobre : fond fixe sans animation, comme le thème Clair. Les fonds animés restent sur TRON, Matrix et Outrun."
+    "sha256": "456093f6740708bc2a0ac1030c05610bc21fea4840651e08b0b1158858b2ff38",
+    "size": 26679271,
+    "notes": "Écran de démarrage animé : le logo tourne en 3D, avec une animation dédiée si la connexion est mauvaise. Barre d'adresse en haut, réglable dans le menu. Menu et fenêtres aux couleurs de ton thème. Notifications de mise à jour redessinées. La barre de chargement ne reste plus bloquée."
   },
   "notes": "Mises à jour automatiques : notification Windows dès qu'une version sort, installation en un clic avec progression dans la barre des tâches."
 }
