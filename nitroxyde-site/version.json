@@ -3,23 +3,23 @@
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
     "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.14.0/Nitroxyde-Browser-Setup-0.14.0.exe",
-    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.3.0/Nitroxyde-Browser-Android-1.3.0.apk"
+    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.4.0/Nitroxyde-Browser-Android-1.4.0.apk"
   },
   "sha256": {
     "win": "0834982e3dca2703053e49328c5d9d10a5a9ed93e640d1cb358d44d0eec6a5f0",
-    "android": "456093f6740708bc2a0ac1030c05610bc21fea4840651e08b0b1158858b2ff38"
+    "android": "5fe5de90e4802ff45047bdeb2860364d119d4717132cc5380513d1d44d5747b4"
   },
   "size": {
     "win": 147552379,
-    "android": 26679271
+    "android": 26690570
   },
   "android": {
-    "version": "1.3.0",
-    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.3.0/Nitroxyde-Browser-Android-1.3.0.apk",
+    "version": "1.4.0",
+    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.4.0/Nitroxyde-Browser-Android-1.4.0.apk",
     "page": "https://www.nitroxyde.fr/telecharger#android",
-    "sha256": "456093f6740708bc2a0ac1030c05610bc21fea4840651e08b0b1158858b2ff38",
-    "size": 26679271,
-    "notes": "Écran de démarrage animé : le logo tourne en 3D, avec une animation dédiée si la connexion est mauvaise. Barre d'adresse en haut, réglable dans le menu. Menu et fenêtres aux couleurs de ton thème. Notifications de mise à jour redessinées. La barre de chargement ne reste plus bloquée."
+    "sha256": "5fe5de90e4802ff45047bdeb2860364d119d4717132cc5380513d1d44d5747b4",
+    "size": 26690570,
+    "notes": "Nouvelle animation de lancement : les étoiles t'emmènent et forment le logo (après une installation ou une mise à jour). Ouverture instantanée le reste du temps. La musique reprend toute seule à l'ouverture, sauf si tu l'avais mise en pause. Correction : on peut de nouveau remonter sur tous les site"
   },
   "notes": "Nouvel écran de démarrage : le logo Nitroxyde tourne en 3D pendant le chargement, avec une animation dédiée quand la connexion est lente ou coupée."
 }
