@@ -30,7 +30,9 @@ const passwords = require('./passwords');
 const popup = require('./popup');
 
 // Identité Windows (même valeur que l'appId de l'installateur) : notifications système, épingle de la barre des tâches
-if (process.platform === 'win32') app.setAppUserModelId('fr.nitroxyde.navigation');
+// Identifiant Windows (barre des tâches, notifications) : la copie de développement (electron.exe) en a un à part,
+// sinon Windows la confond avec le navigateur installé et affiche le logo Electron à la place du logo Nitroxyde.
+if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'fr.nitroxyde.navigation' : 'fr.nitroxyde.navigation.dev');
 
 // Rendu GPU : animations plus fluides, moins de charge CPU
 app.commandLine.appendSwitch('enable-gpu-rasterization');
