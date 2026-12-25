@@ -1,16 +1,16 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
-    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.13.0/Nitroxyde-Browser-Setup-0.13.0.exe",
+    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.14.0/Nitroxyde-Browser-Setup-0.14.0.exe",
     "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.3.0/Nitroxyde-Browser-Android-1.3.0.apk"
   },
   "sha256": {
-    "win": "e45f8a0f161e189dc991bed6666ed193c92cc05363227dbe6e013f440b804e86",
+    "win": "0834982e3dca2703053e49328c5d9d10a5a9ed93e640d1cb358d44d0eec6a5f0",
     "android": "456093f6740708bc2a0ac1030c05610bc21fea4840651e08b0b1158858b2ff38"
   },
   "size": {
-    "win": 147546683,
+    "win": 147552379,
     "android": 26679271
   },
   "android": {
@@ -21,5 +21,5 @@
     "size": 26679271,
     "notes": "Écran de démarrage animé : le logo tourne en 3D, avec une animation dédiée si la connexion est mauvaise. Barre d'adresse en haut, réglable dans le menu. Menu et fenêtres aux couleurs de ton thème. Notifications de mise à jour redessinées. La barre de chargement ne reste plus bloquée."
   },
-  "notes": "Mises à jour automatiques : notification Windows dès qu'une version sort, installation en un clic avec progression dans la barre des tâches."
+  "notes": "Nouvel écran de démarrage : le logo Nitroxyde tourne en 3D pendant le chargement, avec une animation dédiée quand la connexion est lente ou coupée."
 }
