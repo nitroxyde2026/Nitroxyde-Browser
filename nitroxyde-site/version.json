@@ -1,16 +1,16 @@
 {
-  "version": "0.15.0",
+  "version": "0.15.1",
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
-    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.15.0/Nitroxyde-Browser-Setup-0.15.0.exe",
+    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.15.1/Nitroxyde-Browser-Setup-0.15.1.exe",
     "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.4.0/Nitroxyde-Browser-Android-1.4.0.apk"
   },
   "sha256": {
-    "win": "60d382907a29924d3852d31d9927c39733cd3ea0e49d60c1c9a850e484ef84c3",
+    "win": "72bb6db94bed6e3a409137479682c52a2652b421dbb9984b2d1d95ed13a4a832",
     "android": "5fe5de90e4802ff45047bdeb2860364d119d4717132cc5380513d1d44d5747b4"
   },
   "size": {
-    "win": 147558135,
+    "win": 147560085,
     "android": 26690570
   },
   "android": {
@@ -21,5 +21,5 @@
     "size": 26690570,
     "notes": "Nouvelle animation de lancement : les étoiles t'emmènent et forment le logo (après une installation ou une mise à jour). Ouverture instantanée le reste du temps. La musique reprend toute seule à l'ouverture, sauf si tu l'avais mise en pause. Correction : on peut de nouveau remonter sur tous les site"
   },
-  "notes": "Nouvelle animation de lancement : les étoiles t'emmènent et forment le logo Nitroxyde. Elle se joue après une mise à jour ; le reste du temps, le navigateur s'ouvre directement. La musique reprend à l'ouverture, sauf si tu l'avais mise en pause."
+  "notes": "L'animation étoiles → logo se joue maintenant à chaque démarrage, avec une image bien plus nette (pleine résolution de l'écran, étoiles et sillages lumineux, logo final parfaitement net) et la signature « Nitroxyde Operating System ». Tu peux la désactiver dans Paramètres > Démarrage ; elle se jouer"
 }
