@@ -1,16 +1,16 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
-    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.14.0/Nitroxyde-Browser-Setup-0.14.0.exe",
+    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.15.0/Nitroxyde-Browser-Setup-0.15.0.exe",
     "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.4.0/Nitroxyde-Browser-Android-1.4.0.apk"
   },
   "sha256": {
-    "win": "0834982e3dca2703053e49328c5d9d10a5a9ed93e640d1cb358d44d0eec6a5f0",
+    "win": "60d382907a29924d3852d31d9927c39733cd3ea0e49d60c1c9a850e484ef84c3",
     "android": "5fe5de90e4802ff45047bdeb2860364d119d4717132cc5380513d1d44d5747b4"
   },
   "size": {
-    "win": 147552379,
+    "win": 147558135,
     "android": 26690570
   },
   "android": {
@@ -21,5 +21,5 @@
     "size": 26690570,
     "notes": "Nouvelle animation de lancement : les étoiles t'emmènent et forment le logo (après une installation ou une mise à jour). Ouverture instantanée le reste du temps. La musique reprend toute seule à l'ouverture, sauf si tu l'avais mise en pause. Correction : on peut de nouveau remonter sur tous les site"
   },
-  "notes": "Nouvel écran de démarrage : le logo Nitroxyde tourne en 3D pendant le chargement, avec une animation dédiée quand la connexion est lente ou coupée."
+  "notes": "Nouvelle animation de lancement : les étoiles t'emmènent et forment le logo Nitroxyde. Elle se joue après une mise à jour ; le reste du temps, le navigateur s'ouvre directement. La musique reprend à l'ouverture, sauf si tu l'avais mise en pause."
 }
