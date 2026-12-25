@@ -553,14 +553,16 @@ ipcMain.handle('nav', (e, cmd, arg) => {
   }
 });
 
-// Lancement : grande animation après une installation ou une mise à jour ; sinon ouverture directe,
-// avec le petit écran « recherche du réseau » seulement s'il n'y a pas de connexion
-const LAUNCH = (() => {
+// Lancement : l'animation étoiles → logo se joue à chaque démarrage (désactivable dans les paramètres),
+// et toujours après une installation ou une mise à jour. Sans connexion (hors installation / mise à jour),
+// c'est le petit écran « recherche du réseau » qui s'affiche à la place.
+let LAUNCH = '';
+function launchMode() {
   const s = store.get('settings'), v = app.getVersion();
-  if (s.launchSeen === v) return '';
-  return s.launchSeen || s.onboarded ? 'update:' + v : 'first';
-})();
-app.whenReady().then(() => splash.open(!LAUNCH && !net.isOnline())).then(() => {
+  if (s.launchSeen !== v) return s.launchSeen || s.onboarded ? 'update:' + v : 'first';
+  return s.launchAnim !== false && net.isOnline() ? 'boot' : '';
+}
+app.whenReady().then(() => { LAUNCH = launchMode(); return splash.open(!LAUNCH && !net.isOnline()); }).then(() => {
   for (const p of [PART, PRIV]) guard(session.fromPartition(p));
   // Identité « navigateur Chrome » : sans le mot Electron, Google, Discord ou WhatsApp acceptent la connexion plus souvent
   const UA = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*nitroxyde[\s-]?(browser|navigation)\/\S+/i, '');
@@ -648,7 +650,7 @@ app.whenReady().then(() => splash.open(!LAUNCH && !net.isOnline())).then(() => {
       workspace.restore(saved);
     } else createTab();
     if (!store.get('settings').onboarded) createTab(WELCOME);   // premier lancement : choix du mode
-    if (LAUNCH) {   // animation de lancement (une fois par version) ; l'intro d'un thème attendra le prochain démarrage
+    if (LAUNCH) {   // animation de lancement ; l'intro d'un thème attendra le prochain démarrage
       const s = store.get('settings');
       s.launchSeen = app.getVersion(); store.save('settings');
       playIntro(LAUNCH, 'launch.html');
@@ -687,7 +689,7 @@ function playIntro(id, file = 'intro.html') {
     state.active?.view?.webContents.focus();
   };
   v.webContents.on('page-title-updated', (_, t) => { if (t === 'fin') end(); });   // la page signale sa fin par son titre
-  setTimeout(end, launch ? 9000 : 6000);
+  setTimeout(end, launch ? 14000 : 6000);   // sécurité : l'animation se met en pause si la machine a un à-coup
 }
 
 app.on('before-quit', () => {

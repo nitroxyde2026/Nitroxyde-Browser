@@ -163,8 +163,9 @@ public class MainActivity extends Activity implements Music.Listener {
         if (store.bool("musicStart", true) && store.bool("musicOn", true)) music.play();
         Updater.schedule(this);   // vérification en arrière-plan, même appli fermée
 
-        // Lancement : grande animation après l'installation ou une mise à jour ; sinon ouverture directe,
-        // avec l'écran « recherche du réseau » seulement s'il n'y a aucune connexion
+        // Lancement : l'animation étoiles → logo se joue à chaque ouverture (désactivable dans les Réglages),
+        // et toujours après l'installation ou une mise à jour. Sans connexion (hors installation / mise à jour),
+        // c'est l'écran « recherche du réseau » qui s'affiche à la place.
         String ver = Updater.installed(this), seen = store.str("launchSeen", "");
         if (!ver.equals(seen)) {
             boolean known = !seen.isEmpty() || store.list("tabs").length() > 0 || !store.str("theme", "").isEmpty();
@@ -175,6 +176,8 @@ public class MainActivity extends Activity implements Music.Listener {
             top.addView(splash, new FrameLayout.LayoutParams(-1, -1));
             applyTheme();
             splash.start(this::splashDone);
+        } else if (saved == null && store.bool("launchAnim", true) && !Intent.ACTION_VIEW.equals(getIntent().getAction())) {   // pas pour un lien ouvert depuis une autre appli
+            playIntro("boot", "launch.html");
         }
     }   // la recherche de mise à jour se fait dans onResume (à chaque retour dans l'appli, au plus une fois par heure)
 
@@ -921,7 +924,7 @@ public class MainActivity extends Activity implements Music.Listener {
             o.put("anim", store.bool("anim", true)).put("blocked", Blocker.blocked).put("version", Updater.installed(this));
             o.put("shortcuts", store.shortcuts());
             o.put("musicStart", store.bool("musicStart", true)).put("adblock", adblock).put("suggest", store.bool("suggest", true));
-            o.put("barTop", barTop());
+            o.put("barTop", barTop()).put("launchAnim", store.bool("launchAnim", true));
             o.put("cookies3", store.bool("cookies3", false)).put("dark", store.bool("dark", false)).put("darkOk", WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)).put("zoom", store.num("zoom", 100));
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             o.put("notifs", nm == null || nm.areNotificationsEnabled());
@@ -990,7 +993,7 @@ public class MainActivity extends Activity implements Music.Listener {
         if (k == null || v == null) return;
         boolean on = "1".equals(v);
         switch (k) {
-            case "anim": case "musicStart": case "suggest": store.put(k, on); break;
+            case "anim": case "musicStart": case "suggest": case "launchAnim": store.put(k, on); break;
             case "barTop": store.put(k, on); placeBar(); applyTheme(); break;
             case "adblock": adblock = on; store.put(k, on); break;
             case "dark": case "cookies3": store.put(k, on); for (Tab t : tabs) applySiteSettings(t.wv); break;
@@ -1053,7 +1056,7 @@ public class MainActivity extends Activity implements Music.Listener {
         fullHost.setVisibility(View.VISIBLE);
         if (launch) { getWindow().setStatusBarColor(0xFF04050A); getWindow().setNavigationBarColor(0xFF04050A); getWindow().getDecorView().setSystemUiVisibility(0); }
         intro.loadUrl(ASSETS + "shared/" + file + "#" + Uri.encode(id));
-        ui.postDelayed(() -> { if (intro == me) endIntro(); }, launch ? 9500 : 6500);
+        ui.postDelayed(() -> { if (intro == me) endIntro(); }, launch ? 14000 : 6500);   // sécurité : l'animation se met en pause si l'appareil a un à-coup
     }
 
     void endIntro() {

@@ -321,7 +321,7 @@ exports.musicMenu = () => {
 // ---- Synchronisation par dossier (OneDrive, Google Drive, Dropbox…) : le plus récent gagne ----
 const SYNC_SET = ['engine', 'adblock', 'strip', 'sleepMin', 'theme', 'custom', 'wall', 'https', 'gpc', 'restore', 'news', 'newsSource', 'stats',
   'tabsPos', 'anim', 'mode', 'clock', 'notes', 'perf', 'dns', 'dnsCustom', 'dlSort', 'aiModel', 'aiAuto', 'sidebar', 'accent', 'clockStyle', 'clock24', 'clockSec',
-  'weather', 'city', 'calendar', 'tasks', 'widgets', 'searchSize', 'searchShape', 'cookies3', 'dlLimitKB', 'musicStart', 'musicAuto', 'musicVol', 'wallFavs', 'musicShuffle', 'musicReact'];
+  'weather', 'city', 'calendar', 'tasks', 'widgets', 'searchSize', 'searchShape', 'cookies3', 'dlLimitKB', 'musicStart', 'musicAuto', 'musicVol', 'wallFavs', 'musicShuffle', 'musicReact', 'launchAnim'];
 
 exports.syncNow = () => {
   const s = store.get('settings'), meta = store.get('meta');
