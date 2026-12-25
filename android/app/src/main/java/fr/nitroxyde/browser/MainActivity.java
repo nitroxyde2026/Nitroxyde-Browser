@@ -63,6 +63,7 @@ import android.widget.Toast;
 
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
 import org.json.JSONArray;
@@ -94,7 +95,16 @@ public class MainActivity extends Activity implements Music.Listener {
         { "startpage", "Startpage", "https://www.startpage.com/do/search?q=" }, { "qwant", "Qwant", "https://www.qwant.com/?q=" } };
     static final String SITE = "https://www.nitroxyde.fr";
 
-    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop, loading, loadedOnce; Bitmap icon, thumb; }
+    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop, loading, loadedOnce; volatile boolean innerUp; Bitmap icon, thumb; }
+
+    /**
+     * Défilement des sites dont le contenu défile dans un bloc intérieur (et non la page) : le script signale si ce bloc
+     * peut encore remonter. Sans ça, « tirer pour actualiser » prenait chaque geste vers le bas et on ne pouvait plus remonter.
+     */
+    static final String SCROLL_JS = "(function(){if(window.top!==window||window.__nxs)return;window.__nxs=1;var last=null,st=false;"
+    + "function rep(){var r=document.scrollingElement||document.documentElement;var v=!!((r&&r.scrollTop>0)||(last&&last.isConnected&&last.scrollTop>0));"
+    + "if(v!==st){st=v;try{__nxScroll.up(v)}catch(e){}}}"
+    + "document.addEventListener('scroll',function(e){var t=e.target;last=(t===document||t===document.documentElement)?null:t;rep()},{capture:true,passive:true});})();";
 
     Store store;
     Music music;
@@ -149,15 +159,30 @@ public class MainActivity extends Activity implements Music.Listener {
         if (tabs.isEmpty()) openTab(NEWTAB, false);
         select(Math.max(0, Math.min(store.num("tab", 0), tabs.size() - 1)));
         handleIntent(getIntent());
-        if (store.bool("musicStart", false)) music.play();
+        // Musique à l'ouverture (réglage activé par défaut), sauf si elle était en pause quand l'appli a été quittée
+        if (store.bool("musicStart", true) && store.bool("musicOn", true)) music.play();
         Updater.schedule(this);   // vérification en arrière-plan, même appli fermée
 
-        // Écran de démarrage : le logo tourne pendant le chargement (et la connexion est vérifiée)
-        splash = new Splash(this);
-        top.addView(splash, new FrameLayout.LayoutParams(-1, -1));
-        applyTheme();
-        splash.start(this::splashDone);
+        // Lancement : grande animation après l'installation ou une mise à jour ; sinon ouverture directe,
+        // avec l'écran « recherche du réseau » seulement s'il n'y a aucune connexion
+        String ver = Updater.installed(this), seen = store.str("launchSeen", "");
+        if (!ver.equals(seen)) {
+            boolean known = !seen.isEmpty() || store.list("tabs").length() > 0 || !store.str("theme", "").isEmpty();
+            store.put("launchSeen", ver);
+            playIntro(known ? "update:" + ver : "first", "launch.html");
+        } else if (!online()) {
+            splash = new Splash(this, true);
+            top.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+            applyTheme();
+            splash.start(this::splashDone);
+        }
     }   // la recherche de mise à jour se fait dans onResume (à chaque retour dans l'appli, au plus une fois par heure)
+
+    /** Une connexion réseau est-elle active ? (vérification instantanée) */
+    boolean online() {
+        android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        return cm == null || cm.getActiveNetwork() != null;
+    }
 
     /** Fin de l'écran de démarrage : couleurs du thème, puis ce qui attendait (demande de notifications, mise à jour) */
     void splashDone() {
@@ -195,6 +220,7 @@ public class MainActivity extends Activity implements Music.Listener {
 
     @Override protected void onPause() {
         super.onPause();
+        store.put("musicOn", music.isWanted());   // relancée à la prochaine ouverture seulement si elle jouait
         music.suspend(true);
         JSONArray a = new JSONArray();
         for (Tab t : tabs) { String u = t.wv.getUrl(); a.put(u == null || u.startsWith(ASSETS) ? NEWTAB : u); }
@@ -257,7 +283,11 @@ public class MainActivity extends Activity implements Music.Listener {
         refresh.addView(webHost, new ViewGroup.LayoutParams(-1, -1));
         refresh.setOnRefreshListener(() -> { WebView w = web(); if (w != null) { buzz(refresh); w.reload(); } else refresh.setRefreshing(false); });
         // seulement en haut d'une page web (pas sur le nouvel onglet ni les réglages)
-        refresh.setOnChildScrollUpCallback((p, ch) -> { WebView w = web(); String u = w == null ? null : w.getUrl(); return u == null || u.startsWith(ASSETS) || w.getScrollY() > 0 || w.canScrollVertically(-1); });
+        refresh.setOnChildScrollUpCallback((p, ch) -> {
+            WebView w = web();
+            String u = w == null ? null : w.getUrl();
+            return u == null || u.startsWith(ASSETS) || w.getScrollY() > 0 || w.canScrollVertically(-1) || tabs.get(cur).innerUp;
+        });
         pageArea.addView(refresh, new FrameLayout.LayoutParams(-1, -1));
         sugBox = new LinearLayout(this);
         sugBox.setOrientation(LinearLayout.VERTICAL);
@@ -580,6 +610,13 @@ public class MainActivity extends Activity implements Music.Listener {
         s.setUserAgentString(baseUA);
         CookieManager.getInstance().setAcceptCookie(true);
         applySiteSettings(wv);
+        // défilement des blocs intérieurs : le script (injecté au début de chaque page) prévient l'appli
+        wv.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface public void up(boolean v) { t.innerUp = v; }
+        }, "__nxScroll");
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            try { WebViewCompat.addDocumentStartJavaScript(wv, SCROLL_JS, java.util.Collections.singleton("*")); } catch (Exception ignored) { }
+        }
 
         wv.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -602,6 +639,7 @@ public class MainActivity extends Activity implements Music.Listener {
             }
             @Override public void onPageStarted(WebView view, String u, Bitmap favicon) {
                 t.loading = true;
+                t.innerUp = false;
                 if (view == web()) { progress.animate().cancel(); progress.setScaleX(.08f); progress.setAlpha(1); showUrl(); closeFind(); }
             }
             // La page a planté (manque de mémoire…) : seul l'onglet est recréé, l'appli continue
@@ -620,6 +658,7 @@ public class MainActivity extends Activity implements Music.Listener {
             @Override public void onPageFinished(WebView view, String u) {
                 t.loading = false;
                 t.loadedOnce = true;
+                if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && u != null && u.startsWith("http")) view.evaluateJavascript(SCROLL_JS, null);
                 refresh.setRefreshing(false);
                 if (view == web()) ui.postDelayed(() -> { if (view == web()) captureThumb(cur); }, 900);
                 if (view == web()) { endProgress(); showUrl(); }
@@ -881,7 +920,7 @@ public class MainActivity extends Activity implements Music.Listener {
             o.put("theme", th.id).put("themeName", Themes.name(th.id)).put("engine", engine()[1]).put("engineId", engine()[0]);
             o.put("anim", store.bool("anim", true)).put("blocked", Blocker.blocked).put("version", Updater.installed(this));
             o.put("shortcuts", store.shortcuts());
-            o.put("musicStart", store.bool("musicStart", false)).put("adblock", adblock).put("suggest", store.bool("suggest", true));
+            o.put("musicStart", store.bool("musicStart", true)).put("adblock", adblock).put("suggest", store.bool("suggest", true));
             o.put("barTop", barTop());
             o.put("cookies3", store.bool("cookies3", false)).put("dark", store.bool("dark", false)).put("darkOk", WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)).put("zoom", store.num("zoom", 100));
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -992,18 +1031,29 @@ public class MainActivity extends Activity implements Music.Listener {
 
     // ================= Intro des thèmes spéciaux (la même que sur PC) =================
     @SuppressWarnings("SetJavaScriptEnabled")
-    void playIntro(String id) {
+    void playIntro(String id) { playIntro(id, "intro.html"); }
+
+    /** Animation plein écran : intro d'un thème spécial, ou animation de lancement (fondu final transparent vers le navigateur) */
+    @SuppressWarnings("SetJavaScriptEnabled")   // page locale de l'appli
+    void playIntro(String id, String file) {
         endIntro();
+        boolean launch = file.equals("launch.html");
         intro = new WebView(this);
-        intro.setBackgroundColor(Color.BLACK);
+        intro.setBackgroundColor(launch ? 0xFF04050A : Color.BLACK);
+        fullHost.setBackgroundColor(launch ? 0xFF04050A : Color.BLACK);
         intro.getSettings().setJavaScriptEnabled(true);
+        final WebView me = intro;
         intro.setWebChromeClient(new WebChromeClient() {
-            @Override public void onReceivedTitle(WebView view, String title) { if ("fin".equals(title)) endIntro(); }
+            @Override public void onReceivedTitle(WebView view, String title) {
+                if ("out".equals(title) && view == intro) { view.setBackgroundColor(Color.TRANSPARENT); fullHost.setBackgroundColor(Color.TRANSPARENT); applyTheme(); }
+                if ("fin".equals(title) && view == intro) endIntro();
+            }
         });
         fullHost.addView(intro, new FrameLayout.LayoutParams(-1, -1));
         fullHost.setVisibility(View.VISIBLE);
-        intro.loadUrl(ASSETS + "shared/intro.html#" + id);
-        ui.postDelayed(this::endIntro, 6500);
+        if (launch) { getWindow().setStatusBarColor(0xFF04050A); getWindow().setNavigationBarColor(0xFF04050A); getWindow().getDecorView().setSystemUiVisibility(0); }
+        intro.loadUrl(ASSETS + "shared/" + file + "#" + Uri.encode(id));
+        ui.postDelayed(() -> { if (intro == me) endIntro(); }, launch ? 9500 : 6500);
     }
 
     void endIntro() {
@@ -1012,8 +1062,9 @@ public class MainActivity extends Activity implements Music.Listener {
         intro = null;
         v.animate().alpha(0).setDuration(250).withEndAction(() -> {
             fullHost.removeView(v); v.destroy();
-            if (customView == null && intro == null) fullHost.setVisibility(View.GONE);
+            if (customView == null && intro == null) { fullHost.setVisibility(View.GONE); fullHost.setBackgroundColor(Color.BLACK); }
         }).start();
+        applyTheme();
     }
 
     // ================= Menu ⋮ : panneau aux couleurs du thème =================

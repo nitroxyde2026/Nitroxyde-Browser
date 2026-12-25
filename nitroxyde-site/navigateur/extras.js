@@ -162,10 +162,10 @@ function curTrack(s, all = tracks()) {
   return (base && all.find(f => path.basename(f) === base)) || all.find(f => path.parse(f).name === DEFAULT_TRACK) || all[0] || '';
 }
 
-// Au lancement : la musique démarre si l'option est cochée (par défaut oui), même si elle avait été mise en pause
+// Au lancement : la musique démarre si l'option est cochée (par défaut oui), sauf si elle était en pause à la fermeture
 exports.musicBoot = () => {
-  const s = store.get('settings');
-  s.musicOn = !!s.musicStart;
+const s = store.get('settings');
+s.musicOn = !!s.musicStart && s.musicOn !== false;
   store.save('settings');
   exports.sendMusic();
 };

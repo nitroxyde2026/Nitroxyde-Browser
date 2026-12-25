@@ -29,8 +29,8 @@ async function probe(timeout = 4000) {
 }
 
 /** Ouvre l'écran de démarrage ; la promesse se résout dès qu'il est affiché (le reste du démarrage peut alors bloquer) */
-exports.open = () => new Promise(resolve => {
-  if (process.argv.includes('--no-splash')) return resolve();
+exports.open = (show = true) => new Promise(resolve => {
+if (!show || process.argv.includes('--no-splash')) return resolve();
   t0 = Date.now();
   setTimeout(resolve, 1500);   // sécurité
   win = new BrowserWindow({

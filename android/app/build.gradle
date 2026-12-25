@@ -58,7 +58,7 @@ android {
 def nav = rootProject.file('../nitroxyde-site/navigateur')
 tasks.register('copierFichiersPartages', Copy) {
     into "$buildDir/generated/nxassets"
-    from("$nav/src") { include 'walls.js', 'theme.css', 'intro.html', 'logo.png', 'icon.png'; into 'shared' }
+    from("$nav/src") { include 'walls.js', 'theme.css', 'intro.html', 'launch.html', 'logo.png', 'icon.png'; into 'shared' }
     from("$nav/music") { include '*.mp3', '*.ogg', '*.m4a'; into 'music' }
     from("$nav/themes") { include '*/*.mp3', '*/*.ogg', '*/*.m4a'; into 'themes' }
 }

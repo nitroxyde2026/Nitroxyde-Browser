@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, Menu, ipcMain, session, nativeTheme, screen } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, ipcMain, session, nativeTheme, screen, net } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const fs = require('fs');
@@ -553,8 +553,14 @@ ipcMain.handle('nav', (e, cmd, arg) => {
   }
 });
 
-// L'écran de démarrage s'affiche d'abord (le logo tourne, la connexion est vérifiée), puis tout se prépare derrière
-app.whenReady().then(() => splash.open()).then(() => {
+// Lancement : grande animation après une installation ou une mise à jour ; sinon ouverture directe,
+// avec le petit écran « recherche du réseau » seulement s'il n'y a pas de connexion
+const LAUNCH = (() => {
+  const s = store.get('settings'), v = app.getVersion();
+  if (s.launchSeen === v) return '';
+  return s.launchSeen || s.onboarded ? 'update:' + v : 'first';
+})();
+app.whenReady().then(() => splash.open(!LAUNCH && !net.isOnline())).then(() => {
   for (const p of [PART, PRIV]) guard(session.fromPartition(p));
   // Identité « navigateur Chrome » : sans le mot Electron, Google, Discord ou WhatsApp acceptent la connexion plus souvent
   const UA = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*nitroxyde[\s-]?(browser|navigation)\/\S+/i, '');
@@ -623,8 +629,8 @@ app.whenReady().then(() => splash.open()).then(() => {
   let markReady;
   const ready = new Promise(r => { markReady = r; });
   state.markReady = () => markReady();
-  win.once('ready-to-show', () => { if (!intro) markReady(); });
-  setTimeout(() => markReady(), intro ? 2500 : 8000);   // sécurité
+  win.once('ready-to-show', () => { if (!intro && !LAUNCH) markReady(); });
+  setTimeout(() => markReady(), intro || LAUNCH ? 2500 : 8000);   // sécurité
   splash.until(ready, () => state.active?.view?.webContents, () => {
     if (win.isDestroyed() || win.isVisible()) return;
     if (ws.full) win.setFullScreen(true);
@@ -642,7 +648,11 @@ app.whenReady().then(() => splash.open()).then(() => {
       workspace.restore(saved);
     } else createTab();
     if (!store.get('settings').onboarded) createTab(WELCOME);   // premier lancement : choix du mode
-    if (intro) playIntro(intro);
+    if (LAUNCH) {   // animation de lancement (une fois par version) ; l'intro d'un thème attendra le prochain démarrage
+      const s = store.get('settings');
+      s.launchSeen = app.getVersion(); store.save('settings');
+      playIntro(LAUNCH, 'launch.html');
+    } else if (intro) playIntro(intro);
   });
 
   // Mise en veille des onglets inactifs (délai réglable, 0 = jamais)
@@ -658,17 +668,17 @@ app.whenReady().then(() => splash.open()).then(() => {
 });
 
 // Animation d'intro d'un thème spécial : une vue plein écran au-dessus de tout, libérée dès la fin
-function playIntro(id) {
-  const s = store.get('settings');
-  s.intro = ''; store.save('settings');
+function playIntro(id, file = 'intro.html') {
+  const launch = file === 'launch.html';
+  if (!launch) { const s = store.get('settings'); s.intro = ''; store.save('settings'); }
   const { win } = state;
   const v = new WebContentsView({ webPreferences: { sandbox: true, contextIsolation: true } });
-  v.setBackgroundColor('#000000');
+  v.setBackgroundColor(launch ? '#00000000' : '#000000');   // lancement : fondu final transparent vers le navigateur
   const fit = () => { const [width, height] = win.getContentSize(); v.setBounds({ x: 0, y: 0, width, height }); };
   fit(); win.on('resize', fit);
   win.contentView.addChildView(v);
   v.webContents.once('did-finish-load', () => state.markReady?.());
-  v.webContents.loadFile(path.join(__dirname, 'src', 'intro.html'), { hash: id });
+  v.webContents.loadFile(path.join(__dirname, 'src', file), { hash: id });
   let done = false;
   const end = () => {
     if (done) return; done = true;
@@ -677,7 +687,7 @@ function playIntro(id) {
     state.active?.view?.webContents.focus();
   };
   v.webContents.on('page-title-updated', (_, t) => { if (t === 'fin') end(); });   // la page signale sa fin par son titre
-  setTimeout(end, 6000);
+  setTimeout(end, launch ? 9000 : 6000);
 }
 
 app.on('before-quit', () => {

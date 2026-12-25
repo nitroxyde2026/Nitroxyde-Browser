@@ -1,1 +1,1 @@
-Nouvel écran de démarrage : le logo Nitroxyde tourne en 3D pendant le chargement, avec une animation dédiée quand la connexion est lente ou coupée.
+Nouvelle animation de lancement : les étoiles t'emmènent et forment le logo Nitroxyde. Elle se joue après une mise à jour ; le reste du temps, le navigateur s'ouvre directement. La musique reprend à l'ouverture, sauf si tu l'avais mise en pause.

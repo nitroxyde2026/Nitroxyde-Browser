@@ -20,6 +20,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
+import android.net.Network;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
@@ -40,7 +41,7 @@ import java.util.Random;
  * Écran de démarrage (le même que sur PC) : le logo tourne en 3D pendant que l'appli se prépare.
  * Si la connexion est lente ou absente, il s'arrête, se balance, des ondes « recherche du réseau » apparaissent,
  * l'appli réessaie toute seule et propose « Ouvrir quand même ».
-*/
+ */
 @SuppressLint("ViewConstructor")
 final class Splash extends FrameLayout {
     static final int BG = 0xFF07080B, AC = 0xFFA9C8FF, WARN = 0xFFFFB45C, OK = 0xFF6EE7A8;
@@ -66,8 +67,13 @@ final class Splash extends FrameLayout {
     private int tipI = new Random().nextInt(TIPS.length), countdown;
     private boolean detailLocked;
     private Runnable onDone;
+    private ConnectivityManager.NetworkCallback netCb;
+    private boolean probing;
 
-    Splash(MainActivity a) {
+    Splash(MainActivity a) { this(a, false); }
+
+    /** offline : ouvert parce qu'il n'y a pas de réseau → directement l'animation « recherche du réseau » */
+    Splash(MainActivity a, boolean offline) {
         super(a);
         this.a = a;
         setWillNotDraw(false);
@@ -121,6 +127,16 @@ final class Splash extends FrameLayout {
         ver.setTextColor(0x40FFFFFF);
         ver.setTextSize(11);
         addView(ver, new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL) {{ bottomMargin = a.dp(22); }});
+        if (offline) {
+            coin.startNet();
+            net0 = "off";
+            offSince = SystemClock.uptimeMillis();
+            label.setText("Pas de connexion internet");
+            detail.setText("Vérifie ton Wi-Fi ou tes données mobiles.");
+            detailLocked = true;
+            bars.setVisibility(VISIBLE);
+            go.setVisibility(VISIBLE);
+        }
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -137,7 +153,21 @@ final class Splash extends FrameLayout {
         postDelayed(this::tick, 200);
         postDelayed(this::nextTip, 3600);
         postDelayed(() -> { if ("probing".equals(net0)) { net0 = "slow"; slowSince = SystemClock.uptimeMillis(); set("slow", "Connexion lente", "Le réseau met du temps à répondre…", 0); } }, 1200);
+        if ("off".equals(net0)) t0 -= MIN_MS;   // ouvert hors ligne : dès que le réseau revient, on ouvre (après le bref « Connexion rétablie »)
         probeAsync();
+        watchNet();
+    }
+
+    /** Le système signale le retour du réseau : on revérifie tout de suite au lieu d'attendre la prochaine tentative */
+    private void watchNet() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) a.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            netCb = new ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(Network n) { postDelayed(() -> { if (!done && !"ok".equals(net0)) probeAsync(); }, 600); }
+            };
+            cm.registerDefaultNetworkCallback(netCb);
+        } catch (Exception e) { netCb = null; }
     }
 
     boolean isDone() { return done; }
@@ -159,9 +189,11 @@ final class Splash extends FrameLayout {
     }
 
     private void probeAsync() {
+        if (probing) return;   // une seule vÃ©rification Ã  la fois
+        probing = true;
         Thread th = new Thread(() -> {
             String r = probe();
-            post(() -> onProbe(r));
+            post(() -> { probing = false; onProbe(r); });
         }, "nx-probe");
         th.setDaemon(true);
         th.start();
@@ -240,6 +272,10 @@ final class Splash extends FrameLayout {
     void finish() {
         if (done) return;
         done = true;
+        if (netCb != null) {
+            try { ((ConnectivityManager) a.getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb); } catch (Exception ignored) {}
+            netCb = null;
+        }
         animate().alpha(0).scaleX(1.04f).scaleY(1.04f).setDuration(280).withEndAction(() -> {
             if (getParent() != null) ((FrameLayout) getParent()).removeView(this);
             coin.stop();
@@ -290,6 +326,7 @@ final class Splash extends FrameLayout {
         }
 
         void want(boolean n, boolean good) { wantNet = n; ok = good; }
+        void startNet() { wantNet = true; net = true; modeStart = SystemClock.uptimeMillis(); }
         void stop() { running = false; }
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {

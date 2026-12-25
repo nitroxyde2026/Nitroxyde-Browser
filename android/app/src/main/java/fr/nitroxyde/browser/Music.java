@@ -106,6 +106,7 @@ final class Music implements AudioManager.OnAudioFocusChangeListener {
         return d > 0 ? n.substring(0, d) : n;
     }
 
+    boolean isWanted() { return wanted; }
     void toggle() { if (wanted && isPlaying()) pause(); else play(); }
     void play() { wanted = true; start(); notifyChange(); }
     void pause() { wanted = false; if (mp != null && mp.isPlaying()) mp.pause(); abandonFocus(); notifyChange(); }
