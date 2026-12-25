@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Nx" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">#050506</item>
-        <item name="android:navigationBarColor">#101114</item>
+        <!-- même couleur que l'écran de démarrage : aucun flash à l'ouverture -->
+        <item name="android:windowBackground">@color/nx_splash</item>
+        <item name="android:statusBarColor">@color/nx_splash</item>
+ <item name="android:navigationBarColor">@color/nx_splash</item>
         <item name="android:colorAccent">#a9c8ff</item>
     </style>
+    <color name="nx_splash">#07080b</color>
 </resources>

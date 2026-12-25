@@ -71,7 +71,7 @@ final class TabGrid {
             all.setTextColor(th.dim);
             all.setTextSize(14);
             all.setPadding(a.dp(12), a.dp(10), a.dp(12), a.dp(10));
-            all.setOnClickListener(v -> a.dialog().setTitle("Fermer les " + n + " onglets ?").setPositiveButton("Fermer", (d, w) -> { a.closeAll(); hide(); }).setNegativeButton("Annuler", null).show());
+            all.setOnClickListener(v -> new Sheet(a).header(null, "Fermer les " + n + " onglets ?", "Un nouvel onglet vide restera ouvert.").buttons("Annuler", null, "Tout fermer", () -> { a.closeAll(); hide(); }).show());
             head.addView(all);
         }
         col.addView(head);
@@ -210,27 +210,27 @@ final class TabGrid {
         final int slop = ViewConfiguration.get(a).getScaledTouchSlop();
         final float[] st = new float[3];   // x de départ, y de départ, glissement en cours (0/1)
         c.setOnTouchListener((v, e) -> {
-                switch (e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN: st[0] = e.getRawX(); st[1] = e.getRawY(); st[2] = 0; v.setPressed(true); return true;
-                    case MotionEvent.ACTION_MOVE: {
-                        float dx = e.getRawX() - st[0], dy = e.getRawY() - st[1];
-                        if (st[2] == 0 && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) { v.setPressed(false); v.getParent().requestDisallowInterceptTouchEvent(false); return false; }   // défilement vertical
-                        if (st[2] == 0 && Math.abs(dx) > slop * 2) { st[2] = 1; v.getParent().requestDisallowInterceptTouchEvent(true); }
-                        if (st[2] == 1) { v.setTranslationX(dx); v.setAlpha(1 - Math.min(.8f, Math.abs(dx) / w)); }
-                        return true;
-                    }
-                    case MotionEvent.ACTION_UP: {
-                        v.setPressed(false);
-                        float dx = e.getRawX() - st[0];
-                        if (st[2] == 1) {
-                            if (Math.abs(dx) > w * .35f) close(c, t, dx > 0 ? 1 : -1);
-                            else v.animate().translationX(0).alpha(1).setDuration(160).start();
-                        } else open(t);
-                        return true;
-                    }
-                    case MotionEvent.ACTION_CANCEL: v.setPressed(false); v.animate().translationX(0).alpha(1).setDuration(160).start(); return true;
-                    default: return false;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN: st[0] = e.getRawX(); st[1] = e.getRawY(); st[2] = 0; v.setPressed(true); return true;
+                case MotionEvent.ACTION_MOVE: {
+                    float dx = e.getRawX() - st[0], dy = e.getRawY() - st[1];
+                    if (st[2] == 0 && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) { v.setPressed(false); v.getParent().requestDisallowInterceptTouchEvent(false); return false; }   // défilement vertical
+                    if (st[2] == 0 && Math.abs(dx) > slop * 2) { st[2] = 1; v.getParent().requestDisallowInterceptTouchEvent(true); }
+                    if (st[2] == 1) { v.setTranslationX(dx); v.setAlpha(1 - Math.min(.8f, Math.abs(dx) / w)); }
+                    return true;
                 }
+                case MotionEvent.ACTION_UP: {
+                    v.setPressed(false);
+                    float dx = e.getRawX() - st[0];
+                    if (st[2] == 1) {
+                        if (Math.abs(dx) > w * .35f) close(c, t, dx > 0 ? 1 : -1);
+                        else v.animate().translationX(0).alpha(1).setDuration(160).start();
+                    } else open(t);
+                    return true;
+                }
+                case MotionEvent.ACTION_CANCEL: v.setPressed(false); v.animate().translationX(0).alpha(1).setDuration(160).start(); return true;
+                default: return false;
+            }
         });
         return c;
     }
@@ -244,9 +244,9 @@ final class TabGrid {
     private void close(View card, MainActivity.Tab t, int dir) {
         card.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         card.animate().translationX(dir * card.getWidth() * 1.2f).alpha(0).setDuration(170).withEndAction(() -> {
-                int i = a.tabs.indexOf(t);
-                if (i >= 0) a.closeTab(i);
-                build();   // la grille se recompose
+            int i = a.tabs.indexOf(t);
+            if (i >= 0) a.closeTab(i);
+            build();   // la grille se recompose
         }).start();
     }
 }

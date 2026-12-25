@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Nitroxyde Browser</title>
+<style>
+/* Écran de démarrage : le logo tourne en 3D (comme Discord) pendant le chargement ;
+   si la connexion est mauvaise, il s'arrête, se balance et des ondes « recherche du réseau » apparaissent. */
+:root{--ac:#a9c8ff;--warn:#ffb45c;--ok:#6ee7a8;--tx:#eef2f7;--dim:#7b828c;--cycle:2.4s}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#07080b;color:var(--tx);font:13px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-app-region:drag;cursor:default}
+body{background:radial-gradient(110% 80% at 50% 36%,#121b2f 0%,#0a0c12 46%,#07080b 72%);transition:opacity .22s ease,transform .22s ease}
+html.bye body{opacity:0;transform:scale(.96)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;border:1px solid #ffffff12;border-radius:inherit}
+
+/* ---- Scène 3D ---- */
+#stage{position:absolute;left:0;right:0;top:28px;height:220px;perspective:760px;perspective-origin:50% 42%}
+#stage>*{position:absolute;left:50%;top:50%}
+#halo{width:330px;height:210px;margin:-105px 0 0 -165px;border-radius:50%;background:radial-gradient(closest-side,#a9c8ff3a,#a9c8ff10 55%,transparent);animation:halo var(--cycle) infinite;transition:background .5s}
+canvas{width:360px;height:220px;margin:-110px 0 0 -180px;pointer-events:none}
+#shadow{width:200px;height:22px;margin:66px 0 0 -100px;border-radius:50%;background:radial-gradient(closest-side,#000000c8,transparent);filter:blur(3px);animation:shadow var(--cycle) infinite}
+#coin{width:236px;height:100px;margin:-50px 0 0 -118px;transform-style:preserve-3d;animation:spin var(--cycle) infinite}
+#coin>*{position:absolute;inset:0}
+.face{width:100%;height:100%;backface-visibility:hidden;-webkit-user-drag:none}
+.front{transform:translateZ(6px)}
+.back{transform:rotateY(180deg) translateZ(6px)}
+/* tranche du logo : couches à la forme du logo, du bleu clair (devant) au bleu nuit (derrière) */
+.edge{-webkit-mask:url(logo.png) center/100% 100% no-repeat;mask:url(logo.png) center/100% 100% no-repeat}
+.shine{transform:translateZ(6.4px);backface-visibility:hidden;-webkit-mask:url(logo.png) center/100% 100% no-repeat;mask:url(logo.png) center/100% 100% no-repeat;
+  background:linear-gradient(100deg,transparent 38%,#ffffff00 43%,#ffffffd0 50%,#ffffff00 57%,transparent 62%) no-repeat;background-size:250% 100%;background-position:100% 0;animation:sheen var(--cycle) infinite}
+
+@keyframes spin{
+  0%{transform:translateY(0) rotateY(0) scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  10%{transform:translateY(3px) rotateY(-16deg) scale(.96);animation-timing-function:cubic-bezier(.3,.05,.25,1)}
+  52%{transform:translateY(-13px) rotateY(374deg) scale(1.05);animation-timing-function:cubic-bezier(.4,0,.45,1)}
+  64%{transform:translateY(1px) rotateY(356deg) scale(.985);animation-timing-function:ease-out}
+  74%,100%{transform:translateY(0) rotateY(360deg) scale(1)}
+}
+@keyframes shadow{
+  0%{transform:scaleX(1);opacity:.75}
+  10%{transform:scaleX(1.03);opacity:.8}
+  21%{transform:scaleX(.22);opacity:.5}
+  30%{transform:scaleX(.85);opacity:.45}
+  40%{transform:scaleX(.22);opacity:.4}
+  52%{transform:scaleX(.8);opacity:.35}
+  64%{transform:scaleX(1.02);opacity:.8}
+  74%,100%{transform:scaleX(1);opacity:.75}
+}
+@keyframes sheen{0%,60%{background-position:100% 0}84%,100%{background-position:0 0}}
+@keyframes halo{0%,52%{opacity:.75;transform:scale(1)}66%{opacity:1;transform:scale(1.08)}100%{opacity:.75;transform:scale(1)}}
+
+/* ---- Mauvaise connexion : le logo se balance, ondes qui cherchent le réseau ---- */
+@keyframes sway{
+  0%{transform:translateY(0) rotateY(0)}
+  25%{transform:translateY(-5px) rotateY(13deg)}
+  75%{transform:translateY(4px) rotateY(-13deg)}
+  100%{transform:translateY(0) rotateY(0)}
+}
+@keyframes swayShadow{0%,100%{transform:scaleX(1);opacity:.7}25%{transform:scaleX(.9);opacity:.5}75%{transform:scaleX(.96);opacity:.75}}
+@keyframes ping{0%{transform:scale(.38);opacity:0}18%{opacity:.85}100%{transform:scale(1.32);opacity:0}}
+.ring{width:300px;height:84px;margin:-42px 0 0 -150px;border-radius:50%;border:1.5px solid var(--warn);opacity:0;box-shadow:0 0 14px color-mix(in srgb,var(--warn) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--warn) 30%,transparent)}
+html.net .ring{animation:ping 2.7s cubic-bezier(.2,.6,.35,1) infinite}
+html.net .ring:nth-of-type(2){animation-delay:.9s}
+html.net .ring:nth-of-type(3){animation-delay:1.8s}
+html.net #coin{animation:sway 3.4s ease-in-out infinite}
+html.net #shadow{animation:swayShadow 3.4s ease-in-out infinite}
+html.net .face,html.net .edge{opacity:.62;transition:opacity .6s}
+html.net .shine{animation:none;opacity:0}
+html.net #halo{animation:none;background:radial-gradient(closest-side,#ffb45c26,#ffb45c08 55%,transparent)}
+html.ok .ring{border-color:var(--ok);box-shadow:0 0 16px #6ee7a880}
+html.ok #halo{background:radial-gradient(closest-side,#6ee7a833,transparent)}
+
+/* ---- Textes ---- */
+#txt{position:absolute;left:24px;right:24px;top:252px;text-align:center}
+#status{font-size:14.5px;font-weight:600;letter-spacing:.2px;display:inline-flex;align-items:center;gap:8px;min-height:22px}
+#status b{font-weight:600}
+#dots::after{content:"";display:inline-block;width:14px;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#detail{margin-top:7px;color:var(--dim);font-size:12px;line-height:1.45;min-height:36px;transition:opacity .35s}
+#detail.fade{opacity:0}
+.bars{display:none;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:3px;border-radius:1px;background:currentColor;opacity:.22;animation:bar 1.6s infinite}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px;animation-delay:.2s}.bars i:nth-child(3){height:10px;animation-delay:.4s}.bars i:nth-child(4){height:14px;animation-delay:.6s}
+@keyframes bar{0%,100%{opacity:.22}30%,60%{opacity:1}}
+html.net .bars{display:inline-flex;color:var(--warn)}
+html.ok .bars{color:var(--ok)}
+html.ok .bars i{animation:none;opacity:1}
+#go{display:none;margin:12px auto 0;padding:7px 16px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff0d;color:var(--tx);font:inherit;font-size:12.5px;cursor:pointer;-webkit-app-region:no-drag;transition:background .15s,border-color .15s,transform .1s}
+#go:hover{background:#ffffff1a;border-color:#ffffff40}
+#go:active{transform:scale(.96)}
+html.net:not(.ok) #go{display:block}
+#ver{position:absolute;right:12px;bottom:9px;font-size:10.5px;color:#ffffff38;letter-spacing:.3px}
+
+@media (prefers-reduced-motion:reduce){
+  #coin,#shadow,#halo,.shine{animation:none!important}
+  canvas{display:none}
+  html.net .ring{animation-duration:5s}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="halo"></div>
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <canvas id="back"></canvas>
+  <div id="shadow"></div>
+  <div id="coin"></div>
+  <canvas id="front"></canvas>
+</div>
+<div id="txt">
+  <div id="status"><span class="bars"><i></i><i></i><i></i><i></i></span><b id="label">Démarrage</b><span id="dots"></span></div>
+  <div id="detail"></div>
+  <button id="go" type="button">Ouvrir quand même</button>
+</div>
+<div id="ver"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+$('ver').textContent = new URLSearchParams(location.search).get('v') ? 'v' + new URLSearchParams(location.search).get('v') : '';
+
+// ---- Pièce 3D : face avant, face arrière, et une tranche de couches à la forme du logo ----
+(function buildCoin() {
+  const coin = $('coin'), N = 11;
+  const back = new Image(); back.src = 'logo.png'; back.className = 'face back'; back.alt = ''; coin.append(back);
+  for (let k = 0; k < N; k++) {   // de l'arrière (-5.5 px) vers l'avant (+5.5 px)
+    const z = -5.5 + k * (11 / (N - 1)), f = k / (N - 1), d = document.createElement('div');
+    d.className = 'edge';
+    const c = [Math.round(28 + f * 120), Math.round(38 + f * 140), Math.round(70 + f * 170)];   // bleu nuit → bleu clair
+    d.style.background = `rgb(${c})`;
+    d.style.transform = `translateZ(${z.toFixed(2)}px)`;
+    coin.append(d);
+  }
+  const front = new Image(); front.src = 'logo.png'; front.className = 'face front'; front.alt = ''; coin.append(front);
+  const shine = document.createElement('div'); shine.className = 'shine'; coin.append(shine);
+})();
+
+// ---- Comète en orbite autour du logo (moitié arrière derrière le logo, moitié avant devant) ----
+const cvB = $('back'), cvF = $('front'), DPR = Math.max(1, window.devicePixelRatio || 1);
+for (const c of [cvB, cvF]) { c.width = 360 * DPR; c.height = 220 * DPR; }
+const gB = cvB.getContext('2d'), gF = cvF.getContext('2d');
+const O = { cx: 180, cy: 110, rx: 160, ry: 40, tilt: -7 * Math.PI / 180, period: 1900 };
+let netMode = false, okMode = false, sparks = [], lastT = performance['now']();
+function orbitPoint(a) {
+  const x = O.rx * Math.cos(a), y = O.ry * Math.sin(a), c = Math.cos(O.tilt), s = Math.sin(O.tilt);
+  return { x: O.cx + x * c - y * s, y: O.cy + x * s + y * c, front: Math.sin(a) > 0, depth: (Math.sin(a) + 1) / 2 };
+}
+function frame(t) {
+  const dt = Math.min(64, t - lastT); lastT = t;
+  for (const g of [gB, gF]) { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, 360, 220); }
+  // tracé discret de l'orbite
+  const fade = netMode ? 0 : 1;
+  if (fade) {
+    for (const [g, front] of [[gB, false], [gF, true]]) {
+      g.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (front ? 0 : Math.PI) + i / 64 * Math.PI, p = orbitPoint(a);
+        if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y);
+      }
+      g.strokeStyle = front ? 'rgba(169,200,255,.10)' : 'rgba(169,200,255,.05)'; g.lineWidth = 1; g.stroke();
+    }
+    // comète : tête lumineuse et traînée
+    const a0 = t / O.period * Math.PI * 2, TR = 34;
+    for (let i = TR; i >= 0; i--) {
+      const a = a0 - i * 0.045, p = orbitPoint(a), g = p.front ? gF : gB;
+      const life = 1 - i / TR, size = (0.5 + p.depth * 0.9) * (0.4 + life * 2.1);
+      g.beginPath(); g.arc(p.x, p.y, size, 0, Math.PI * 2);
+      g.fillStyle = i === 0 ? '#ffffff' : `rgba(169,200,255,${(life * life * (0.35 + p.depth * 0.5)).toFixed(3)})`;
+      if (i === 0) { g.shadowColor = '#a9c8ff'; g.shadowBlur = 14 + p.depth * 10; }
+      g.fill(); g.shadowBlur = 0;
+    }
+    const head = orbitPoint(a0);
+    if (Math.random() < 0.45) sparks.push({ x: head.x, y: head.y, vx: (Math.random() - .5) * .03, vy: (Math.random() - .3) * .03, life: 1, front: head.front, depth: head.depth });
+  }
+  sparks = sparks.filter(s => (s.life -= dt / 700) > 0);
+  for (const s of sparks) {
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    const g = s.front ? gF : gB;
+    g.beginPath(); g.arc(s.x, s.y, 0.4 + s.depth * 0.7, 0, Math.PI * 2);
+    g.fillStyle = `rgba(214,229,255,${(s.life * (0.3 + s.depth * 0.5)).toFixed(3)})`; g.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---- Changement d'animation en douceur : on attend la fin du tour en cours (logo de face) ----
+let wantNet = false;
+$('coin').addEventListener('animationiteration', () => applyNet());
+function applyNet() { if (netMode !== wantNet) { netMode = wantNet; root.classList.toggle('net', netMode); } }
+// Logo au repos (de face, fin du tour) : on peut basculer tout de suite sans à-coup
+function atRest() {
+  const a = $('coin').getAnimations()[0];
+  if (!a || a.currentTime == null) return true;
+  const d = a.effect.getComputedTiming().duration, p = (a.currentTime % d) / d;
+  return netMode ? (p < .04 || p > .96) : (p > .76 || p < .01);
+}
+setInterval(() => { if (netMode !== wantNet && atRest()) applyNet(); }, 50);
+
+// ---- Astuces qui défilent (comme les citations de Discord) ----
+const TIPS = [
+  'Le bloqueur de pubs et de traceurs est actif dès le premier onglet.',
+  'Ctrl + Maj + T rouvre le dernier onglet fermé.',
+  'Ctrl + K cherche parmi tous tes onglets ouverts.',
+  'Les thèmes TRON, Matrix et Outrun ont chacun leur fond animé et leur musique.',
+  'Les onglets inactifs se mettent en veille pour économiser la mémoire.',
+  'Le mode Gaming libère le processeur et la mémoire pour tes jeux.',
+  'Alt + P met une vidéo en mini lecteur, par-dessus tes autres fenêtres.',
+  'Nitroxyde existe aussi sur Android : nitroxyde.fr',
+];
+let tipI = Math.floor(Math.random() * TIPS.length), tipTimer = null, detailLocked = false;
+function showTip() {
+  if (detailLocked) return;
+  const d = $('detail'); d.classList.add('fade');
+  setTimeout(() => { if (detailLocked) return; d.textContent = TIPS[tipI++ % TIPS.length]; d.classList.remove('fade'); }, 350);
+}
+$('detail').textContent = TIPS[tipI++ % TIPS.length];
+tipTimer = setInterval(showTip, 3600);
+
+// ---- Pilotage par le navigateur : nx.set({ mode: 'load' | 'slow' | 'off' | 'ok', status, detail, retryIn }) ----
+let countdown = null;
+function setDetail(text) { const d = $('detail'); d.classList.remove('fade'); d.textContent = text; }
+window.nx = {
+  set(o) {
+    if (o.status) $('label').textContent = o.status;
+    $('dots').hidden = o.mode === 'ok';
+    clearInterval(countdown); countdown = null;
+    if (o.mode === 'load') {
+      wantNet = false; okMode = false; root.classList.remove('ok'); detailLocked = false;
+      if (o.detail) setDetail(o.detail);
+    } else if (o.mode === 'slow' || o.mode === 'off') {
+      wantNet = true; okMode = false; root.classList.remove('ok'); detailLocked = true;
+      if (o.retryIn) {
+        let n = o.retryIn;
+        const tick = () => setDetail(n > 0 ? (o.detail ? o.detail + ' ' : '') + 'Nouvelle tentative dans ' + n + ' s.' : 'Nouvelle tentative…');
+        tick(); countdown = setInterval(() => { n--; tick(); if (n <= 0) { clearInterval(countdown); countdown = null; } }, 1000);
+      } else if (o.detail) setDetail(o.detail);
+    } else if (o.mode === 'ok') {
+      okMode = true; root.classList.add('ok'); detailLocked = true;
+      setDetail(o.detail || 'Tout est prêt.');
+    }
+  },
+  bye() { root.classList.add('bye'); },
+};
+$('go').addEventListener('click', () => { document.title = 'open'; });
+</script>
+</body>
+</html>

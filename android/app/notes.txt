@@ -1,1 +1,1 @@
-Thème Sombre plus sobre : fond fixe sans animation, comme le thème Clair. Les fonds animés restent sur TRON, Matrix et Outrun.
+Écran de démarrage animé : le logo tourne en 3D, avec une animation dédiée si la connexion est mauvaise. Barre d'adresse en haut, réglable dans le menu. Menu et fenêtres aux couleurs de ton thème. Notifications de mise à jour redessinées. La barre de chargement ne reste plus bloquée.

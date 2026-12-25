@@ -1,7 +1,7 @@
 package fr.nitroxyde.browser;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.app.NotificationManager;
 import android.app.role.RoleManager;
@@ -10,9 +10,9 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -24,6 +24,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.InputType;
@@ -33,9 +34,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -44,6 +42,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -58,8 +57,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -97,7 +94,7 @@ public class MainActivity extends Activity implements Music.Listener {
         { "startpage", "Startpage", "https://www.startpage.com/do/search?q=" }, { "qwant", "Qwant", "https://www.qwant.com/?q=" } };
     static final String SITE = "https://www.nitroxyde.fr";
 
-    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop; Bitmap icon, thumb; }
+    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop, loading, loadedOnce; Bitmap icon, thumb; }
 
     Store store;
     Music music;
@@ -123,6 +120,9 @@ public class MainActivity extends Activity implements Music.Listener {
     WebChromeClient.CustomViewCallback customCb;
     ValueCallback<Uri[]> fileCb;
     WebView intro;
+    Splash splash;         // écran de démarrage (null une fois effacé)
+    Updater.Info pendingOffer;    // mise à jour trouvée pendant l'écran de démarrage : proposée juste après
+    FrameLayout pageArea;
 
     // Mises à jour
     Updater.Info update;          // version plus récente trouvée en ligne
@@ -150,13 +150,32 @@ public class MainActivity extends Activity implements Music.Listener {
         select(Math.max(0, Math.min(store.num("tab", 0), tabs.size() - 1)));
         handleIntent(getIntent());
         if (store.bool("musicStart", false)) music.play();
-
         Updater.schedule(this);   // vérification en arrière-plan, même appli fermée
+
+        // Écran de démarrage : le logo tourne pendant le chargement (et la connexion est vérifiée)
+        splash = new Splash(this);
+        top.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        applyTheme();
+        splash.start(this::splashDone);
+    }   // la recherche de mise à jour se fait dans onResume (à chaque retour dans l'appli, au plus une fois par heure)
+
+    /** Fin de l'écran de démarrage : couleurs du thème, puis ce qui attendait (demande de notifications, mise à jour) */
+    void splashDone() {
+        splash = null;
+        applyTheme();
         if (Build.VERSION.SDK_INT >= 33 && !store.bool("notifAsked", false) && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
             store.put("notifAsked", true);
-            ui.postDelayed(() -> requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 3), 1500);
+            ui.postDelayed(() -> requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 3), 900);
         }
-    }   // la recherche de mise à jour se fait dans onResume (à chaque retour dans l'appli, au plus une fois par heure)
+        if (pendingOffer != null) { Updater.Info i = pendingOffer; pendingOffer = null; ui.postDelayed(() -> offerUpdate(i), 700); }
+    }
+
+    /** L'onglet affiché a fini de charger (l'écran de démarrage peut s'effacer) */
+    boolean pageReady() {
+        if (cur < 0 || cur >= tabs.size()) return true;
+        Tab t = tabs.get(cur);
+        return t.loadedOnce && !t.loading;
+    }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); handleIntent(i); }
 
@@ -201,6 +220,7 @@ public class MainActivity extends Activity implements Music.Listener {
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
+        if (splash != null) { splash.back(); return; }
         if (intro != null) { endIntro(); return; }
         if (grid.isOpen()) { grid.hide(); return; }
         if (customView != null) { hideCustom(); return; }
@@ -231,7 +251,7 @@ public class MainActivity extends Activity implements Music.Listener {
         root.setOrientation(LinearLayout.VERTICAL);
 
         // Zone des pages : la page, et par-dessus (en bas) les suggestions de la barre d'adresse
-        FrameLayout pageArea = new FrameLayout(this);
+        pageArea = new FrameLayout(this);
         webHost = new FrameLayout(this);
         refresh = new SwipeRefreshLayout(this);
         refresh.addView(webHost, new ViewGroup.LayoutParams(-1, -1));
@@ -245,7 +265,12 @@ public class MainActivity extends Activity implements Music.Listener {
         sugBox.setVisibility(View.GONE);
         sugBox.setElevation(dp(8));
         pageArea.addView(sugBox, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
-        root.addView(pageArea, new LinearLayout.LayoutParams(-1, 0, 1f));
+        // Chargement : fine ligne lumineuse collée à la barre d'adresse (par-dessus la page, sans prendre de place)
+        progress = new View(this);
+        progress.setPivotX(0);
+        progress.setScaleX(0);
+        progress.setAlpha(0);
+        pageArea.addView(progress, new FrameLayout.LayoutParams(-1, dp(2.5f), Gravity.BOTTOM));
 
         // Recherche dans la page (masquée)
         findBar = new LinearLayout(this);
@@ -261,9 +286,9 @@ public class MainActivity extends Activity implements Music.Listener {
         findText.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         findText.setOnEditorActionListener((v, id, ev) -> { WebView w = web(); if (w != null) w.findNext(true); return true; });
         findText.addTextChangedListener(new TextWatcher() {
-                public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
-                public void onTextChanged(CharSequence s, int a, int b, int c) { WebView w = web(); if (w != null) w.findAllAsync(s.toString()); }
-                public void afterTextChanged(Editable e) { }
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { WebView w = web(); if (w != null) w.findAllAsync(s.toString()); }
+            public void afterTextChanged(Editable e) { }
         });
         findCount = new TextView(this);
         findCount.setTextSize(13);
@@ -274,13 +299,6 @@ public class MainActivity extends Activity implements Music.Listener {
         fx.setOnClickListener(v -> closeFind());
         findBar.addView(findText, new LinearLayout.LayoutParams(0, dp(48), 1f));
         findBar.addView(findCount); findBar.addView(up); findBar.addView(down); findBar.addView(fx);
-        root.addView(findBar, new LinearLayout.LayoutParams(-1, dp(48)));
-
-        // Chargement : fine ligne lumineuse au-dessus de la barre
-        progress = new View(this);
-        progress.setPivotX(0);
-        progress.setScaleX(0);
-        root.addView(progress, new LinearLayout.LayoutParams(-1, dp(2)));
 
         SwipeBar sbar = new SwipeBar(this);
         sbar.listener = new SwipeBar.Listener() {
@@ -314,27 +332,28 @@ public class MainActivity extends Activity implements Music.Listener {
         url.setSelectAllOnFocus(true);
         url.setPadding(dp(8), 0, dp(4), 0);
         url.setOnEditorActionListener((v, id, ev) -> {
-                boolean go = id == EditorInfo.IME_ACTION_GO || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN);
-                if (go && url.getText().toString().trim().length() > 0) { navigate(url.getText().toString()); return true; }
-                return false;
+            boolean go = id == EditorInfo.IME_ACTION_GO || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN);
+            if (go && url.getText().toString().trim().length() > 0) { navigate(url.getText().toString()); return true; }
+            return false;
         });
         url.setOnFocusChangeListener((v, has) -> {
-                if (has) { WebView w = web(); String u = w == null ? null : w.getUrl(); url.setText(u == null || u.startsWith(ASSETS) ? "" : u); url.selectAll(); }
-                else { hideSuggestions(); showUrl(); }
+            if (has) { WebView w = web(); String u = w == null ? null : w.getUrl(); url.setText(u == null || u.startsWith(ASSETS) ? "" : u); url.selectAll(); }
+            else { hideSuggestions(); showUrl(); }
         });
         url.addTextChangedListener(new TextWatcher() {
-                public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
-                public void onTextChanged(CharSequence s, int a, int b, int c) { if (url.hasFocus()) suggest(s.toString()); }
-                public void afterTextChanged(Editable e) { }
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { if (url.hasFocus()) suggest(s.toString()); }
+            public void afterTextChanged(Editable e) { }
         });
         urlBox.addView(url, new LinearLayout.LayoutParams(0, dp(44), 1f));
         reloadBtn = iconButton(R.drawable.ic_reload, "Actualiser");
         reloadBtn.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
         reloadBtn.setPadding(dp(9), dp(9), dp(9), dp(9));
         reloadBtn.setOnClickListener(v -> {
-                if (url.hasFocus()) { url.setText(""); return; }   // pendant la saisie : le bouton efface le champ
-                WebView w = web(); if (w == null) return;
-                if (progress.getScaleX() > 0 && progress.getScaleX() < 1) w.stopLoading(); else w.reload();
+            if (url.hasFocus()) { url.setText(""); return; }   // pendant la saisie : le bouton efface le champ
+            WebView w = web(); if (w == null) return;
+            Tab t = tabs.get(cur);
+            if (t.loading) { w.stopLoading(); t.loading = false; endProgress(); } else w.reload();
         });
         urlBox.addView(reloadBtn);
         LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(44), 1f);
@@ -355,7 +374,7 @@ public class MainActivity extends Activity implements Music.Listener {
         menuBtn = iconButton(R.drawable.ic_menu, "Menu");
         menuBtn.setOnClickListener(v -> showMenu());
         bar.addView(menuBtn);
-        root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        placeBar();
 
         // Plein écran (vidéos) et intro des thèmes spéciaux : par-dessus tout
         top = new FrameLayout(this);
@@ -365,6 +384,21 @@ public class MainActivity extends Activity implements Music.Listener {
         fullHost.setVisibility(View.GONE);
         top.addView(fullHost, new FrameLayout.LayoutParams(-1, -1));
         setContentView(top);
+    }
+
+    /** Barre d'adresse en haut (par défaut) ou en bas, au choix (menu ⋮ ou Réglages) */
+    boolean barTop() { return store.bool("barTop", true); }
+
+    void placeBar() {
+        boolean up = barTop();
+        root.removeAllViews();
+        LinearLayout.LayoutParams page = new LinearLayout.LayoutParams(-1, 0, 1f), fb = new LinearLayout.LayoutParams(-1, dp(48)), bl = new LinearLayout.LayoutParams(-1, -2);
+        if (up) { root.addView(bar, bl); root.addView(findBar, fb); root.addView(pageArea, page); }
+        else { root.addView(pageArea, page); root.addView(findBar, fb); root.addView(bar, bl); }
+        ((FrameLayout.LayoutParams) progress.getLayoutParams()).gravity = up ? Gravity.TOP : Gravity.BOTTOM;
+        ((FrameLayout.LayoutParams) sugBox.getLayoutParams()).gravity = up ? Gravity.TOP : Gravity.BOTTOM;
+        progress.requestLayout();
+        sugBox.requestLayout();
     }
 
     @SuppressWarnings("deprecation")
@@ -378,7 +412,8 @@ public class MainActivity extends Activity implements Music.Listener {
         refresh.setProgressBackgroundColorSchemeColor(th.bar);
         GradientDrawable sb = new GradientDrawable();
         sb.setColor(th.bar);
-        sb.setCornerRadii(new float[] { dp(18), dp(18), dp(18), dp(18), 0, 0, 0, 0 });
+        float r = dp(18);
+        sb.setCornerRadii(barTop() ? new float[] { 0, 0, 0, 0, r, r, r, r } : new float[] { r, r, r, r, 0, 0, 0, 0 });
         sugBox.setBackground(sb);
         GradientDrawable box = new GradientDrawable();
         box.setColor(th.field);
@@ -397,9 +432,16 @@ public class MainActivity extends Activity implements Music.Listener {
         tb.setStroke(dp(2), th.tx);
         tabsBtn.setBackground(tb);
         tabsBtn.setTextColor(th.tx);
-        getWindow().setStatusBarColor(th.bg);
-        getWindow().setNavigationBarColor(th.bar);
-        getWindow().getDecorView().setSystemUiVisibility(th.light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        if (splash != null) {   // écran de démarrage : barres système à sa couleur
+            getWindow().setStatusBarColor(Splash.BG);
+            getWindow().setNavigationBarColor(Splash.BG);
+            getWindow().getDecorView().setSystemUiVisibility(0);
+        } else {
+            boolean up = barTop();
+            getWindow().setStatusBarColor(up ? th.bar : th.bg);
+            getWindow().setNavigationBarColor(up ? th.bg : th.bar);
+            getWindow().getDecorView().setSystemUiVisibility(th.light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        }
         for (Tab t : tabs) { t.wv.setBackgroundColor(th.bg); applySiteSettings(t.wv); }   // l'assombrissement des sites dépend du thème
         showUrl();
         refreshPages();
@@ -447,7 +489,10 @@ public class MainActivity extends Activity implements Music.Listener {
         webHost.addView(wv, new FrameLayout.LayoutParams(-1, -1));
         showUrl();
         updateTabsCount();
-        progress.setScaleX(0);
+        Tab t = tabs.get(i);   // la barre de chargement reflète l'onglet affiché
+        progress.animate().cancel();
+        if (t.loading) { progress.setAlpha(1); progress.setScaleX(Math.max(.08f, wv.getProgress() / 100f)); }
+        else { progress.setScaleX(0); progress.setAlpha(0); }
     }
 
     void closeTab(int i) {
@@ -470,9 +515,9 @@ public class MainActivity extends Activity implements Music.Listener {
         if (dir == 0 || target < 0 || target >= tabs.size()) { webHost.animate().translationX(0).alpha(1).setDuration(180).start(); return; }
         buzz(bar);
         webHost.animate().translationX(-dir * W).alpha(0).setDuration(130).withEndAction(() -> {
-                select(target);
-                webHost.setTranslationX(dir * W * .35f);
-                webHost.animate().translationX(0).alpha(1).setDuration(200).start();
+            select(target);
+            webHost.setTranslationX(dir * W * .35f);
+            webHost.animate().translationX(0).alpha(1).setDuration(200).start();
         }).start();
     }
 
@@ -496,8 +541,21 @@ public class MainActivity extends Activity implements Music.Listener {
 
     void buzz(View v) { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
 
-    AlertDialog.Builder dialog() {
-        return new AlertDialog.Builder(this, th.light ? android.R.style.Theme_Material_Light_Dialog_Alert : android.R.style.Theme_Material_Dialog_Alert);
+    /** Icône de l'appli (en-têtes des panneaux de mise à jour) */
+    Bitmap appIcon() { try { return BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher); } catch (Exception e) { return null; } }
+
+    /** Barre de chargement : suit la progression tant que la page charge, et s'efface dès qu'elle a fini (même tard) */
+    void setProgressOf(Tab t, int p) {
+        if (!t.loading || p >= 100) { endProgress(); return; }
+        progress.animate().cancel();
+        progress.setAlpha(1);
+        progress.animate().scaleX(Math.max(.08f, p / 100f)).setDuration(150).start();
+    }
+
+    void endProgress() {
+        progress.animate().cancel();
+        if (progress.getScaleX() <= 0 || progress.getAlpha() <= 0) { progress.setScaleX(0); progress.setAlpha(0); return; }
+        progress.animate().scaleX(1).alpha(0).setDuration(260).withEndAction(() -> progress.setScaleX(0)).start();
     }
 
     // ================= WebView : réglages, navigation, bloqueur, téléchargements, plein écran =================
@@ -524,71 +582,87 @@ public class MainActivity extends Activity implements Music.Listener {
         applySiteSettings(wv);
 
         wv.setWebViewClient(new WebViewClient() {
-                @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                    Uri u = req.getUrl();
-                    String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
-                    if (sc.equals("nx")) { String from = view.getUrl(); if (from != null && from.startsWith(ASSETS)) handleNx(view, u); return true; }
-                    if (sc.equals("http") || sc.equals("https")) {
-                        String c = req.isForMainFrame() ? Blocker.clean(u.toString()) : null;
-                        if (c != null) { view.loadUrl(c); return true; }
-                        return false;
-                    }
-                    if (sc.equals("about") || sc.equals("data") || sc.equals("blob") || sc.equals("javascript") || sc.equals("file")) return false;
-                    openExternal(view, u.toString());
-                    return true;
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
+                if (sc.equals("nx")) { String from = view.getUrl(); if (from != null && from.startsWith(ASSETS)) handleNx(view, u); return true; }
+                if (sc.equals("http") || sc.equals("https")) {
+                    String c = req.isForMainFrame() ? Blocker.clean(u.toString()) : null;
+                    if (c != null) { view.loadUrl(c); return true; }
+                    return false;
                 }
-                @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                    if (!adblock || req.isForMainFrame()) return null;
-                    String sc = req.getUrl().getScheme();
-                    return sc != null && sc.startsWith("http") ? Blocker.check(req.getUrl()) : null;
-                }
-                @Override public void onPageStarted(WebView view, String u, Bitmap favicon) {
-                    if (view == web()) { progress.animate().cancel(); progress.setScaleX(.08f); progress.setAlpha(1); showUrl(); closeFind(); }
-                }
-                @Override public void onPageFinished(WebView view, String u) {
-                    refresh.setRefreshing(false);
-                    if (view == web()) ui.postDelayed(() -> { if (view == web()) captureThumb(cur); }, 900);
-                    if (view == web()) { progress.animate().cancel(); progress.animate().scaleX(1).alpha(0).setDuration(300).withEndAction(() -> progress.setScaleX(0)).start(); showUrl(); }
-                    if (u != null && u.startsWith("http")) store.addHistory(view.getTitle(), u);
-                }
+                if (sc.equals("about") || sc.equals("data") || sc.equals("blob") || sc.equals("javascript") || sc.equals("file")) return false;
+                openExternal(view, u.toString());
+                return true;
+            }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                if (!adblock || req.isForMainFrame()) return null;
+                String sc = req.getUrl().getScheme();
+                return sc != null && sc.startsWith("http") ? Blocker.check(req.getUrl()) : null;
+            }
+            @Override public void onPageStarted(WebView view, String u, Bitmap favicon) {
+                t.loading = true;
+                if (view == web()) { progress.animate().cancel(); progress.setScaleX(.08f); progress.setAlpha(1); showUrl(); closeFind(); }
+            }
+            // La page a planté (manque de mémoire…) : seul l'onglet est recréé, l'appli continue
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                String u = view.getUrl();
+                int i = tabs.indexOf(t);
+                if (view.getParent() != null) ((ViewGroup) view.getParent()).removeView(view);
+                view.destroy();
+                t.loading = false;
+                t.wv = newWebView(t);
+                load(t.wv, u == null || u.startsWith(ASSETS) ? NEWTAB : u);
+                if (i == cur) { webHost.removeAllViews(); webHost.addView(t.wv, new FrameLayout.LayoutParams(-1, -1)); showUrl(); endProgress(); }
+                toast("La page s'est arrêtée, elle a été rechargée");
+                return true;
+            }
+            @Override public void onPageFinished(WebView view, String u) {
+                t.loading = false;
+                t.loadedOnce = true;
+                refresh.setRefreshing(false);
+                if (view == web()) ui.postDelayed(() -> { if (view == web()) captureThumb(cur); }, 900);
+                if (view == web()) { endProgress(); showUrl(); }
+                if (u != null && u.startsWith("http")) store.addHistory(view.getTitle(), u);
+            }
         });
 
         wv.setWebChromeClient(new WebChromeClient() {
-                @Override public void onProgressChanged(WebView view, int p) { if (view == web() && p < 100) { progress.setAlpha(1); progress.animate().scaleX(Math.max(.08f, p / 100f)).setDuration(150).start(); } }
-                @Override public void onReceivedIcon(WebView view, Bitmap icon) { t.icon = icon; }
-                @Override public void onReceivedTitle(WebView view, String title) {
-                    t.title = title;
-                    String u = view.getUrl();
-                    if (u != null && u.startsWith("http")) store.updateHistoryTitle(u, title);
-                }
-                @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                    if (!isUserGesture) return false;   // pop-ups ouvertes sans clic : bloquées
-                    openTab(null, true, resultMsg);
-                    return true;
-                }
-                @Override public void onCloseWindow(WebView window) { for (int i = 0; i < tabs.size(); i++) if (tabs.get(i).wv == window) { closeTab(i); break; } }
-                @Override public void onShowCustomView(View v, CustomViewCallback cb) { showCustom(v, cb); }
-                @Override public void onHideCustomView() { hideCustom(); }
-                @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
-                    if (fileCb != null) fileCb.onReceiveValue(null);
-                    fileCb = cb;
-                    try { startActivityForResult(params.createIntent(), 7); } catch (Exception e) { fileCb = null; return false; }
-                    return true;
-                }
-                @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) { cb.invoke(origin, false, false); }
-                @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
+            @Override public void onProgressChanged(WebView view, int p) { if (view == web()) setProgressOf(t, p); }
+            @Override public void onReceivedIcon(WebView view, Bitmap icon) { t.icon = icon; }
+            @Override public void onReceivedTitle(WebView view, String title) {
+                t.title = title;
+                String u = view.getUrl();
+                if (u != null && u.startsWith("http")) store.updateHistoryTitle(u, title);
+            }
+            @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                if (!isUserGesture) return false;   // pop-ups ouvertes sans clic : bloquées
+                openTab(null, true, resultMsg);
+                return true;
+            }
+            @Override public void onCloseWindow(WebView window) { for (int i = 0; i < tabs.size(); i++) if (tabs.get(i).wv == window) { closeTab(i); break; } }
+            @Override public void onShowCustomView(View v, CustomViewCallback cb) { showCustom(v, cb); }
+            @Override public void onHideCustomView() { hideCustom(); }
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(params.createIntent(), 7); } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) { cb.invoke(origin, false, false); }
+            @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
         });
 
         wv.setFindListener((active, count, done) -> findCount.setText(count == 0 ? (findText.length() > 0 ? "0" : "") : (active + 1) + "/" + count));
         wv.setDownloadListener((u, ua, disposition, mime, length) -> download(u, ua, disposition, mime));
         wv.setOnLongClickListener(v -> {
-                WebView.HitTestResult r = wv.getHitTestResult();
-                String extra = r.getExtra();
-                if (extra == null) return false;
-                int type = r.getType();
-                if (type == WebView.HitTestResult.SRC_ANCHOR_TYPE) { linkMenu(extra, false); return true; }
-                if (type == WebView.HitTestResult.IMAGE_TYPE || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) { linkMenu(extra, true); return true; }
-                return false;
+            WebView.HitTestResult r = wv.getHitTestResult();
+            String extra = r.getExtra();
+            if (extra == null) return false;
+            int type = r.getType();
+            if (type == WebView.HitTestResult.SRC_ANCHOR_TYPE) { linkMenu(extra, false); return true; }
+            if (type == WebView.HitTestResult.IMAGE_TYPE || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) { linkMenu(extra, true); return true; }
+            return false;
         });
         return wv;
     }
@@ -603,14 +677,18 @@ public class MainActivity extends Activity implements Music.Listener {
     }
 
     void linkMenu(String link, boolean image) {
-        String[] items = image ? new String[] { "Ouvrir l'image dans un nouvel onglet", "Télécharger l'image", "Copier l'adresse de l'image", "Partager" }
-                : new String[] { "Ouvrir dans un nouvel onglet", "Ouvrir en arrière-plan", "Copier le lien", "Partager" };
-        dialog().setTitle(link.length() > 90 ? link.substring(0, 90) + "…" : link).setItems(items, (d, w) -> {
-                if (w == 0) openTab(link, true);
-                else if (w == 1) { if (image) download(link, baseUA, null, null); else { openTab(link, false); toast("Ouvert en arrière-plan"); } }
-                else if (w == 2) copy(link);
-                else share(link, null);
-        }).show();
+        Sheet s = new Sheet(this).header(null, image ? "Image" : "Lien", link.length() > 90 ? link.substring(0, 90) + "…" : link);
+        if (image) {
+            s.row(R.drawable.ic_plus, "Ouvrir l'image dans un nouvel onglet", null, () -> openTab(link, true));
+            s.row(R.drawable.ic_down, "Télécharger l'image", null, () -> download(link, baseUA, null, null));
+            s.row(R.drawable.ic_copy, "Copier l'adresse de l'image", null, () -> copy(link));
+        } else {
+            s.row(R.drawable.ic_plus, "Ouvrir dans un nouvel onglet", null, () -> openTab(link, true));
+            s.row(R.drawable.ic_tabs, "Ouvrir en arrière-plan", null, () -> { openTab(link, false); toast("Ouvert en arrière-plan"); });
+            s.row(R.drawable.ic_copy, "Copier le lien", null, () -> copy(link));
+        }
+        s.row(R.drawable.ic_share, "Partager", null, () -> share(link, null));
+        s.show();
     }
 
     void openExternal(WebView view, String u) {
@@ -733,20 +811,20 @@ public class MainActivity extends Activity implements Music.Listener {
         if (!store.bool("suggest", true) || text.length() > 80 || text.matches("(?i)^[a-z][\\w+.-]*://.*")) return;
         // 2. suggestions du moteur, en arrière-plan (la plus récente frappe gagne)
         ui.postDelayed(() -> {
-                if (seq != sugSeq) return;
-                bg.execute(() -> {
-                        List<String> remote = new ArrayList<>();
-                        try {
-                            HttpURLConnection c = (HttpURLConnection) new URL("https://duckduckgo.com/ac/?type=list&q=" + Uri.encode(text)).openConnection();
-                            c.setConnectTimeout(3000); c.setReadTimeout(3000);
-                            try (InputStream in = c.getInputStream(); Scanner sc = new Scanner(in, "UTF-8").useDelimiter("\\A")) {
-                                JSONArray arr = new JSONArray(sc.hasNext() ? sc.next() : "[]").optJSONArray(1);
-                                for (int i = 0; arr != null && i < arr.length() && remote.size() < 5; i++) { String sgg = arr.optString(i); if (!sgg.equalsIgnoreCase(text)) remote.add(sgg); }
-                            }
-                        } catch (Exception ignored) { }
-                        ui.post(() -> { if (seq == sugSeq && url.hasFocus()) renderSuggestions(text, local, remote); });
-                });
-            }, 120);
+            if (seq != sugSeq) return;
+            bg.execute(() -> {
+                List<String> remote = new ArrayList<>();
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL("https://duckduckgo.com/ac/?type=list&q=" + Uri.encode(text)).openConnection();
+                    c.setConnectTimeout(3000); c.setReadTimeout(3000);
+                    try (InputStream in = c.getInputStream(); Scanner sc = new Scanner(in, "UTF-8").useDelimiter("\\A")) {
+                        JSONArray arr = new JSONArray(sc.hasNext() ? sc.next() : "[]").optJSONArray(1);
+                        for (int i = 0; arr != null && i < arr.length() && remote.size() < 5; i++) { String sgg = arr.optString(i); if (!sgg.equalsIgnoreCase(text)) remote.add(sgg); }
+                    }
+                } catch (Exception ignored) { }
+                ui.post(() -> { if (seq == sugSeq && url.hasFocus()) renderSuggestions(text, local, remote); });
+            });
+        }, 120);
     }
 
     void renderSuggestions(String text, Map<String, String[]> local, List<String> remote) {
@@ -757,8 +835,9 @@ public class MainActivity extends Activity implements Music.Listener {
             String u = e.getKey(), t = TextUtils.isEmpty(e.getValue()[0]) ? host(u) : e.getValue()[0];
             rows.add(sugRow(e.getValue()[1].equals("bookmarks") ? R.drawable.ic_star : R.drawable.ic_history, t, host(u), () -> navigate(u), null));
         }
-        // le plus pertinent en bas, au plus près du pouce et de la barre
-        for (int i = rows.size() - 1; i >= 0; i--) sugBox.addView(rows.get(i));
+        // le plus pertinent au plus près de la barre (en haut ou en bas selon sa place)
+        if (barTop()) for (View r : rows) sugBox.addView(r);
+        else for (int i = rows.size() - 1; i >= 0; i--) sugBox.addView(rows.get(i));
         sugBox.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
@@ -803,6 +882,7 @@ public class MainActivity extends Activity implements Music.Listener {
             o.put("anim", store.bool("anim", true)).put("blocked", Blocker.blocked).put("version", Updater.installed(this));
             o.put("shortcuts", store.shortcuts());
             o.put("musicStart", store.bool("musicStart", false)).put("adblock", adblock).put("suggest", store.bool("suggest", true));
+            o.put("barTop", barTop());
             o.put("cookies3", store.bool("cookies3", false)).put("dark", store.bool("dark", false)).put("darkOk", WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)).put("zoom", store.num("zoom", 100));
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             o.put("notifs", nm == null || nm.areNotificationsEnabled());
@@ -872,6 +952,7 @@ public class MainActivity extends Activity implements Music.Listener {
         boolean on = "1".equals(v);
         switch (k) {
             case "anim": case "musicStart": case "suggest": store.put(k, on); break;
+            case "barTop": store.put(k, on); placeBar(); applyTheme(); break;
             case "adblock": adblock = on; store.put(k, on); break;
             case "dark": case "cookies3": store.put(k, on); for (Tab t : tabs) applySiteSettings(t.wv); break;
             case "zoom": try { store.put("zoom", Math.max(50, Math.min(200, Integer.parseInt(v)))); } catch (Exception ignored) { } for (Tab t : tabs) applySiteSettings(t.wv); break;
@@ -917,7 +998,7 @@ public class MainActivity extends Activity implements Music.Listener {
         intro.setBackgroundColor(Color.BLACK);
         intro.getSettings().setJavaScriptEnabled(true);
         intro.setWebChromeClient(new WebChromeClient() {
-                @Override public void onReceivedTitle(WebView view, String title) { if ("fin".equals(title)) endIntro(); }
+            @Override public void onReceivedTitle(WebView view, String title) { if ("fin".equals(title)) endIntro(); }
         });
         fullHost.addView(intro, new FrameLayout.LayoutParams(-1, -1));
         fullHost.setVisibility(View.VISIBLE);
@@ -930,98 +1011,186 @@ public class MainActivity extends Activity implements Music.Listener {
         WebView v = intro;
         intro = null;
         v.animate().alpha(0).setDuration(250).withEndAction(() -> {
-                fullHost.removeView(v); v.destroy();
-                if (customView == null && intro == null) fullHost.setVisibility(View.GONE);
+            fullHost.removeView(v); v.destroy();
+            if (customView == null && intro == null) fullHost.setVisibility(View.GONE);
         }).start();
     }
 
-    // ================= Menu =================
+    // ================= Menu ⋮ : panneau aux couleurs du thème =================
     void showMenu() {
-        PopupMenu pm = new PopupMenu(this, menuBtn);
-        Menu m = pm.getMenu();
         WebView w = web();
         String u = w == null ? null : w.getUrl();
         boolean webPage = u != null && u.startsWith("http");
         Tab t = cur >= 0 ? tabs.get(cur) : null;
+        Sheet s = new Sheet(this);
 
-        if (update != null) m.add(0, 40, 0, "Installer Nitroxyde " + update.version);
-        m.add(0, 1, 0, "Nouvel onglet");
-        if (webPage) m.add(0, 2, 0, store.isBookmarked(u) ? "Retirer des favoris" : "Ajouter aux favoris");
-        m.add(0, 3, 0, "Favoris");
-        m.add(0, 4, 0, "Historique");
-        m.add(0, 5, 0, "Téléchargements");
-        if (webPage) {
-            m.add(0, 6, 0, "Rechercher dans la page");
-            m.add(0, 7, 0, "Partager");
-            m.add(0, 8, 0, "Version pour ordinateur").setCheckable(true).setChecked(t != null && t.desktop);
-            m.add(0, 9, 0, "Ajouter au nouvel onglet");
+        // Actions rapides
+        LinearLayout q = s.hrow(false);
+        q.setPadding(dp(10), dp(2), dp(10), dp(12));
+        boolean saved = webPage && store.isBookmarked(u);
+        q.addView(quick(s, R.drawable.ic_plus, "Nouvel onglet", true, false, () -> openTab(NEWTAB, true)), new LinearLayout.LayoutParams(0, -2, 1f));
+        q.addView(quick(s, R.drawable.ic_star, saved ? "En favori" : "Favori", webPage, saved, () -> toast(store.toggleBookmark(w.getTitle(), u) ? "Ajouté aux favoris" : "Retiré des favoris")), new LinearLayout.LayoutParams(0, -2, 1f));
+        q.addView(quick(s, R.drawable.ic_share, "Partager", webPage, false, () -> share(u, w.getTitle())), new LinearLayout.LayoutParams(0, -2, 1f));
+        q.addView(quick(s, R.drawable.ic_search, "Dans la page", webPage, false, this::openFind), new LinearLayout.LayoutParams(0, -2, 1f));
+
+        // Mise à jour disponible : bandeau mis en avant
+        if (update != null) {
+            Updater.Info i = update;
+            LinearLayout b = s.rowView(R.drawable.ic_update, "Nitroxyde " + i.version + " est disponible", "Touche pour voir les nouveautés", null, () -> { s.dismiss(); offerUpdate(i); });
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(dp(18));
+            g.setColor(withAlpha(th.ac, 40));
+            g.setStroke(dp(1), withAlpha(th.ac, 90));
+            GradientDrawable mask = new GradientDrawable();
+            mask.setCornerRadius(dp(18));
+            mask.setColor(Color.WHITE);
+            b.setBackground(s.ripple(g, mask));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.setMargins(dp(14), 0, dp(14), dp(8));
+            s.add(b, lp);
         }
+
+        // Thèmes : pastilles d'aperçu
+        s.section("Thème");
+        LinearLayout tr = s.hrow(false);
+        tr.setPadding(dp(10), 0, dp(10), dp(6));
+        for (int i = 0; i < Themes.IDS.length; i++) tr.addView(swatch(s, Themes.IDS[i], Themes.NAMES[i]), new LinearLayout.LayoutParams(0, -2, 1f));
+
+        // Musique
         if (music.hasTracks()) {
-            SubMenu mu = m.addSubMenu(0, 0, 0, "Musique" + (music.isPlaying() ? " · " + music.title() : ""));
-            mu.add(1, 20, 0, music.isPlaying() ? "Pause" : "Lecture");
-            if (!music.isThemeTrack()) { mu.add(1, 21, 0, "Piste suivante"); mu.add(1, 23, 0, "Piste précédente"); }
+            LinearLayout ctl = new LinearLayout(this);
+            boolean playing = music.isPlaying();
+            ImageButton pp = iconButton(playing ? R.drawable.ic_pause : R.drawable.ic_play, playing ? "Pause" : "Lecture");
+            pp.setColorFilter(th.tx);
+            final boolean[] st = { playing };
+            pp.setOnClickListener(x -> { buzz(x); music.toggle(); st[0] = !st[0]; pp.setImageResource(st[0] ? R.drawable.ic_pause : R.drawable.ic_play); });
+            ctl.addView(pp);
+            if (!music.isThemeTrack()) {
+                ImageButton nx = iconButton(R.drawable.ic_next, "Piste suivante");
+                nx.setColorFilter(th.tx);
+                nx.setOnClickListener(x -> { buzz(x); music.next(); });
+                ctl.addView(nx);
+            }
+            s.add(s.rowView(R.drawable.ic_music, music.title(), music.isThemeTrack() ? "Musique du thème" : "Musique · " + music.artist(), ctl, null));
         }
-        SubMenu tm = m.addSubMenu(0, 0, 0, "Thème : " + Themes.name(th.id));
-        for (int i = 0; i < Themes.IDS.length; i++) tm.add(2, 100 + i, 0, Themes.NAMES[i]).setCheckable(true).setChecked(Themes.IDS[i].equals(th.id));
-        tm.setGroupCheckable(2, true, true);
-        m.add(0, 31, 0, "Bloquer pubs et traceurs").setCheckable(true).setChecked(adblock);
-        m.add(0, 35, 0, "Réglages");
-        pm.setOnMenuItemClickListener(this::onMenu);
-        pm.show();
+
+        s.divider();
+        s.row(R.drawable.ic_star, "Favoris", null, () -> showSaved("bookmarks", "Favoris"));
+        s.row(R.drawable.ic_history, "Historique", null, () -> showSaved("history", "Historique"));
+        s.row(R.drawable.ic_down, "Téléchargements", null, () -> { try { startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)); } catch (Exception e) { toast("Ouvre l'appli Fichiers puis Téléchargements"); } });
+        if (webPage && t != null) {
+            s.toggle(R.drawable.ic_desktop, "Version pour ordinateur", null, t.desktop, on -> {
+                t.desktop = on;
+                w.getSettings().setUserAgentString(on ? baseUA.replaceAll("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "") : baseUA);
+                w.reload();
+            });
+            s.row(R.drawable.ic_home, "Ajouter au nouvel onglet", null, () -> { JSONArray a = store.shortcuts(); Store.add(a, TextUtils.isEmpty(w.getTitle()) ? host(u) : w.getTitle(), u); store.list("shortcuts", a); toast("Ajouté au nouvel onglet"); });
+        }
+        s.toggle(R.drawable.ic_up, "Barre d'adresse en haut", "Sinon, en bas de l'écran", barTop(), on -> setOption("barTop", on ? "1" : "0"));
+        s.toggle(R.drawable.ic_shield, "Bloquer pubs et traceurs", Blocker.blocked > 0 ? String.format(Locale.FRANCE, "%,d bloqués jusqu'ici", Blocker.blocked) : null, adblock, on -> {
+            setOption("adblock", on ? "1" : "0");
+            WebView x = web();
+            String xu = x == null ? null : x.getUrl();
+            if (xu != null && xu.startsWith("http")) x.reload();
+        });
+        s.row(R.drawable.ic_settings, "Réglages", null, this::openSettings);
+        s.show();
     }
 
-    boolean onMenu(MenuItem it) {
-        int id = it.getItemId();
-        WebView w = web();
-        String u = w == null ? null : w.getUrl();
-        if (id >= 100 && id < 100 + Themes.IDS.length) { setTheme(Themes.IDS[id - 100], true); return true; }
-        switch (id) {
-            case 1: openTab(NEWTAB, true); return true;
-            case 2: toast(store.toggleBookmark(w.getTitle(), u) ? "Ajouté aux favoris" : "Retiré des favoris"); return true;
-            case 3: showSaved("bookmarks", "Favoris"); return true;
-            case 4: showSaved("history", "Historique"); return true;
-            case 5: try { startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)); } catch (Exception e) { toast("Ouvre l'appli Fichiers puis Téléchargements"); } return true;
-            case 6: openFind(); return true;
-            case 7: share(u, w.getTitle()); return true;
-            case 8: {
-                Tab t = tabs.get(cur);
-                t.desktop = !t.desktop;
-                w.getSettings().setUserAgentString(t.desktop ? baseUA.replaceAll("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "") : baseUA);
-                w.reload();
-                return true;
-            }
-            case 9: { JSONArray a = store.shortcuts(); Store.add(a, TextUtils.isEmpty(w.getTitle()) ? host(u) : w.getTitle(), u); store.list("shortcuts", a); toast("Ajouté au nouvel onglet"); return true; }
-            case 20: music.toggle(); return true;
-            case 21: music.next(); return true;
-            case 23: music.prev(); return true;
-            case 31: setOption("adblock", adblock ? "0" : "1"); toast(adblock ? "Bloqueur activé" : "Bloqueur désactivé"); if (w != null) w.reload(); return true;
-            case 35: openSettings(); return true;
-            case 40: install(update); return true;
+    /** Action rapide du menu : grosse icône et petit libellé */
+    View quick(Sheet s, int icon, String label, boolean enabled, boolean active, Runnable r) {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout tile = new FrameLayout(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(18));
+        g.setColor(active ? withAlpha(th.ac, 55) : withAlpha(th.tx, 15));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(dp(18));
+        mask.setColor(Color.WHITE);
+        tile.setBackground(s.ripple(g, mask));
+        ImageView ic = new ImageView(this);
+        ic.setImageResource(icon);
+        ic.setColorFilter(active ? th.ac : th.tx);
+        tile.addView(ic, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        v.addView(tile, new LinearLayout.LayoutParams(dp(60), dp(52)));
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextColor(th.dim);
+        l.setTextSize(12);
+        l.setSingleLine(true);
+        l.setPadding(0, dp(6), 0, 0);
+        v.addView(l);
+        if (!enabled) v.setAlpha(.35f);
+        else tile.setOnClickListener(x -> { buzz(x); s.dismiss(); r.run(); });
+        return v;
+    }
+
+    /** Pastille d'aperçu d'un thème (fond, barre et accent du thème) */
+    View swatch(Sheet s, String id, String name) {
+        Themes t = Themes.get(id);
+        boolean on = id.equals(th.id);
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setGravity(Gravity.CENTER_HORIZONTAL);
+        v.setPadding(0, dp(4), 0, dp(4));
+        FrameLayout ring = new FrameLayout(this);
+        GradientDrawable rg = new GradientDrawable();
+        rg.setShape(GradientDrawable.OVAL);
+        rg.setStroke(dp(2), on ? th.ac : Color.TRANSPARENT);
+        ring.setBackground(rg);
+        ring.setPadding(dp(4), dp(4), dp(4), dp(4));
+        View dot = new View(this);
+        GradientDrawable dg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] { t.bar, t.bg, withAlpha(t.ac, 150) });
+        dg.setShape(GradientDrawable.OVAL);
+        dg.setStroke(dp(1.5f), t.special ? t.ac : withAlpha(t.tx, 60));
+        dot.setBackground(dg);
+        ring.addView(dot, new FrameLayout.LayoutParams(-1, -1));
+        if (on) {
+            ImageView ck = new ImageView(this);
+            ck.setImageResource(R.drawable.ic_check);
+            ck.setColorFilter(t.special ? t.ac : t.tx);
+            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
+            ring.addView(ck, cp);
         }
-        return false;
+        v.addView(ring, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        TextView l = new TextView(this);
+        l.setText(name.split(" ·")[0]);
+        l.setTextColor(on ? th.tx : th.dim);
+        l.setTextSize(12);
+        l.setSingleLine(true);
+        l.setPadding(0, dp(6), 0, 0);
+        v.addView(l);
+        v.setOnClickListener(x -> { buzz(x); s.dismiss(); if (!on) ui.postDelayed(() -> setTheme(id, true), 200); });
+        return v;
     }
 
     void showSaved(String key, String title) {
         JSONArray a = store.list(key);
         if (a.length() == 0) { toast(key.equals("bookmarks") ? "Aucun favori pour l'instant" : "Historique vide"); return; }
         int n = Math.min(a.length(), 200);
-        String[] items = new String[n];
-        for (int i = 0; i < n; i++) { JSONObject o = a.optJSONObject(i); String t = o.optString("t"); items[i] = (TextUtils.isEmpty(t) ? o.optString("u") : t) + "\n" + host(o.optString("u")); }
-        AlertDialog.Builder b = dialog().setTitle(title).setItems(items, (d, i) -> { WebView w = web(); if (w != null) w.loadUrl(a.optJSONObject(i).optString("u")); });
-        if (key.equals("history")) b.setNeutralButton("Tout effacer", (d, i) -> { store.list("history", new JSONArray()); toast("Historique effacé"); });
-        b.setNegativeButton("Fermer", null).show();
+        boolean bm = key.equals("bookmarks");
+        Sheet s = new Sheet(this).header(null, title, a.length() + (bm ? " favori" : " page") + (a.length() > 1 ? "s" : ""));
+        for (int i = 0; i < n; i++) {
+            JSONObject o = a.optJSONObject(i);
+            String u = o.optString("u"), t = o.optString("t");
+            s.row(bm ? R.drawable.ic_star : R.drawable.ic_history, TextUtils.isEmpty(t) ? host(u) : t, host(u), () -> { WebView w = web(); if (w != null) w.loadUrl(u); });
+        }
+        if (!bm) s.buttons("Tout effacer", () -> { store.list("history", new JSONArray()); toast("Historique effacé"); }, null, null);
+        s.show();
     }
 
     void clearData() {
-        dialog().setTitle("Effacer les données de navigation ?")
-                .setMessage("Historique, cookies, cache et données des sites. Tes favoris, raccourcis et réglages sont conservés.")
-                .setPositiveButton("Effacer", (d, i) -> {
-                store.list("history", new JSONArray());
-                CookieManager.getInstance().removeAllCookies(null);
-                WebStorage.getInstance().deleteAllData();
-                for (Tab t : tabs) { t.wv.clearCache(true); t.wv.clearHistory(); }
-                toast("Données effacées");
-        }).setNegativeButton("Annuler", null).show();
+        new Sheet(this).header(null, "Effacer les données de navigation ?", null)
+                .text("Historique, cookies, cache et données des sites. Tes favoris, raccourcis et réglages sont conservés.")
+                .buttons("Annuler", null, "Effacer", () -> {
+            store.list("history", new JSONArray());
+            CookieManager.getInstance().removeAllCookies(null);
+            WebStorage.getInstance().deleteAllData();
+            for (Tab t : tabs) { t.wv.clearCache(true); t.wv.clearHistory(); }
+            toast("Données effacées");
+        }).show();
     }
 
     void openFind() {
@@ -1058,25 +1227,87 @@ public class MainActivity extends Activity implements Music.Listener {
         updChecking = true; updError = "";
         refreshPages();
         bg.execute(() -> {
-                Updater.Info i = null; String err = "";
-                try { i = Updater.fetch(this); } catch (Exception e) { err = "Vérification impossible (hors ligne ?)"; }
-                final Updater.Info found = i; final String error = err;
-                ui.post(() -> {
-                        updChecking = false; updError = error; update = found;
-                        if (error.isEmpty()) store.put("updCheck", (int) (System.currentTimeMillis() / 1000));
-                        refreshPages();
-                        if (manual && found == null) toast(error.isEmpty() ? "Nitroxyde est à jour (" + Updater.installed(this) + ")" : error);
-                        if (found != null && (manual || !found.version.equals(store.str("updOffered", "")))) { store.put("updOffered", found.version); offerUpdate(found); }
-                });
+            Updater.Info i = null; String err = "";
+            try { i = Updater.fetch(this); } catch (Exception e) { err = "Vérification impossible (hors ligne ?)"; }
+            final Updater.Info found = i; final String error = err;
+            ui.post(() -> {
+                updChecking = false; updError = error; update = found;
+                if (error.isEmpty()) store.put("updCheck", (int) (System.currentTimeMillis() / 1000));
+                refreshPages();
+                if (manual && found == null) toast(error.isEmpty() ? "Nitroxyde est à jour (" + Updater.installed(this) + ")" : error);
+                if (found != null && (manual || !found.version.equals(store.str("updOffered", "")))) { store.put("updOffered", found.version); offerUpdate(found); }
+            });
         });
     }
 
+    /** Nouvelle version : panneau avec l'icône, les nouveautés en liste et la taille du téléchargement */
     void offerUpdate(Updater.Info i) {
-        if (isFinishing() || downloading) return;
-        dialog().setTitle("Nitroxyde " + i.version + " est disponible")
-                .setMessage((i.notes.isEmpty() ? "" : i.notes + "\n\n") + "La mise à jour se télécharge (" + Math.max(1, Math.round(i.size / 1048576f)) + " Mo) puis s'installe par-dessus : tes onglets, favoris et réglages sont conservés.")
-                .setPositiveButton("Mettre à jour", (d, w) -> install(i))
-                .setNegativeButton("Plus tard", null).show();
+        if (isFinishing() || downloading || i == null) return;
+        if (splash != null) { pendingOffer = i; return; }
+        Sheet s = new Sheet(this);
+        s.header(appIcon(), "Nouvelle version disponible", "Nitroxyde " + i.version + " · tu as la " + Updater.installed(this));
+        List<String> pts = Updater.points(i.notes);
+        if (!pts.isEmpty()) {
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(dp(16), dp(12), dp(16), dp(12));
+            GradientDrawable cg = new GradientDrawable();
+            cg.setCornerRadius(dp(18));
+            cg.setColor(th.field);
+            cg.setStroke(dp(1), withAlpha(th.tx, 16));
+            card.setBackground(cg);
+            TextView nh = new TextView(this);
+            nh.setText("Nouveautés");
+            nh.setTextColor(th.ac);
+            nh.setTextSize(12.5f);
+            nh.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            nh.setPadding(0, 0, 0, dp(6));
+            card.addView(nh);
+            for (String p : pts) {
+                LinearLayout row = new LinearLayout(this);
+                row.setPadding(0, dp(3), 0, dp(3));
+                View dot = new View(this);
+                GradientDrawable dg = new GradientDrawable();
+                dg.setShape(GradientDrawable.OVAL);
+                dg.setColor(th.ac);
+                dot.setBackground(dg);
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(6), dp(6));
+                dl.setMargins(0, dp(8), dp(12), 0);
+                row.addView(dot, dl);
+                TextView tv = new TextView(this);
+                tv.setText(p);
+                tv.setTextColor(th.tx);
+                tv.setTextSize(14.5f);
+                tv.setLineSpacing(0, 1.12f);
+                row.addView(tv, new LinearLayout.LayoutParams(0, -2, 1f));
+                card.addView(row);
+            }
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
+            cl.setMargins(dp(18), 0, dp(18), dp(12));
+            s.add(card, cl);
+        }
+        s.add(infoLine(R.drawable.ic_shield, Math.max(1, Math.round(i.size / 1048576f)) + " Mo · installée par-dessus : onglets, favoris et réglages conservés"));
+        s.buttons("Plus tard", null, "Mettre à jour", () -> install(i));
+        s.show();
+    }
+
+    /** Petite ligne d'information avec icône */
+    View infoLine(int icon, String text) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(22), 0, dp(22), dp(10));
+        ImageView ic = new ImageView(this);
+        ic.setImageResource(icon);
+        ic.setColorFilter(th.dim);
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dp(15), dp(15));
+        il.rightMargin = dp(10);
+        row.addView(ic, il);
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(th.dim);
+        tv.setTextSize(12.5f);
+        row.addView(tv, new LinearLayout.LayoutParams(0, -2, 1f));
+        return row;
     }
 
     boolean canInstall() { return getPackageManager().canRequestPackageInstalls(); }
@@ -1086,14 +1317,13 @@ public class MainActivity extends Activity implements Music.Listener {
         if (i == null) { checkUpdate(true); return; }
         if (downloading) return;
         if (!canInstall()) {   // Android demande une fois l'accord « installer des applis inconnues » pour Nitroxyde
-            dialog().setTitle("Une autorisation, une seule fois")
-                    .setMessage("Pour s'installer lui-même, Nitroxyde a besoin de l'option « Autoriser cette source ». Active-la sur l'écran suivant puis reviens : la mise à jour continuera toute seule.")
-                    .setPositiveButton("Continuer", (d, w) -> {
-                    awaitingInstallPermission = i;
-                    try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
-                    catch (Exception e) { awaitingInstallPermission = null; openTab(SITE + "/telecharger#android", true); }
-            })
-                    .setNegativeButton("Annuler", null).show();
+            new Sheet(this).header(appIcon(), "Une autorisation, une seule fois", null)
+                    .text("Pour s'installer lui-même, Nitroxyde a besoin de l'option « Autoriser cette source ». Active-la sur l'écran suivant puis reviens : la mise à jour continuera toute seule.")
+                    .buttons("Annuler", null, "Continuer", () -> {
+                awaitingInstallPermission = i;
+                try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
+                catch (Exception e) { awaitingInstallPermission = null; openTab(SITE + "/telecharger#android", true); }
+            }).show();
             return;
         }
         String name = "Nitroxyde-" + i.version.replaceAll("[^\\d.]", "") + ".apk";
@@ -1110,23 +1340,41 @@ public class MainActivity extends Activity implements Music.Listener {
         final long id = dm.enqueue(r);
         downloading = true;
 
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(24), dp(8), dp(24), dp(4));
-        ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        pb.setMax(1000);
-        pb.setIndeterminate(true);
-        pb.setProgressTintList(ColorStateList.valueOf(th.ac));
-        pb.setIndeterminateTintList(ColorStateList.valueOf(th.ac));
+        // Panneau de progression aux couleurs du thème : barre animée, Mo reçus, vitesse
+        Sheet dlg = new Sheet(this).cancelable(false);
+        dlg.header(appIcon(), "Mise à jour en cours", "Nitroxyde " + i.version);
+        FrameLayout track = new FrameLayout(this);
+        GradientDrawable tg = new GradientDrawable();
+        tg.setCornerRadius(dp(4));
+        tg.setColor(withAlpha(th.tx, 26));
+        track.setBackground(tg);
+        track.setClipToOutline(true);
+        View fill = new View(this);
+        GradientDrawable fg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] { withAlpha(th.ac, 150), th.ac });
+        fg.setCornerRadius(dp(4));
+        fill.setBackground(fg);
+        track.addView(fill, new FrameLayout.LayoutParams(-1, -1));
+        fill.setPivotX(0);
+        fill.setScaleX(.3f);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, dp(8));
+        tl.setMargins(dp(22), dp(4), dp(22), dp(10));
+        dlg.add(track, tl);
+        // en attendant la taille : un segment qui va et vient
+        ValueAnimator wait = ValueAnimator.ofFloat(-.3f, 1f);
+        wait.setDuration(1100);
+        wait.setRepeatCount(ValueAnimator.INFINITE);
+        wait.addUpdateListener(an -> fill.setTranslationX((float) an.getAnimatedValue() * track.getWidth()));
+        wait.start();
         TextView st = new TextView(this);
-        st.setTextColor(th.light ? Color.DKGRAY : Color.LTGRAY);
+        st.setTextColor(th.dim);
         st.setTextSize(13);
-        st.setPadding(0, dp(8), 0, 0);
+        st.setPadding(dp(22), 0, dp(22), dp(6));
         st.setText("Connexion…");
-        box.addView(pb);
-        box.addView(st);
-        AlertDialog dlg = dialog().setTitle("Téléchargement de Nitroxyde " + i.version).setView(box).setCancelable(false)
-                .setNegativeButton("Annuler", (d, w) -> { dm.remove(id); downloading = false; }).show();
+        dlg.add(st);
+        dlg.buttons("Annuler", () -> { wait.cancel(); dm.remove(id); downloading = false; }, null, null);
+        dlg.onDismiss(wait::cancel);
+        dlg.show();
+        final long[] speed = { SystemClock.elapsedRealtime(), 0, 0 };   // instant, octets, vitesse lissée
 
         Runnable poll = new Runnable() {
             @Override public void run() {
@@ -1140,24 +1388,30 @@ public class MainActivity extends Activity implements Music.Listener {
                         if (t > 0) total = t;
                     }
                 } catch (Exception ignored) { }
-                if (total > 0 && got > 0) { pb.setIndeterminate(false); pb.setProgress((int) (got * 1000 / total)); st.setText(String.format(Locale.FRANCE, "%.1f / %.1f Mo", got / 1048576f, total / 1048576f)); }
+                if (total > 0 && got > 0) {
+                    if (wait.isRunning()) { wait.cancel(); fill.setTranslationX(0); }
+                    fill.animate().scaleX(Math.min(1f, got / (float) total)).setDuration(380).start();
+                    long now = SystemClock.elapsedRealtime();
+                    if (now - speed[0] >= 900) { long bps = (got - speed[1]) * 1000 / Math.max(1, now - speed[0]); speed[2] = speed[2] == 0 ? bps : (speed[2] * 2 + bps) / 3; speed[0] = now; speed[1] = got; }
+                    st.setText(String.format(Locale.FRANCE, "%.1f Mo sur %.1f Mo", got / 1048576f, total / 1048576f) + (speed[2] > 0 ? String.format(Locale.FRANCE, " · %.1f Mo/s", speed[2] / 1048576f) : ""));
+                }
                 if (status == DownloadManager.STATUS_SUCCESSFUL) {
                     st.setText("Vérification du fichier…");
-                    pb.setIndeterminate(true);
+                    fill.animate().scaleX(1).setDuration(200).start();
                     bg.execute(() -> {
-                            boolean ok;
-                            try { ok = Updater.sha256(file).equalsIgnoreCase(i.sha256); } catch (Exception e) { ok = false; }
-                            final boolean valid = ok;
-                            ui.post(() -> {
-                                    downloading = false;
-                                    dlg.dismiss();
-                                    if (!valid) { file.delete(); failUpdate("Le fichier téléchargé est incomplet ou altéré : il n'a pas été installé."); return; }
-                                    Uri apk = dm.getUriForDownloadedFile(id);
-                                    try {
-                                        startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(apk, "application/vnd.android.package-archive")
-                                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
-                                    } catch (Exception e) { failUpdate("L'installateur d'Android n'a pas pu s'ouvrir."); }
-                            });
+                        boolean ok;
+                        try { ok = Updater.sha256(file).equalsIgnoreCase(i.sha256); } catch (Exception e) { ok = false; }
+                        final boolean valid = ok;
+                        ui.post(() -> {
+                            downloading = false;
+                            dlg.dismiss();
+                            if (!valid) { file.delete(); failUpdate("Le fichier téléchargé est incomplet ou altéré : il n'a pas été installé."); return; }
+                            Uri apk = dm.getUriForDownloadedFile(id);
+                            try {
+                                startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(apk, "application/vnd.android.package-archive")
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+                            } catch (Exception e) { failUpdate("L'installateur d'Android n'a pas pu s'ouvrir."); }
+                        });
                     });
                     return;
                 }
@@ -1173,9 +1427,8 @@ public class MainActivity extends Activity implements Music.Listener {
     }
 
     void failUpdate(String why) {
-        dialog().setTitle("Mise à jour impossible").setMessage(why)
-                .setPositiveButton("Réessayer", (d, w) -> install(update))
-                .setNeutralButton("Depuis le site", (d, w) -> openTab(SITE + "/telecharger#android", true))
-                .setNegativeButton("Fermer", null).show();
+        new Sheet(this).header(null, "Mise à jour impossible", null).text(why)
+                .row(R.drawable.ic_down, "Télécharger depuis le site", "nitroxyde.fr/telecharger", () -> openTab(SITE + "/telecharger#android", true))
+                .buttons("Fermer", null, "Réessayer", () -> install(update)).show();
     }
 }

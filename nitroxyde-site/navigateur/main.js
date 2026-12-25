@@ -28,6 +28,7 @@ const memory = require('./memory');
 const vpn = require('./vpn');
 const passwords = require('./passwords');
 const popup = require('./popup');
+const splash = require('./splash');
 
 // Identité Windows (même valeur que l'appId de l'installateur) : notifications système, épingle de la barre des tâches
 // Identifiant Windows (barre des tâches, notifications) : la copie de développement (electron.exe) en a un à part,
@@ -552,7 +553,8 @@ ipcMain.handle('nav', (e, cmd, arg) => {
   }
 });
 
-app.whenReady().then(() => {
+// L'écran de démarrage s'affiche d'abord (le logo tourne, la connexion est vérifiée), puis tout se prépare derrière
+app.whenReady().then(() => splash.open()).then(() => {
   for (const p of [PART, PRIV]) guard(session.fromPartition(p));
   // Identité « navigateur Chrome » : sans le mot Electron, Google, Discord ou WhatsApp acceptent la connexion plus souvent
   const UA = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*nitroxyde[\s-]?(browser|navigation)\/\S+/i, '');
@@ -606,8 +608,6 @@ app.whenReady().then(() => {
   win.on('show', () => { if (!win.isMinimized()) extras.away(win.isFocused() ? '' : 'blur'); });
   win.on('blur', () => { if (!win.isMinimized()) extras.away('blur'); });
   win.on('focus', () => extras.away(''));
-  if (ws.max) win.maximize();
-  if (ws.full) win.setFullScreen(true);
   const saveWin = () => {
     if (win.isDestroyed() || win.isMinimized()) return;
     const b = win.getNormalBounds(), s = store.get('settings');
@@ -618,8 +618,20 @@ app.whenReady().then(() => {
   win.on('close', () => { saveWin(); store.flush(); });   // écrit tout de suite : l'appli se ferme juste après
   win.webContents.on('before-input-event', keys);
   const intro = store.get('settings').intro;   // thème spécial tout juste activé : animation d'intro au redémarrage
-  win.once('ready-to-show', () => { if (!intro) win.show(); });
-  if (intro) setTimeout(() => { if (!win.isVisible()) win.show(); }, 2500);   // sécurité
+  // Fenêtre affichée quand elle est prête (ou l'intro chargée) ET que l'écran de démarrage a fini ;
+  // agrandissement et plein écran appliqués à ce moment-là (maximize() afficherait la fenêtre trop tôt)
+  let markReady;
+  const ready = new Promise(r => { markReady = r; });
+  state.markReady = () => markReady();
+  win.once('ready-to-show', () => { if (!intro) markReady(); });
+  setTimeout(() => markReady(), intro ? 2500 : 8000);   // sécurité
+  splash.until(ready, () => state.active?.view?.webContents, () => {
+    if (win.isDestroyed() || win.isVisible()) return;
+    if (ws.full) win.setFullScreen(true);
+    else if (ws.max) win.maximize();
+    win.show();
+    win.focus();
+  });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
   win.webContents.once('did-finish-load', () => {
     applyLook();
@@ -655,7 +667,7 @@ function playIntro(id) {
   const fit = () => { const [width, height] = win.getContentSize(); v.setBounds({ x: 0, y: 0, width, height }); };
   fit(); win.on('resize', fit);
   win.contentView.addChildView(v);
-  v.webContents.once('did-finish-load', () => { if (!win.isVisible()) win.show(); });
+  v.webContents.once('did-finish-load', () => state.markReady?.());
   v.webContents.loadFile(path.join(__dirname, 'src', 'intro.html'), { hash: id });
   let done = false;
   const end = () => {
