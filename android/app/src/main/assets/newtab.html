@@ -12,6 +12,7 @@ html,body{height:100%;margin:0;overflow:hidden;color:var(--tx);font:15px system-
 #wall .wcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 main{height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:20px;padding:max(7vh,44px) 18px 24px}
 .logo{width:min(230px,58vw);filter:drop-shadow(0 0 calc(18px + var(--beat,0) * 24px) var(--gl));animation:in .6s cubic-bezier(.2,.8,.2,1)}
+[data-calm="1"] .logo{filter:drop-shadow(0 0 14px var(--gl))}
 #clock{text-align:center;margin-top:-6px}
 #clock b{display:block;font-size:46px;font-weight:300;letter-spacing:-1px}
 #clock span{color:var(--dim);font-size:13px;text-transform:capitalize}
@@ -108,8 +109,9 @@ function render(s) {
   const r = document.documentElement;
   r.dataset.theme = s.theme; r.dataset.neon = ['tron', 'matrix', 'outrun'].includes(s.theme) ? '1' : '';
   r.dataset.light = s.theme === 'light' ? '1' : '';
-  // Fond animé : celui du thème spécial, sinon l'égaliseur aux couleurs du thème
-  const want = !s.anim ? '' : ['tron', 'matrix', 'outrun'].includes(s.theme) ? s.theme : 'spectre';
+  // Fond animé seulement pour les thèmes spéciaux ; Sombre et Clair restent sobres (fond fixe, logo immobile)
+  const want = s.anim && ['tron', 'matrix', 'outrun'].includes(s.theme) ? s.theme : '';
+  r.dataset.calm = want ? '' : '1';
   if (want !== wallId) { stop?.(); stop = null; wallId = want; if (want) { WALLS.retheme(); stop = WALLS.start(want, $('wall')); } }
   else if (stop) WALLS.retheme();
   document.body.classList.toggle('fx', !!want && want !== 'spectre');

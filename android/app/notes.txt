@@ -1,1 +1,1 @@
-Grille d'onglets avec aperçus, glisser sur la barre pour changer d'onglet, tirer pour actualiser, fonds animés enfin visibles et nouvel onglet redessiné.
+Thème Sombre plus sobre : fond fixe sans animation, comme le thème Clair. Les fonds animés restent sur TRON, Matrix et Outrun.
