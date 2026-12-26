@@ -84,8 +84,6 @@ input,select,textarea,button{color-scheme:dark}
 [data-theme=matrix] .tab .t::before{content:"> ";color:#1cff5b}
 [data-theme=matrix] .card,[data-theme=matrix] .wd,[data-theme=matrix] #stats,[data-theme=matrix] #cust,[data-theme=matrix] section{border-color:#1cff5b44!important;box-shadow:inset 0 0 14px #1cff5b0d}
 [data-theme=matrix] h2,[data-theme=matrix] h3{letter-spacing:.12em}
-[data-theme=matrix] h2::after{content:"_";margin-left:4px;animation:mxblink 1s steps(2) infinite}
-@keyframes mxblink{50%{opacity:0}}
 [data-theme=matrix] ::selection{background:#1cff5b;color:#000}
 [data-theme=matrix] input[type=checkbox],[data-theme=matrix] input[type=radio]{accent-color:#1cff5b}
 [data-theme=matrix] ::-webkit-scrollbar-thumb{background:#1cff5b44 padding-box!important}

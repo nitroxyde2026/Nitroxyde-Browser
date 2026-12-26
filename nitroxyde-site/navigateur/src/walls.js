@@ -32,12 +32,12 @@ const WALLS = (() => {
   // y > 0 : sol sous l'horizon ; y < 0 : plafond. Le dégradé (transparent à l'horizon) est créé une fois : o.grad
   const gridGrad = (g, hz, end, color) => { const gr = g.createLinearGradient(0, hz, 0, end); gr.addColorStop(0, rgba(color, 0)); gr.addColorStop(.12, rgba(color, .35)); gr.addColorStop(1, rgba(color, 1)); return gr; };
   function grid(g, o) {
-    const { W, H, hz, f, camZ, sp, near, far, X, y, grad, alpha, width = 1 } = o;
+    const { W, H, hz, f, camZ, sp, near, far, X, y, grad, alpha, width = 1, ox = 0 } = o;
     g.strokeStyle = grad;
     g.beginPath();   // lignes fuyantes : un seul tracé
-    for (let x = -X; x <= X; x += sp) {
-      const s1 = f / near, s2 = f / far;
-      g.moveTo(W / 2 + x * s1, hz + y * s1); g.lineTo(W / 2 + x * s2, hz + y * s2);
+    for (let x = Math.floor((ox - X) / sp) * sp; x <= ox + X; x += sp) {
+      const s1 = f / near, s2 = f / far, xx = x - ox;
+      g.moveTo(W / 2 + xx * s1, hz + y * s1); g.lineTo(W / 2 + xx * s2, hz + y * s2);
     }
     g.lineWidth = width * 3; g.globalAlpha = alpha * .22; g.stroke();
     g.lineWidth = width; g.globalAlpha = alpha; g.stroke();
@@ -199,48 +199,135 @@ const WALLS = (() => {
   }
 
   // =================== MATRIX ===================
+  // Pluie de code nette (redessinée à chaque image, sans traînée grise) : katakana en miroir comme dans le film,
+  // tête blanche lumineuse, traîne verte dégradée, caractères qui changent sur place, trois profondeurs (flou au premier plan).
+  // Les glyphes sont pré-dessinés une fois (atlas) : des milliers de caractères par image restent légers.
   function matrix() {
-    const CH = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ΣΞΨΩ<>=*+:';
-    let W, H, fs, cols, drops = [];
-    const pick = () => CH[Math.floor(Math.random() * CH.length)];
-    function resize(w, h) {
-      W = w; H = h; fs = Math.round(Math.min(22, Math.max(14, W / 95))); cols = Math.ceil(W / fs);
-      drops = Array.from({ length: cols }, (_, i) => drops[i] || { y: rnd(-H / fs, 0), v: rnd(.55, 1.25), last: -1, ch: '' });
-      for (const d of drops) d.last = -1;
-      this.g.fillStyle = '#000'; this.g.fillRect(0, 0, W, H);
+    const CH = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝ0123456789Z:."=*+-<>|';
+    const N = [...CH].length, GLYPHS = [...CH], AC = 16, AR = Math.ceil(N / AC);
+    // couleurs : 0 tête blanche, 1 vert clair (juste derrière la tête), 2 vert
+    const TINTS = [['#f4fff6', '#9dffb4', 14], ['#b9ffc9', '#2dff6a', 8], ['#1fe35a', '#0b8f33', 4]];
+    let W, H, R = 1, layers = [], bg = null;
+
+    // Atlas en grille compacte (16 glyphes par ligne, un bloc de lignes par teinte) : il reste sous la taille de texture
+    // maximale des téléphones (une bande trop large passait en mémoire logicielle : plusieurs secondes par image sur Android)
+    function atlas(fs, blur) {
+      const cell = Math.ceil(fs * 1.5), [c, g] = layer(cell * AC, cell * AR * 3, R);
+      g.font = `${fs}px "MS Gothic","Yu Gothic","Noto Sans JP",Consolas,monospace`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (blur) g.filter = `blur(${Math.round(fs * .12)}px)`;
+      TINTS.forEach(([col, glow, sh], row) => {
+ g.fillStyle = col; g.shadowColor = glow; g.shadowBlur = sh * fs / 20;
+        for (let i = 0; i < N; i++) {
+   g.save(); g.translate((i % AC) * cell + cell / 2, (row * AR + Math.floor(i / AC)) * cell + cell / 2); g.scale(-1, 1);   // en miroir
+          g.fillText(GLYPHS[i], 0, 0); g.restore();
+ }
+      });
+      return { c, cell };
+    }
+    function stream(L, x, first) {
+      const rows = Math.ceil(H / L.fs) + 2;
+      return { x, y: first ? rnd(-rows, rows) : rnd(-rows * .9, -2), v: rnd(.6, 1.35) * L.speed, len: Math.round(rnd(8, Math.min(34, rows * .9))),
+        g: Uint8Array.from({ length: rows + 40 }, () => Math.floor(Math.random() * N)), band: Math.min(15, Math.floor(x / W * 16)) };
+    }
+    function resize(w, h, r) {
+      W = w; H = h; R = r;
+      const base = Math.round(Math.min(22, Math.max(14, W / 90)));
+      // fond (loin, petit, pâle) ; milieu (net) ; premier plan (grand, flou, rare)
+      layers = [
+ { fs: Math.round(base * .62), alpha: .38, speed: 11, density: .9 },
+ { fs: base, alpha: 1, speed: 16, density: .82 },
+        { fs: Math.round(base * 1.9), alpha: .5, speed: 24, density: .08, blur: true },
+      ];
+      for (const L of layers) {
+        L.atlas = atlas(L.fs, L.blur);
+ L.streams = [];
+        const cols = Math.ceil(W / L.fs);
+        for (let i = 0; i < cols; i++) if (Math.random() < L.density) L.streams.push(stream(L, i * L.fs + L.fs / 2, true));
+      }
+      // fond : noir, très légère lueur verte au centre et vignette
+      let g; [bg, g] = layer(W, H, r);
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      const gr = g.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .45, Math.max(W, H) * .75);
+      gr.addColorStop(0, 'rgba(0,60,18,.22)'); gr.addColorStop(.6, 'rgba(0,20,6,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
     }
     function frame(t, dt, A) {
       const g = this.g;
-      g.globalCompositeOperation = 'source-over';
-      g.fillStyle = `rgba(0,0,0,${Math.min(1, .085 * dt * 60)})`; g.fillRect(0, 0, W, H);
-      g.font = `${fs}px "MS Gothic","Yu Gothic",Consolas,monospace`; g.textBaseline = 'top';
-      const rate = 17 * (1 + A.bass * 1.4 + A.kick * .8), head = A.kick > .5 ? '#ffffff' : '#c9ffd6';
-      for (let i = 0; i < cols; i++) {
-        const d = drops[i];
- d.y += dt * rate * d.v;
-        const row = Math.floor(d.y);
- if (row !== d.last) {
-          if (d.last >= 0) { g.fillStyle = '#1cff5b'; g.fillText(d.ch, i * fs, d.last * fs); }   // l'ancienne tête redevient verte
-          d.ch = pick(); d.last = row;
-          if (row >= 0) { g.fillStyle = head; g.fillText(d.ch, i * fs, row * fs); }
-          if (row * fs > H && Math.random() > .975 - A.bass * .05) { d.y = rnd(-20, 0); d.last = -1; d.v = rnd(.55, 1.25); }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.drawImage(bg, 0, 0, W, H);
+      const pace = 1 + A.bass * 1.3 + A.kick * .6, flash = Math.min(1, A.kick * 1.2);
+      for (const L of layers) {
+        const { c, cell } = L.atlas, fs = L.fs, rows = Math.ceil(H / fs) + 2, half = cell / 2;
+        for (const s of L.streams) {
+   s.y += s.v * pace * dt;
+   const head = Math.floor(s.y);
+          if (head - s.len > rows) { Object.assign(s, stream(L, s.x, false)); continue; }
+          if (Math.random() < dt * 9) s.g[Math.floor(Math.random() * s.g.length)] = Math.floor(Math.random() * N);   // un caractère change sur place
+   const boost = .78 + A.bands[s.band] * .45;
+   for (let k = 0; k <= s.len; k++) {
+     const row = head - k;
+     if (row < 0) break;
+     if (row >= rows) continue;
+     const tint = k === 0 ? 0 : k < 3 ? 1 : 2;
+     const a = (k === 0 ? 1 : Math.pow(1 - k / (s.len + 1), 1.5)) * L.alpha * (k === 0 ? 1 : boost) * (tint === 0 ? 1 : 1 - flash * .25);
+     if (a < .03) continue;
+     g.globalAlpha = Math.min(1, a + (k === 0 ? flash * .3 : 0));
+            const gi = s.g[(row + s.x) % s.g.length | 0];
+     g.drawImage(c, (gi % AC) * cell * R, (tint * AR + ((gi / AC) | 0)) * cell * R, cell * R, cell * R, s.x - half, row * fs + fs / 2 - half, cell, cell);
+          }
         }
- if (Math.random() < .002) { g.fillStyle = '#0f8f35'; g.fillText(pick(), i * fs, Math.floor(rnd(0, H / fs)) * fs); }   // caractère qui change au hasard
       }
-      if (A.kick > .3) { g.fillStyle = `rgba(0,255,90,${A.kick * .035})`; g.fillRect(0, 0, W, H); }
+      g.globalAlpha = 1;
     }
     return { resize, frame };
   }
 
   // =================== OUTRUN « Nightcall » ===================
-  // Ville de nuit aux fenêtres néon, soleil rayé qui se couche, autoroute infinie, feux arrière et phares, grain VHS.
+  // Au volant, de nuit, vers la ville néon : autoroute à 2 × 2 voies, on double les voitures plus lentes (changement de voie),
+  // celles d'en face passent de l'autre côté du terre-plein, lampadaires, soleil rayé qui se couche, capot au premier plan.
+  // Les voitures sont dessinées une fois (sprites) puis simplement posées à l'échelle : léger même sur téléphone.
   function outrun() {
-    const M = '#ff2bd6', CY = '#3ee8ff', SP = 2, NEAR = .5, FAR = 64, RW = 2.4;
-    let W, H, hz, f, X, back, city, glowCity, front, sun, gFloor, gHz, gRoad, sTail, sHead, antennas = [], camZ = 0, cars = [];
-    const P = (x, z, y = 0) => { const s = f / (z - camZ); return [W / 2 + x * s, hz + (1 - y) * s, s]; };
+    const M = '#ff2bd6', CY = '#3ee8ff', SP = 2, NEAR = .6, FAR = 90, CAMH = 1.05;
+    const LANE_R = 3.2, LANE_L = 1.15, ROAD = 4.4, CW = 1.15;   // voies (x), demi-largeur de la route, largeur d'une voiture
+    let W, H, hz, f, X, back, city, glowCity, front, sun, gFloor, gHz, gRoad, sTail, sHead, sLamp, sPool, rears = [], fronts = [];
+    let antennas = [], camZ = 0, camX = LANE_R, lane = LANE_R, cars = [], spawnIn = 0, oncomingIn = 1;
+    const P = (x, z, y = 0) => { const s = f / (z - camZ); return [W / 2 + (x - camX) * s, hz + (CAMH - y) * s, s]; };
+
+    // ---- Voitures (vues de derrière et de face), quelques couleurs ----
+    const BODY = [['#0d0818', '#3a1d5c'], ['#3b0716', '#a3163f'], ['#cfc6e6', '#ffffff'], ['#062a33', '#11a5b8'], ['#140c06', '#5a3a1a']];
+    function rearSprite([dark, light], rr) {
+      const w = 256, h = 120, [c, g] = layer(w, h, rr);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(w / 2, h - 6, w * .5, 9, 0, 0, Math.PI * 2); g.fill();   // ombre
+      g.fillStyle = '#050208'; g.fillRect(18, h - 30, 34, 26); g.fillRect(w - 52, h - 30, 34, 26);   // pneus
+      let gr = g.createLinearGradient(0, 40, 0, h - 10); gr.addColorStop(0, light); gr.addColorStop(.25, dark); gr.addColorStop(1, '#030106');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(10, h - 14); g.lineTo(6, 62); g.quadraticCurveTo(8, 48, 30, 46); g.lineTo(w - 30, 46); g.quadraticCurveTo(w - 8, 48, w - 6, 62); g.lineTo(w - 10, h - 14); g.closePath(); g.fill();   // carrosserie
+      gr = g.createLinearGradient(0, 8, 0, 46); gr.addColorStop(0, '#2b1240'); gr.addColorStop(.55, '#ff4f9a'); gr.addColorStop(1, '#3a0a3f');
+      g.fillStyle = dark; g.beginPath(); g.moveTo(52, 46); g.lineTo(70, 10); g.quadraticCurveTo(128, 2, 186, 10); g.lineTo(204, 46); g.closePath(); g.fill();   // habitacle
+      g.fillStyle = gr; g.beginPath(); g.moveTo(62, 44); g.lineTo(76, 15); g.quadraticCurveTo(128, 8, 180, 15); g.lineTo(194, 44); g.closePath(); g.fill();   // lunette : reflet du couchant
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(30, 47, w - 60, 2);   // reflet du coffre
+      g.fillStyle = '#16020a'; g.fillRect(14, 64, w - 28, 22);   // bandeau des feux (années 80)
+      gr = g.createLinearGradient(14, 0, w - 14, 0); gr.addColorStop(0, '#ff2a3a'); gr.addColorStop(.22, '#b3001e'); gr.addColorStop(.5, '#5a000f'); gr.addColorStop(.78, '#b3001e'); gr.addColorStop(1, '#ff2a3a');
+      g.fillStyle = gr; for (let y = 66; y < 84; y += 5) g.fillRect(16, y, w - 32, 3);   // lamelles
+      g.fillStyle = '#ffe6ec'; g.fillRect(w / 2 - 22, 90, 44, 10);   // plaque
+      return c;
+    }
+    function frontSprite([dark, light], rr) {
+      const w = 256, h = 120, [c, g] = layer(w, h, rr);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(w / 2, h - 6, w * .5, 9, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#050208'; g.fillRect(18, h - 30, 34, 26); g.fillRect(w - 52, h - 30, 34, 26);
+      let gr = g.createLinearGradient(0, 44, 0, h - 10); gr.addColorStop(0, light); gr.addColorStop(.3, dark); gr.addColorStop(1, '#030106');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(10, h - 14); g.lineTo(8, 66); g.quadraticCurveTo(12, 52, 34, 50); g.lineTo(w - 34, 50); g.quadraticCurveTo(w - 12, 52, w - 8, 66); g.lineTo(w - 10, h - 14); g.closePath(); g.fill();
+      gr = g.createLinearGradient(0, 10, 0, 50); gr.addColorStop(0, '#0a2a3a'); gr.addColorStop(.6, '#3ee8ff'); gr.addColorStop(1, '#1a0a33');
+      g.fillStyle = dark; g.beginPath(); g.moveTo(48, 50); g.lineTo(72, 12); g.quadraticCurveTo(128, 4, 184, 12); g.lineTo(208, 50); g.closePath(); g.fill();
+      g.globalAlpha = .55; g.fillStyle = gr; g.beginPath(); g.moveTo(60, 48); g.lineTo(78, 17); g.quadraticCurveTo(128, 10, 178, 17); g.lineTo(196, 48); g.closePath(); g.fill(); g.globalAlpha = 1;   // pare-brise
+      g.fillStyle = '#e8f6ff'; g.fillRect(22, 70, 46, 12); g.fillRect(w - 68, 70, 46, 12);   // phares
+      g.fillStyle = '#0a0612'; g.fillRect(80, 74, w - 160, 12);   // calandre
+      return c;
+    }
 
     function resize(w, h, r) {
-      W = w; H = h; hz = Math.round(H * .6); f = H * .9; X = Math.ceil(W * FAR / (2 * f) / SP) * SP + SP * 2;
+      W = w; H = h; hz = Math.round(H * .58); f = H * .95; X = Math.ceil(W * FAR / (2 * f) / SP) * SP + SP * 6;
       // Ciel : nuit violette qui s'embrase à l'horizon, étoiles en haut, sol sombre
       let g; [back, g] = layer(W, H, r);
       let gr = g.createLinearGradient(0, 0, 0, hz);
@@ -251,45 +338,56 @@ const WALLS = (() => {
       gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, '#16032a'); gr.addColorStop(1, '#030007');
       g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
       // Soleil rayé : bandes de plus en plus larges vers le bas
-      const R = Math.round(H * .22);
+      const R = Math.round(H * .2);
       let sg; [sun, sg] = layer(R * 2, R * 2, r);
       gr = sg.createLinearGradient(0, 0, 0, R * 2); gr.addColorStop(0, '#fff3a8'); gr.addColorStop(.45, '#ff9b4a'); gr.addColorStop(.8, '#ff3d8b'); gr.addColorStop(1, '#c2187a');
       sg.fillStyle = gr; sg.beginPath(); sg.arc(R, R, R, 0, Math.PI * 2); sg.fill();
       sg.globalCompositeOperation = 'destination-out';
       for (let k = 0; k < 9; k++) { const y = R * (.92 + k * .12), hgt = 1.5 + k * 1.5; sg.fillRect(0, y, R * 2, hgt); }
-      // Ville : silhouette plus basse au centre (le soleil reste visible), fenêtres néon, antennes
+      // Ville au bout de la route : tours plus hautes au centre (on roule vers elle), fenêtres néon, antennes
       let cg; [city, cg] = layer(W, H, r);
-      cg.beginPath(); cg.moveTo(0, hz);   // collines lointaines, très discrètes
-      for (let x = 0; x <= W; x += 6) cg.lineTo(x, hz - (ridge(3.3, x / W) * .5 + .6) * H * .05);
+      cg.beginPath(); cg.moveTo(0, hz);   // collines lointaines
+      for (let x = 0; x <= W; x += 6) cg.lineTo(x, hz - (ridge(3.3, x / W) * .5 + .6) * H * .04);
       cg.lineTo(W, hz); cg.closePath(); cg.fillStyle = '#2a0b45'; cg.fill();
       cg.strokeStyle = 'rgba(255,79,216,.35)'; cg.lineWidth = 1; cg.stroke();
       const winCol = ['#ff4fd8', '#3ee8ff', '#ffd1f4', '#ffb347'];
-      const [wl, wg] = layer(W, H, r);   // calque des fenetres du premier plan (elles pulsent sur la musique)
+      const [wl, wg] = layer(W, H, r);   // fenêtres du premier rang (elles pulsent sur la musique)
       antennas = [];
-      for (const [depth, fill] of [[0, '#12042a'], [1, '#08011a']]) {   // rangee du fond, puis premier plan
+      const cx0 = W / 2, span = Math.min(W * .7, H * .75);
+      for (const [depth, fill] of [[0, '#14052c'], [1, '#09021b']]) {
         const wins = [];
-        let x = -10;
-        while (x < W + 10) {
-   const u = (x + 10) / (W + 20), edge = Math.min(1, Math.abs(u - .5) * 2.2), bw = rnd(14, 46) * (depth ? 1.2 : .8);
-          const bh = H * (depth ? .04 + edge ** 1.6 * rnd(.12, .3) : .03 + edge ** 1.3 * rnd(.06, .16) + rnd(0, .02));
+        let x = cx0 - span / 2;
+        while (x < cx0 + span / 2) {
+   const u = (x - cx0) / (span / 2), mid = Math.max(0, 1 - Math.abs(u)), bw = rnd(8, 26) * (depth ? 1.15 : .8);
+   const bh = H * (depth ? .015 + mid ** 1.4 * rnd(.06, .17) : .02 + mid ** 1.2 * rnd(.08, .22));
    const top = hz - bh;
           cg.fillStyle = fill; cg.fillRect(x, top, bw, bh + 1);
-          cg.fillStyle = depth ? 'rgba(255,79,216,.55)' : 'rgba(62,232,255,.25)'; cg.fillRect(x, top, bw, 1);   // arete du toit
-   if (depth && bh > H * .12 && Math.random() < .5) { antennas.push([x + bw / 2, top - H * .02, rnd(0, 6)]); cg.fillStyle = fill; cg.fillRect(x + bw / 2 - .5, top - H * .02, 1, H * .02); }
-          for (let wy = top + 4; wy < hz - 3; wy += 5) for (let wx = x + 3; wx < x + bw - 3; wx += 4) {
-            if (Math.random() < (depth ? .2 : .1)) wins.push([wx, wy, rnd(.45, .95) * (depth ? 1 : .6), winCol[Math.floor(Math.random() * (Math.random() < .7 ? 2 : 4))]]);
+   cg.fillStyle = depth ? 'rgba(255,79,216,.6)' : 'rgba(62,232,255,.3)'; cg.fillRect(x, top, bw, 1);
+          if (depth && bh > H * .1 && Math.random() < .5) { antennas.push([x + bw / 2, top - H * .018, rnd(0, 6)]); cg.fillStyle = fill; cg.fillRect(x + bw / 2 - .5, top - H * .018, 1, H * .018); }
+   for (let wy = top + 3; wy < hz - 2; wy += 4) for (let wx = x + 2; wx < x + bw - 2; wx += 3) {
+     if (Math.random() < (depth ? .22 : .12)) wins.push([wx, wy, rnd(.45, .95) * (depth ? 1 : .6), winCol[Math.floor(Math.random() * (Math.random() < .7 ? 2 : 4))]]);
    }
-   x += bw + rnd(0, 4);
+   x += bw + rnd(0, 3);
         }
- for (const [wx, wy, a, col] of wins) {   // fenetres dessinees apres leur rangee : celles du fond restent derriere
-   cg.globalAlpha = a; cg.fillStyle = col; cg.fillRect(wx, wy, 1.6, 2);
-   if (depth) { wg.globalAlpha = a; wg.fillStyle = col; wg.fillRect(wx - .5, wy - .5, 2.6, 3); }
- }
+        for (const [wx, wy, a, col] of wins) {
+   cg.globalAlpha = a; cg.fillStyle = col; cg.fillRect(wx, wy, 1.3, 1.6);
+          if (depth) { wg.globalAlpha = a; wg.fillStyle = col; wg.fillRect(wx - .5, wy - .5, 2.3, 2.6); }
+        }
         cg.globalAlpha = 1;
       }
       glowCity = wl;
-      // Avant : grain VHS (lignes) et vignette
+      // Premier plan : capot de notre voiture (reflet néon sur l'arête), grain VHS, vignette
       [front, g] = layer(W, H, r);
+      const hoodTop = H * .915, hoodSide = H * 1.0;
+      g.beginPath(); g.moveTo(-10, H + 10); g.lineTo(-10, hoodSide); g.bezierCurveTo(W * .2, hoodTop - H * .004, W * .8, hoodTop - H * .004, W + 10, hoodSide); g.lineTo(W + 10, H + 10); g.closePath();
+      gr = g.createLinearGradient(0, hoodTop, 0, H); gr.addColorStop(0, '#1d0b33'); gr.addColorStop(.3, '#0b0416'); gr.addColorStop(1, '#020005');
+      g.fillStyle = gr; g.fill();
+      g.save(); g.clip();
+      gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(62,232,255,0)'); gr.addColorStop(.35, 'rgba(255,79,216,.22)'); gr.addColorStop(.5, 'rgba(255,170,120,.3)'); gr.addColorStop(.65, 'rgba(255,79,216,.22)'); gr.addColorStop(1, 'rgba(62,232,255,0)');
+      g.fillStyle = gr; g.fillRect(0, hoodTop - 4, W, H * .03);   // reflet du couchant sur le capot
+      g.restore();
+      g.strokeStyle = 'rgba(255,140,220,.55)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(-10, hoodSide); g.bezierCurveTo(W * .2, hoodTop - H * .004, W * .8, hoodTop - H * .004, W + 10, hoodSide); g.stroke();
       g.fillStyle = 'rgba(0,0,0,.09)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
       gr = g.createRadialGradient(W / 2, H * .55, H * .4, W / 2, H * .55, Math.max(W, H) * .78);
       gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.6)');
@@ -297,57 +395,141 @@ const WALLS = (() => {
       const m = this.g;
       gFloor = gridGrad(m, hz, H, M);
       gHz = m.createLinearGradient(0, hz - 26, 0, hz + 26); gHz.addColorStop(0, rgba(M, 0)); gHz.addColorStop(.5, rgba(M, 1)); gHz.addColorStop(1, rgba(M, 0));
-      gRoad = m.createLinearGradient(0, hz, 0, H); gRoad.addColorStop(0, '#12022a'); gRoad.addColorStop(1, '#05010c');
-      sTail = glow('#ff2a3a', .9); sHead = glow('#cfe9ff', 1);
-      if (!cars.length) for (let i = 0; i < 7; i++) cars.push(car(i % 3 !== 2, true));
+      gRoad = m.createLinearGradient(0, hz, 0, H); gRoad.addColorStop(0, '#13022b'); gRoad.addColorStop(1, '#06010e');
+      sTail = glow('#ff2a3a', .9); sHead = glow('#d8ecff', 1); sLamp = glow('#ffb36b', 1); sPool = glow('#ff7ab8', .15);
+      const sr = Math.min(2, r * 1.5);
+      rears = BODY.map(b => rearSprite(b, sr)); fronts = BODY.map(b => frontSprite(b, sr));
+      if (!cars.length) for (let i = 0; i < 3; i++) cars.push(car('slow', camZ + 26 + i * 24));
     }
-    // Voitures : feux arrière sur la voie de droite (elles s'éloignent), phares sur celle de gauche (elles arrivent)
-    function car(tail, first) {
-      return tail ? { tail, x: rnd(.6, 1.6), z: camZ + (first ? rnd(4, FAR * .8) : rnd(3, 6)), v: rnd(4, 9), born: first ? 1 : 0 }
- : { tail, x: -rnd(.7, 1.7), z: camZ + FAR * rnd(.85, 1), v: -rnd(10, 16), born: 0 };
+
+    // tail : même sens que nous (on les double) ; sinon : en face, de l'autre côté du terre-plein
+    // on : en face (de l'autre côté du terre-plein) ; fast : nous double par la gauche ; sinon plus lente, sur la voie de droite
+    function car(kind, z) {
+      const c = Math.floor(Math.random() * BODY.length);
+      if (kind === 'on') return { on: true, x: Math.random() < .55 ? -LANE_L : -LANE_R, z: camZ + FAR, v: rnd(.85, 1.15), c };
+      if (kind === 'fast') return { on: false, x: LANE_L, z: camZ - 2.5, v: rnd(1.25, 1.45), c };
+      return { on: false, x: LANE_R, z: z ?? camZ + FAR, v: rnd(.5, .7), c };
     }
+
+    function drawCar(g, k, speed, A) {
+      const rz = k.z - camZ;
+      if (rz < NEAR + .2 || rz > FAR) return;
+      const [px, py, s] = P(k.x, k.z), w = CW * s, h = w * 120 / 256;
+      const fade = Math.min(1, (FAR - rz) / 18);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade;
+      g.drawImage(k.on ? fronts[k.c] : rears[k.c], px - w / 2, py - h * .95, w, h);
+      g.globalCompositeOperation = 'lighter';
+      if (k.on) {   // phares : halo, faisceau sur la route, éblouissement en approchant
+        const glare = Math.min(1, 9 / rz);
+        for (const o of [-.33, .33]) {
+          const [lx, ly, ls] = P(k.x + o, k.z, .28), r = Math.max(3, ls * .34) * (1 + glare * .8);
+          g.globalAlpha = fade; g.drawImage(sHead, lx - r, ly - r, r * 2, r * 2);
+          if (rz - 5 < NEAR + .3) continue;
+          const [bx, by] = P(k.x + o * .8, k.z - 5, 0), bl = by - ly;
+          if (bl > 1) { g.globalAlpha = fade * .22; g.drawImage(sHead, bx - ls * .5, ly, ls, bl + ls * .2); }   // reflet sur le bitume
+ }
+        if (glare > .35) { const r = s * 1.6 * glare; g.globalAlpha = (glare - .35) * .35; g.drawImage(sHead, px - r, py - h * .5 - r, r * 2, r * 2); }
+      } else {   // feux arrière : rouge vif, reflet sous la voiture, plus forts au freinage simulé (sur le kick)
+ const br = .75 + A.kick * .5;
+        for (const o of [-.42, .42]) {
+          const [lx, ly, ls] = P(k.x + o, k.z, .23), r = Math.max(2.5, ls * .26);
+   g.globalAlpha = fade * Math.min(1, br); g.drawImage(sTail, lx - r, ly - r, r * 2, r * 2);
+          g.globalAlpha = fade * .18; g.drawImage(sTail, lx - r * .6, ly, r * 1.2, r * 3.2);
+ }
+      }
+    }
+
     function frame(t, dt, A) {
-      const g = this.g, speed = 9 + A.bass * 10;
+      const g = this.g, speed = 14 + A.bass * 9;
       camZ += speed * dt;
+      // ---- trafic : on double par la gauche quand une voiture plus lente est devant nous ----
+      for (const k of cars) k.z += (k.on ? -speed * k.v : speed * k.v) * dt;
+      cars = cars.filter(k => { const rz = k.z - camZ; return rz > -3 && rz < FAR + 8; });
+      spawnIn -= dt; oncomingIn -= dt;
+      const slow = cars.filter(k => !k.on && k.x === LANE_R), fast = cars.filter(k => !k.on && k.x === LANE_L);
+      const blocking = slow.some(k => k.z - camZ > -4.5 && k.z - camZ < 21);
+      const leftBusy = fast.some(k => k.z - camZ > -6 && k.z - camZ < 10);
+      // voie de gauche occupée : on reste derrière la voiture lente (on ralentit à sa vitesse) au lieu de la traverser
+      if (Math.abs(camX - LANE_R) < .9) for (const k of slow) if (k.z - camZ > 0 && k.z - camZ < 7) k.z = camZ + 7;
+      if (spawnIn <= 0 && slow.length < 3 && !slow.some(k => k.z - camZ > FAR - 28)) {
+        // de temps en temps, une voiture plus rapide nous double par la gauche (seulement si on est sur la voie de droite)
+ if (Math.random() < .22 && !blocking && Math.abs(camX - LANE_R) < .15 && !fast.length) cars.push(car('fast'));
+        else cars.push(car('slow'));
+        spawnIn = rnd(1.6, 4.2);
+      }
+      if (oncomingIn <= 0) { cars.push(car('on')); oncomingIn = rnd(.9, 2.6); }
+      lane = blocking && !leftBusy ? LANE_L : (!blocking ? LANE_R : lane);   // doublement par la gauche, puis retour à droite
+      const prevX = camX;
+      camX += (lane - camX) * (1 - Math.exp(-dt * 1.5));
+      const steer = (camX - prevX) / Math.max(dt, .001);   // le décor se décale légèrement dans les virages de changement de voie
+
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       g.drawImage(back, 0, 0, W, H);
-      // Soleil couchant (à moitié sous l'horizon), plus gros et plus lumineux sur les basses
-      const R = H * .22 * (1 + A.bass * .06 + A.kick * .03), cx = W / 2, cy = hz - R * .42;
+      // Soleil couchant au bout de la route, plus gros et plus lumineux sur les basses
+      const R = H * .2 * (1 + A.bass * .06 + A.kick * .03), sx = W / 2 - steer * W * .01, sy = hz - R * .42;
       g.globalCompositeOperation = 'lighter';
       g.globalAlpha = .55 + A.bass * .35;
-      g.drawImage(sunGlow(), cx - R * 2.4, cy - R * 2.4, R * 4.8, R * 4.8);
+      g.drawImage(sunGlow(), sx - R * 2.4, sy - R * 2.4, R * 4.8, R * 4.8);
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       g.save(); g.beginPath(); g.rect(0, 0, W, hz); g.clip();
-      g.drawImage(sun, cx - R, cy - R, R * 2, R * 2);
+      g.drawImage(sun, sx - R, sy - R, R * 2, R * 2);
       g.restore();
-      g.drawImage(city, 0, 0, W, H);
+      g.drawImage(city, -steer * W * .006, 0, W, H);
       g.globalCompositeOperation = 'lighter';
-      if (A.mid + A.kick > .15) { g.globalAlpha = Math.min(.8, A.mid * .5 + A.kick * .5); g.drawImage(glowCity, 0, 0, W, H); }   // la ville s'allume au rythme
-      for (const [ax, ay, ph] of antennas) { const on = Math.sin(t * 2.2 + ph) > .55; if (on) { g.globalAlpha = .9; g.drawImage(sTail, ax - 6, ay - 6, 12, 12); } }
+      if (A.mid + A.kick > .15) { g.globalAlpha = Math.min(.8, A.mid * .5 + A.kick * .5); g.drawImage(glowCity, -steer * W * .006, 0, W, H); }
+      for (const [ax, ay, ph] of antennas) if (Math.sin(t * 2.2 + ph) > .55) { g.globalAlpha = .9; g.drawImage(sTail, ax - 5, ay - 5, 10, 10); }
       g.globalAlpha = Math.min(1, .35 + A.bass * .4); g.fillStyle = gHz; g.fillRect(0, hz - 26, W, 52);
       g.globalAlpha = 1;
-      grid(g, { W, H, hz, f, camZ, sp: SP, near: NEAR, far: FAR, X, y: 1, grad: gFloor, alpha: .5 + A.bass * .45, width: 1.1 + A.kick * .8 });
-      // Autoroute : bitume qui masque la grille, bords cyan, pointillés qui défilent
+      // sol néon de part et d'autre de l'autoroute
+      grid(g, { W, H, hz, f, camZ, sp: SP, near: NEAR, far: FAR, X, y: CAMH, grad: gFloor, alpha: .42 + A.bass * .4, width: 1 + A.kick * .8, ox: camX });
+      // ---- l'autoroute ----
       g.globalCompositeOperation = 'source-over';
-      const a = P(-RW, camZ + NEAR), b = P(RW, camZ + NEAR), c = P(RW, camZ + FAR), d = P(-RW, camZ + FAR);
-      g.fillStyle = gRoad; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill();
+      const quad = (x1, x2, z1, z2) => { const a = P(x1, z1), b = P(x2, z1), c = P(x2, z2), d = P(x1, z2); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); };
+      g.fillStyle = gRoad; quad(-ROAD, ROAD, camZ + NEAR, camZ + FAR);
       g.globalCompositeOperation = 'lighter';
-      g.strokeStyle = CY; g.lineWidth = 2;
-      for (const s of [-1, 1]) { const n = P(s * RW, camZ + NEAR), fa = P(s * RW, camZ + FAR); g.globalAlpha = .75 + A.bass * .25; g.beginPath(); g.moveTo(n[0], n[1]); g.lineTo(fa[0], fa[1]); g.stroke(); }
+      // bords et terre-plein : lignes continues
+      g.lineWidth = 1.6;
+      for (const [x, col, a] of [[-ROAD + .15, CY, .7], [ROAD - .15, CY, .7], [-.32, '#ffd1f4', .55], [.32, '#ffd1f4', .55]]) {
+        const n = P(x, camZ + NEAR), fa = P(x, camZ + FAR); g.strokeStyle = col; g.globalAlpha = a + A.bass * .25;
+        g.beginPath(); g.moveTo(n[0], n[1]); g.lineTo(fa[0], fa[1]); g.stroke();
+      }
+      // pointillés des voies, qui défilent
       g.fillStyle = '#ffd1f4';
-      const DASH = 6;
+      const DASH = 7;
       for (let z = Math.ceil((camZ + NEAR) / DASH) * DASH; z < camZ + FAR; z += DASH) {
- const p1 = P(-.06, z), p2 = P(.06, z), p3 = P(.06, z + 2.6), p4 = P(-.06, z + 2.6);
-        g.globalAlpha = Math.min(1, 1.4 - (z - camZ) / FAR);
- g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.closePath(); g.fill();
+        g.globalAlpha = Math.min(1, 1.3 - (z - camZ) / FAR) * .9;
+        for (const x of [(LANE_L + LANE_R) / 2, -(LANE_L + LANE_R) / 2]) quad(x - .05, x + .05, z, z + 3);
       }
-      for (const k of cars) {   // feux : deux points lumineux par voiture, taille selon la distance
-        k.z += (k.tail ? speed + k.v : k.v) * dt; k.born = Math.min(1, k.born + dt * 1.5);
-        const rz = k.z - camZ;
-        if (rz > FAR || rz < NEAR + .3) { Object.assign(k, car(k.tail, false)); continue; }
-        const spr = k.tail ? sTail : sHead, fade = Math.min(1, (FAR - rz) / 12) * k.born;
-        for (const o of [-.28, .28]) { const [px, py, s] = P(k.x + o, k.z, .32), r = Math.max(2.5, s * .2); g.globalAlpha = fade; g.drawImage(spr, px - r, py - r, r * 2, r * 2); }
+      // lampadaires sur le terre-plein : mât, double crosse, lampe et flaque de lumière sur la route
+      const LS = 22;
+      for (let z = Math.ceil((camZ + 2) / LS) * LS + LS * 4; z > camZ + 1.2; z -= LS) {
+ if (z > camZ + FAR) continue;
+        const fade = Math.min(1, (camZ + FAR - z) / 20), [bx, by, s] = P(0, z, 0), top = P(0, z, 3.4);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade; g.strokeStyle = '#1a0b2a'; g.lineWidth = Math.max(1, s * .06);
+        g.beginPath(); g.moveTo(bx, by); g.lineTo(top[0], top[1]); g.stroke();
+        g.globalCompositeOperation = 'lighter';
+        for (const side of [-1, 1]) {
+          const arm = P(side * 1.6, z, 3.25);
+   g.globalAlpha = fade * .8; g.strokeStyle = '#4a2a5e'; g.lineWidth = Math.max(.8, s * .035);
+   g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(arm[0], arm[1]); g.stroke();
+          const r = Math.max(2, s * .5) * (1 + A.kick * .25);
+          g.globalAlpha = fade; g.drawImage(sLamp, arm[0] - r, arm[1] - r, r * 2, r * 2);
+          const pool = P(side * 1.8, z, 0), pw = s * 3.2;
+   g.globalAlpha = fade * .5; g.drawImage(sPool, pool[0] - pw, pool[1] - pw * .18, pw * 2, pw * .36);
+        }
       }
+      // balises de bord de route (réflecteurs) : elles filent sur les côtés
+      const BS = 9;
+      for (let z = Math.ceil((camZ + NEAR) / BS) * BS; z < camZ + FAR * .7; z += BS) {
+        for (const [x, spr] of [[ROAD + .3, sTail], [-ROAD - .3, sHead]]) {
+          const [px, py, s] = P(x, z, .45), r = Math.max(1.2, s * .07);
+   g.globalAlpha = Math.min(1, (camZ + FAR * .7 - z) / 12) * .9; g.drawImage(spr, px - r, py - r, r * 2, r * 2);
+ }
+      }
+      // ---- voitures, de la plus lointaine à la plus proche ----
+      cars.sort((a, b) => b.z - a.z);
+      for (const k of cars) drawCar(g, k, speed, A);
+      g.globalCompositeOperation = 'lighter';
       g.globalAlpha = .9; g.fillStyle = '#ffd1f4'; g.fillRect(0, hz - 1, W, 1.5);
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       g.drawImage(front, 0, 0, W, H);
@@ -424,7 +606,7 @@ const WALLS = (() => {
     host.append(cv);
     const eng = mk();
     eng.g = cv.getContext('2d', { alpha: false });
-    const maxR = Math.min(devicePixelRatio || 1, id === 'matrix' ? 1 : 1.5);
+    const maxR = Math.min(devicePixelRatio || 1, 1.5);
     let raf = 0, last = 0, drawn = 0, alive = true, rt = 0, r = maxR, slow = 0;
     const fit = () => {
       const W = innerWidth, H = innerHeight;

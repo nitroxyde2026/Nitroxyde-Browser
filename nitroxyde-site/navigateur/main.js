@@ -689,7 +689,7 @@ function playIntro(id, file = 'intro.html') {
     state.active?.view?.webContents.focus();
   };
   v.webContents.on('page-title-updated', (_, t) => { if (t === 'fin') end(); });   // la page signale sa fin par son titre
-  setTimeout(end, launch ? 14000 : 6000);   // sécurité : l'animation se met en pause si la machine a un à-coup
+  setTimeout(end, launch ? 14000 : 8500);   // sécurité : l'animation se met en pause si la machine a un à-coup
 }
 
 app.on('before-quit', () => {

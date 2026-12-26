@@ -9,6 +9,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Installer la nouvelle version téléchargée (Android demande l'accord une fois) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Applis web : la musique continue en arrière-plan (notification de lecture) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:allowBackup="true"
@@ -47,6 +50,22 @@
   <data android:mimeType="text/plain" />
      </intent-filter>
         </activity>
+
+        <!-- Appli web installée sur l'écran d'accueil : sa propre fenêtre dans les applis récentes -->
+        <activity
+            android:name=".WebAppActivity"
+     android:exported="false"
+     android:theme="@style/NxApp"
+     android:documentLaunchMode="intoExisting"
+     android:autoRemoveFromRecents="true"
+     android:taskAffinity=""
+     android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+     android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name=".MediaService"
+     android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <service
             android:name=".UpdateJob"

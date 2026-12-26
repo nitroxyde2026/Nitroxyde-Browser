@@ -102,9 +102,9 @@ public class MainActivity extends Activity implements Music.Listener {
      * peut encore remonter. Sans ça, « tirer pour actualiser » prenait chaque geste vers le bas et on ne pouvait plus remonter.
      */
     static final String SCROLL_JS = "(function(){if(window.top!==window||window.__nxs)return;window.__nxs=1;var last=null,st=false;"
-    + "function rep(){var r=document.scrollingElement||document.documentElement;var v=!!((r&&r.scrollTop>0)||(last&&last.isConnected&&last.scrollTop>0));"
-    + "if(v!==st){st=v;try{__nxScroll.up(v)}catch(e){}}}"
-    + "document.addEventListener('scroll',function(e){var t=e.target;last=(t===document||t===document.documentElement)?null:t;rep()},{capture:true,passive:true});})();";
+            + "function rep(){var r=document.scrollingElement||document.documentElement;var v=!!((r&&r.scrollTop>0)||(last&&last.isConnected&&last.scrollTop>0));"
+            + "if(v!==st){st=v;try{__nxScroll.up(v)}catch(e){}}}"
+            + "document.addEventListener('scroll',function(e){var t=e.target;last=(t===document||t===document.documentElement)?null:t;rep()},{capture:true,passive:true});})();";
 
     Store store;
     Music music;
@@ -1056,7 +1056,7 @@ public class MainActivity extends Activity implements Music.Listener {
         fullHost.setVisibility(View.VISIBLE);
         if (launch) { getWindow().setStatusBarColor(0xFF04050A); getWindow().setNavigationBarColor(0xFF04050A); getWindow().getDecorView().setSystemUiVisibility(0); }
         intro.loadUrl(ASSETS + "shared/" + file + "#" + Uri.encode(id));
-        ui.postDelayed(() -> { if (intro == me) endIntro(); }, launch ? 14000 : 6500);   // sécurité : l'animation se met en pause si l'appareil a un à-coup
+        ui.postDelayed(() -> { if (intro == me) endIntro(); }, launch ? 14000 : 9000);   // sécurité : l'animation se met en pause si l'appareil a un à-coup
     }
 
     void endIntro() {
@@ -1138,6 +1138,7 @@ public class MainActivity extends Activity implements Music.Listener {
                 w.getSettings().setUserAgentString(on ? baseUA.replaceAll("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "") : baseUA);
                 w.reload();
             });
+            s.row(R.drawable.ic_install, "Installer l'appli", "Sur l'écran d'accueil, en plein écran", () -> WebApps.install(this, w, t.icon));
             s.row(R.drawable.ic_home, "Ajouter au nouvel onglet", null, () -> { JSONArray a = store.shortcuts(); Store.add(a, TextUtils.isEmpty(w.getTitle()) ? host(u) : w.getTitle(), u); store.list("shortcuts", a); toast("Ajouté au nouvel onglet"); });
         }
         s.toggle(R.drawable.ic_up, "Barre d'adresse en haut", "Sinon, en bas de l'écran", barTop(), on -> setOption("barTop", on ? "1" : "0"));
