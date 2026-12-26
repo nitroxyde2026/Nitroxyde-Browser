@@ -175,7 +175,8 @@ async function clearData() {
 function guard(ses) {
   ses.webRequest.onBeforeRequest((d, cb) => {
     const s = store.get('settings');
-    if (s.adblock && BLOCK.test(d.url)) { extras.count('ads'); return cb({ cancel: true }); }
+    const free = adblock.off(d);   // bloqueur coupé partout, ou sur ce site (bouclier)
+    if (!free && !adblock.active() && BLOCK.test(d.url)) { extras.count('ads'); return cb({ cancel: true }); }
     if (s.https && d.resourceType === 'mainFrame' && d.url.startsWith('http://') && !/^http:\/\/(localhost|127\.|\[::1\]|10\.|192\.168\.)/.test(d.url))
       return cb({ redirectURL: 'https://' + d.url.slice(7) });
     if (s.strip && d.resourceType === 'mainFrame' && /[?&](utm_|fbclid|gclid|msclkid|igshid|mc_eid|yclid)/i.test(d.url)) {
@@ -185,7 +186,7 @@ function guard(ses) {
         if (u.href !== d.url) { extras.count('params'); return cb({ redirectURL: u.href }); }
       } catch {}
     }
-    const r = adblock.request(d);   // moteur avancé (Ghostery), s'il est chargé et actif
+    const r = free ? null : adblock.request(d);   // moteur avancé, s'il est chargé
     cb(r || {});
   });
   ses.webRequest.onBeforeSendHeaders((d, cb) => {
@@ -400,15 +401,22 @@ function keys(e, i) {
 
 function spawn(t) {
   const view = new WebContentsView({
-    webPreferences: { sandbox: true, contextIsolation: true, partition: t.priv ? PRIV : PART, preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { sandbox: true, contextIsolation: true, partition: t.priv ? PRIV : PART, preload: path.join(__dirname, 'preload.js'), nodeIntegrationInSubFrames: true },   // les scripts du bloqueur agissent aussi dans les cadres (toujours isolés, sans accès à Node)
   });
   const paint = u => { try { view.setBackgroundColor(u.startsWith('file:') ? themeBg() : '#ffffff'); } catch {} };   // pages internes : couleur du thème (pas de flash blanc) ; sites : blanc
   paint(t.url);
   const wc = view.webContents;
   t.view = view;
-  wc.setWindowOpenHandler(({ url }) => { createTab(clean(url, t.priv), t.priv); return { action: 'deny' }; });
+  adblock.watch(wc);
+  wc.setWindowOpenHandler(({ url }) => {
+    const open = () => createTab(clean(url, t.priv), t.priv), why = adblock.popup(wc, url);
+    if (!why) open();
+    else if (why === 'geste') toast({ icon: '🛡', title: 'Pop-up bloquée', text: url.slice(0, 90), ms: 6000, actions: [{ label: 'Ouvrir quand même', value: true }] }).then(v => { if (v === true) open(); }).catch(() => {});
+    return { action: 'deny' };
+  });
   wc.on('before-input-event', keys);
-  const nav = (e, url) => { const c = clean(url, t.priv); if (c !== url) { e.preventDefault(); load(wc, c); } };
+  const nav = (e, url, inPlace, isMain) => { if ((e.isMainFrame ?? isMain) === false) return;   // un cadre (connexion Google, lecteur…) ne doit jamais remplacer la page
+    const c = clean(url, t.priv); if (c !== url) { e.preventDefault(); load(wc, c); } };
   wc.on('will-navigate', nav);
   wc.on('will-redirect', nav);
   wc.on('did-start-navigation', (e, url, inPlace, isMain) => { if ((e.isMainFrame ?? isMain) && !(e.isSameDocument ?? inPlace)) { t.blocked = 0; paint(e.url || url); } });
@@ -571,6 +579,8 @@ app.whenReady().then(() => { LAUNCH = launchMode(); return splash.open(!LAUNCH &
     ses.setUserAgent(UA); ses.setSpellCheckerEnabled(false);   // le correcteur orthographique coûte de la mémoire
     try { ses.registerPreloadScript({ type: 'frame', id: 'nx-webauthn', filePath: path.join(__dirname, 'webauthn.js') }); } catch {}   // plus de fenêtres « clé d'accès » surprises
   }
+  // Panneau latéral (YouTube Music, réseaux…) : bloqueur seul
+  session.fromPartition(SIDE).webRequest.onBeforeRequest((d, cb) => cb((!adblock.off(d) && adblock.request(d)) || {}));
   extras.cookieGuard(session.fromPartition(PART), false);
   extras.cookieGuard(session.fromPartition(PRIV), true);
   extras.loadExtensions();
@@ -584,7 +594,7 @@ app.whenReady().then(() => { LAUNCH = launchMode(); return splash.open(!LAUNCH &
     profile: () => extras.profileName?.() || '' };
   ai.init(hub); sidebar.init(hub); workspace.init(hub); tools.init(hub); memory.init(hub);
   vpn.init(hub); passwords.init(hub); popup.init(hub); popup.applyNetLimit();
-  adblock.init({ count: extras.count, blockedOn, partitions: [PART, PRIV] });
+  adblock.init({ count: extras.count, blockedOn, partitions: [PART, PRIV, SIDE] });
   extras.applyDns();
   {   // migration : deux modes seulement, et l'écran d'accueil est proposé une fois
     const s = store.get('settings');

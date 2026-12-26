@@ -1,6 +1,6 @@
 {
   "name": "nitroxyde-browser",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Nitroxyde Browser : navigateur basé sur Chromium, rapide et fluide (projet éducatif)",
   "main": "main.js",
   "scripts": {
@@ -18,6 +18,8 @@
       "features.js",
       "extras.js",
       "adblock.js",
+      "adblock-build.js",
+      "adblock-page.js",
       "ai.js",
       "dl.js",
       "sidebar.js",
@@ -85,7 +87,8 @@
     "electron-builder": "latest"
   },
   "dependencies": {
-    "@ghostery/adblocker-electron": "2.12.5"
+    "@ghostery/adblocker": "2.20.3",
+    "@ghostery/adblocker-extended-selectors": "2.20.3"
   },
   "author": "Nitroxyde",
   "homepage": "https://nitroxyde.fr"

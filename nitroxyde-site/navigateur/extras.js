@@ -319,7 +319,7 @@ exports.musicMenu = () => {
 };
 
 // ---- Synchronisation par dossier (OneDrive, Google Drive, Dropbox…) : le plus récent gagne ----
-const SYNC_SET = ['engine', 'adblock', 'strip', 'sleepMin', 'theme', 'custom', 'wall', 'https', 'gpc', 'restore', 'news', 'newsSource', 'stats',
+const SYNC_SET = ['engine', 'adblock', 'popups', 'cookieBanners', 'strip', 'sleepMin', 'theme', 'custom', 'wall', 'https', 'gpc', 'restore', 'news', 'newsSource', 'stats',
   'tabsPos', 'anim', 'mode', 'clock', 'notes', 'perf', 'dns', 'dnsCustom', 'dlSort', 'aiModel', 'aiAuto', 'sidebar', 'accent', 'clockStyle', 'clock24', 'clockSec',
   'weather', 'city', 'calendar', 'tasks', 'widgets', 'searchSize', 'searchShape', 'cookies3', 'dlLimitKB', 'musicStart', 'musicAuto', 'musicVol', 'wallFavs', 'musicShuffle', 'musicReact', 'launchAnim'];
 
@@ -448,7 +448,8 @@ exports.handle = async (e, cmd, arg) => {
     case 'noteSet': store.get('notes').text = String(arg).slice(0, 20000); store.save('notes'); break;
     case 'aiKey': ai.setKey(arg.provider, arg.key); break;
     case 'aiTest': return ai.test(String(arg));
-    case 'blockInfo': return { engine: adblock.active() };
+    case 'blockInfo': return adblock.info();
+    case 'blockUpdate': return await adblock.update() ? adblock.info() : null;
     case 'about': return { version: app.getVersion(), chrome: process.versions.chrome, electron: process.versions.electron };
     case 'reset': {   // les clés d'IA et l'écran d'accueil déjà vu sont conservés
       const keep = { groqKey: s.groqKey, openaiKey: s.openaiKey, geminiKey: s.geminiKey, claudeKey: s.claudeKey, onboarded: true, welcomeV: s.welcomeV, tuneV: s.tuneV };
@@ -568,6 +569,7 @@ exports.modeItems = () => Object.entries(LABELS).map(([id, label]) => ({
 exports.after = (k, v) => {
   if (k === 'dns' || k === 'dnsCustom') exports.applyDns();
   else if (k === 'adblock') adblock.toggle(v);
+  else if (k === 'cookieBanners') adblock.update();
   else if (k === 'mode') exports.setMode(v, false);
   else if (k === 'netLimit') require('./popup').applyNetLimit();
   else if (k === 'theme') {

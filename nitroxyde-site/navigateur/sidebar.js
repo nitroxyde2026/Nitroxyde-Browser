@@ -64,7 +64,7 @@ const current = () => { const id = api.state.side; return WEB[id] ? apps.get(id)
 const headH = () => (MUSIC.includes(api.state.side) || AIS.includes(api.state.side) ? 36 : 0);   // bandeau des sources (musique, assistants)
 
 function createApp(id) {
-  const v = new WebContentsView({ webPreferences: { sandbox: true, contextIsolation: true, partition: api.SIDE } });
+  const v = new WebContentsView({ webPreferences: { sandbox: true, contextIsolation: true, partition: api.SIDE, nodeIntegrationInSubFrames: true } });
   v.setBackgroundColor('#ffffff');
   v.webContents.setWindowOpenHandler(({ url }) => { api.createTab(url); return { action: 'deny' }; });
   const wc = v.webContents;

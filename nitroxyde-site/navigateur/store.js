@@ -15,7 +15,7 @@ const DEFAULTS = {
     sidebar: true, accent: '', clockStyle: 'digital', clock24: true, clockSec: false, weather: false, city: '', calendar: false, tasks: false,
     widgets: false, searchSize: 'm', searchShape: 'pill', cookies3: false, dlLimitKB: 0,
     keys: {}, extensions: [], preSpecialWall: 'off', intro: '', winState: {}, sideW: 440, sideWs: {}, sideZoom: {}, updateUrl: 'https://nitroxyde.fr/version.json', updateSeen: '',
-    pwOn: true, pwNever: [], transLang: 'fr', netLimit: 0, cookieBanners: true, vpn: {}, vpnUser: '', vpnPass: '', crashGuard: true, launchAnim: true,
+    pwOn: true, pwNever: [], transLang: 'fr', netLimit: 0, cookieBanners: true, popups: true, vpn: {}, vpnUser: '', vpnPass: '', crashGuard: true, launchAnim: true,
   },
   history: [],
   bookmarks: [],

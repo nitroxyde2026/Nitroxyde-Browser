@@ -1,1 +1,1 @@
-Correction : le panneau Musique n'affiche plus le mot « null » au-dessus de la liste des morceaux.
+Bloqueur de pubs beaucoup plus puissant : listes d’uBlock Origin, EasyList, Liste FR et AdGuard renouvelées chaque jour, plus de 300 000 règles, scripts anti-pub sur YouTube, pop-ups ouvertes sans clic bloquées. Le bouclier permet de couper le bloqueur sur un site.
