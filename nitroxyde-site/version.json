@@ -3,23 +3,23 @@
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
     "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.17.0/Nitroxyde-Browser-Setup-0.17.0.exe",
-    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.5.0/Nitroxyde-Browser-Android-1.5.0.apk"
+    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.0/Nitroxyde-Browser-Android-1.6.0.apk"
   },
   "sha256": {
     "win": "9014970cabf359ded6523fc51bdcbb3971077d680f167c71b3840e8a0cd6c4c6",
-    "android": "aeba6dfc7c6221267db929bb0a9f7ce40f716844b126fd50ca3f0036924f030a"
+    "android": "ad497bdc4755e2af88b2bbaec65e9fb2d461a6a5d8dfa5bdb8e2bf59e726e5f4"
   },
   "size": {
     "win": 147579168,
-    "android": 26711638
+    "android": 26721258
   },
   "android": {
-    "version": "1.5.0",
-    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.5.0/Nitroxyde-Browser-Android-1.5.0.apk",
+    "version": "1.6.0",
+    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.0/Nitroxyde-Browser-Android-1.6.0.apk",
     "page": "https://www.nitroxyde.fr/telecharger#android",
-    "sha256": "aeba6dfc7c6221267db929bb0a9f7ce40f716844b126fd50ca3f0036924f030a",
-    "size": 26711638,
-    "notes": "Nouveau : installe un site comme une vraie appli (menu ⋮ > Installer l'appli) : plein écran sans barre, musique en arrière-plan avec commandes dans les notifications et sur les écouteurs. Thèmes refaits : Matrix (phrases du film, pluie de code nette) et Nightcall (conduite de nuit vers la ville)."
+    "sha256": "ad497bdc4755e2af88b2bbaec65e9fb2d461a6a5d8dfa5bdb8e2bf59e726e5f4",
+    "size": 26721258,
+    "notes": "Bloqueur de pubs beaucoup plus puissant : listes d’uBlock Origin, EasyList, Liste FR et AdGuard renouvelées automatiquement, pubs vidéo YouTube retirées, espaces publicitaires masqués, pop-ups de pub refermées. Un site s’affiche mal ? Menu ⋮ > « Bloquer sur ce site » pour couper le bloqueur seulemen"
   },
   "notes": "Bloqueur de pubs beaucoup plus puissant : listes d’uBlock Origin, EasyList, Liste FR et AdGuard renouvelées chaque jour, plus de 300 000 règles, scripts anti-pub sur YouTube, pop-ups ouvertes sans clic bloquées. Le bouclier permet de couper le bloqueur sur un site."
 }
