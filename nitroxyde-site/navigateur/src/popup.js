@@ -216,7 +216,7 @@ function musicView() {
       btn('repeat', 'Répéter la piste', () => mcall('repeat'), (m.repeat ? 'on' : '') + (sp ? ' dis' : ''))),
     h('div', { className: 'mvolr' }, ico(PI.vol), vol, h('small', { className: 'mvv', textContent: Math.round(m.vol * 100) + ' %' })),
     h('hr'),
-    sp ? h('div', { className: 'tip', textContent: `Le thème ${m.special} impose sa musique. Choisis un autre thème pour retrouver ta playlist.` }) : null,
+    sp ? h('div', { className: 'tip', textContent: `Le thème ${m.special} impose sa musique. Choisis un autre thème pour retrouver ta playlist.` }) : '',
     list,
     h('div', { className: 'foot' }, (() => { const b = h('button', { className: 'it', onclick: () => mcall('add') }, h('span', { className: 'l', textContent: 'Ajouter des musiques…' })); b.prepend(ico(PI.plus)); return b; })()),
     h('div', { className: 'chips' }, chip('start', 'Au démarrage', m.start), chip('auto', 'Pause si un site joue du son', m.auto), chip('react', 'Fonds réactifs', m.react)),

@@ -5,6 +5,7 @@
   --text:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
 }
+html{scrollbar-color:#3a3f4d #050506}   /* barre de défilement sombre, comme le site */
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--bg)}
 body{min-height:100vh;color:var(--tx);font:17px/1.65 var(--text);background:
