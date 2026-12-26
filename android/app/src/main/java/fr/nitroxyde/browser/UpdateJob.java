@@ -13,6 +13,7 @@ public class UpdateJob extends JobService {
                 try {
                     Updater.Info i = Updater.fetch(this);
                     if (i != null) Updater.notify(this, i);
+      Blocker.refresh(this);   // listes du bloqueur : une fois par jour au plus
                 } catch (Exception e) { retry = true; }   // hors ligne : nouvel essai plus tard
                 jobFinished(p, retry);
         });

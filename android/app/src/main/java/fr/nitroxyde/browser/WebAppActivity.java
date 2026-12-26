@@ -211,9 +211,12 @@ public final class WebAppActivity extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             try { WebViewCompat.addDocumentStartJavaScript(w, APP_JS, Collections.singleton("*")); } catch (Exception ignored) { }
         }
-        final boolean adblock = store.bool("adblock", true);
-        w.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+        
+        final Blocker.Page page = new Blocker.Page();
+        Blocker.init(this, store);
+ Blocker.attach(w, page);
+ w.setWebViewClient(new WebViewClient() {
+     @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
                 if (sc.equals("http") || sc.equals("https")) {
@@ -230,9 +233,8 @@ public final class WebAppActivity extends Activity {
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                if (!adblock || req.isForMainFrame()) return null;
-                String sc = req.getUrl().getScheme();
-                return sc != null && sc.startsWith("http") ? Blocker.check(req.getUrl()) : null;
+                if (req.isForMainFrame()) { page.host = Blocker.host(req.getUrl()); return null; }
+         return Blocker.check(req.getUrl(), page);
             }
             @Override public void onPageCommitVisible(WebView view, String url) { ui.postDelayed(WebAppActivity.this::hideSplash, 120); }
             @Override public void onPageFinished(WebView view, String url) {

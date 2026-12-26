@@ -95,7 +95,7 @@ public class MainActivity extends Activity implements Music.Listener {
         { "startpage", "Startpage", "https://www.startpage.com/do/search?q=" }, { "qwant", "Qwant", "https://www.qwant.com/?q=" } };
     static final String SITE = "https://www.nitroxyde.fr";
 
-    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop, loading, loadedOnce; volatile boolean innerUp; Bitmap icon, thumb; }
+    static final class Tab { WebView wv; String title = "Nouvel onglet"; boolean desktop, loading, loadedOnce; volatile boolean innerUp; final Blocker.Page page = new Blocker.Page(); boolean popup; Bitmap icon, thumb; }
 
     /**
      * Défilement des sites dont le contenu défile dans un bloc intérieur (et non la page) : le script signale si ce bloc
@@ -112,6 +112,7 @@ public class MainActivity extends Activity implements Music.Listener {
     final List<Tab> tabs = new ArrayList<>();
     int cur = -1;
     volatile boolean adblock;
+    long lastPopup;
     String baseUA;
     final Handler ui = new Handler(Looper.getMainLooper());
     final ExecutorService bg = Executors.newSingleThreadExecutor();
@@ -147,6 +148,7 @@ public class MainActivity extends Activity implements Music.Listener {
         store = new Store(this);
         adblock = store.bool("adblock", true);
         Blocker.blocked = store.num("blocked", 0);
+        Blocker.init(this, store);
         music = new Music(this);
         music.listener = this;
         th = Themes.get(store.str("theme", "dark"));
@@ -621,8 +623,10 @@ public class MainActivity extends Activity implements Music.Listener {
             try { WebViewCompat.addDocumentStartJavaScript(wv, SCROLL_JS, java.util.Collections.singleton("*")); } catch (Exception ignored) { }
         }
 
-        wv.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+        Blocker.attach(wv, t.page);
+
+ wv.setWebViewClient(new WebViewClient() {
+     @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
                 if (sc.equals("nx")) { String from = view.getUrl(); if (from != null && from.startsWith(ASSETS)) handleNx(view, u); return true; }
@@ -636,9 +640,17 @@ public class MainActivity extends Activity implements Music.Listener {
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                if (!adblock || req.isForMainFrame()) return null;
-                String sc = req.getUrl().getScheme();
-                return sc != null && sc.startsWith("http") ? Blocker.check(req.getUrl()) : null;
+                if (req.isForMainFrame()) {
+      String from = t.page.host;
+      t.page.host = Blocker.host(req.getUrl());
+      if (!t.popup) return null;
+      t.popup = false;
+      if (!Blocker.active(from) || !Blocker.ad(req.getUrl(), from)) return null;
+      Blocker.blocked++;   // fenêtre ouverte vers une régie : refermée aussitôt
+      ui.post(() -> { int i = tabs.indexOf(t); if (i >= 0) { closeTab(i); toast("Pop-up publicitaire bloquée"); } });
+      return Blocker.empty();
+  }
+         return Blocker.check(req.getUrl(), t.page);
             }
             @Override public void onPageStarted(WebView view, String u, Bitmap favicon) {
                 t.loading = true;
@@ -679,7 +691,12 @@ public class MainActivity extends Activity implements Music.Listener {
             }
             @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 if (!isUserGesture) return false;   // pop-ups ouvertes sans clic : bloquées
-                openTab(null, true, resultMsg);
+                long now = android.os.SystemClock.elapsedRealtime();
+         if (Blocker.active(t.page.host) && now - lastPopup < 1000) return false;   // un appui = une seule fenêtre
+  lastPopup = now;
+  openTab(null, true, resultMsg);
+         Tab n = tabs.get(tabs.size() - 1);
+  n.page.host = t.page.host; n.popup = true;
                 return true;
             }
             @Override public void onCloseWindow(WebView window) { for (int i = 0; i < tabs.size(); i++) if (tabs.get(i).wv == window) { closeTab(i); break; } }
@@ -995,7 +1012,7 @@ public class MainActivity extends Activity implements Music.Listener {
         switch (k) {
             case "anim": case "musicStart": case "suggest": case "launchAnim": store.put(k, on); break;
             case "barTop": store.put(k, on); placeBar(); applyTheme(); break;
-            case "adblock": adblock = on; store.put(k, on); break;
+            case "adblock": adblock = Blocker.on = on; store.put(k, on); break;
             case "dark": case "cookies3": store.put(k, on); for (Tab t : tabs) applySiteSettings(t.wv); break;
             case "zoom": try { store.put("zoom", Math.max(50, Math.min(200, Integer.parseInt(v)))); } catch (Exception ignored) { } for (Tab t : tabs) applySiteSettings(t.wv); break;
             case "engine": for (String[] e : ENGINES) if (e[0].equals(v)) store.put("engine", v); break;
@@ -1148,6 +1165,17 @@ public class MainActivity extends Activity implements Music.Listener {
             String xu = x == null ? null : x.getUrl();
             if (xu != null && xu.startsWith("http")) x.reload();
         });
+        if (adblock && webPage) {   // un site s'affiche mal : on coupe le bloqueur seulement ici
+     String site = Filters.root(Blocker.host(Uri.parse(u)));
+     s.toggle(R.drawable.ic_shield, "Bloquer sur " + site, "À couper si ce site s'affiche mal", Blocker.active(site), on -> {
+         java.util.Set<String> o = new java.util.TreeSet<>(Blocker.off);
+  if (on) o.remove(site); else o.add(site);
+         o.remove("");
+         store.put("adblockOff", TextUtils.join(" ", o));
+         Blocker.readOff(store);
+  w.reload();
+            });
+        }
         s.row(R.drawable.ic_settings, "Réglages", null, this::openSettings);
         s.show();
     }
