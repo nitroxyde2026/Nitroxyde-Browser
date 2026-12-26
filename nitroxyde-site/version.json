@@ -3,23 +3,23 @@
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
     "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.15.1/Nitroxyde-Browser-Setup-0.15.1.exe",
-    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.4.1/Nitroxyde-Browser-Android-1.4.1.apk"
+    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.5.0/Nitroxyde-Browser-Android-1.5.0.apk"
   },
   "sha256": {
     "win": "72bb6db94bed6e3a409137479682c52a2652b421dbb9984b2d1d95ed13a4a832",
-    "android": "6c8cced9a53337f40c500c50e1b61fae253fd67637a19c6a7a121f426112fab5"
+    "android": "aeba6dfc7c6221267db929bb0a9f7ce40f716844b126fd50ca3f0036924f030a"
   },
   "size": {
     "win": 147560085,
-    "android": 26693266
+    "android": 26711638
   },
   "android": {
-    "version": "1.4.1",
-    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.4.1/Nitroxyde-Browser-Android-1.4.1.apk",
+    "version": "1.5.0",
+    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.5.0/Nitroxyde-Browser-Android-1.5.0.apk",
     "page": "https://www.nitroxyde.fr/telecharger#android",
-    "sha256": "6c8cced9a53337f40c500c50e1b61fae253fd67637a19c6a7a121f426112fab5",
-    "size": 26693266,
-    "notes": "L'animation étoiles → logo se joue maintenant à chaque ouverture, avec une image bien plus nette (pleine résolution de l'écran, étoiles et sillages lumineux, logo final parfaitement net) et la signature « Nitroxyde Operating System ». Tu peux la désactiver dans Réglages > Apparence ; elle se jouera "
+    "sha256": "aeba6dfc7c6221267db929bb0a9f7ce40f716844b126fd50ca3f0036924f030a",
+    "size": 26711638,
+    "notes": "Nouveau : installe n'importe quel site comme une vraie appli (menu ⋮ > Installer l'appli). Elle s'ouvre en plein écran, sans aucune barre, et la musique continue en arrière-plan avec ses commandes dans les notifications et sur les écouteurs. Les thèmes Matrix et Nightcall sont refaits : phrases du f"
   },
   "notes": "L'animation étoiles → logo se joue maintenant à chaque démarrage, avec une image bien plus nette (pleine résolution de l'écran, étoiles et sillages lumineux, logo final parfaitement net) et la signature « Nitroxyde Operating System ». Tu peux la désactiver dans Paramètres > Démarrage ; elle se jouer"
 }
