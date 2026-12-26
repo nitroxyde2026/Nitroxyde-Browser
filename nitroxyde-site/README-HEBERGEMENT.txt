@@ -22,7 +22,7 @@ Il n'y a rien à programmer côté serveur.
    automatique : l'utilisateur retélécharge l'installateur.
 
 4) INFORMATIONS LÉGALES
-   Complétées : éditeur Aaron Denoeux, contact nitroxyde2026@mail.com, hébergeurs Vercel (site), GitHub (installateurs), OVH (domaine et DNS).
+   Complétées : éditeur Aaron Denoeux, contact nitroxyde2026@gmail.com, hébergeurs Vercel (site), GitHub (installateurs), OVH (domaine et DNS).
 
 5) FAUX POSITIFS ANTIVIRUS
    Un programme non signé peut être signalé à tort. Tu peux envoyer le fichier à Microsoft pour analyse

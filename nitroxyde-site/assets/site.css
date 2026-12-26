@@ -33,6 +33,14 @@ nav.main{display:flex;align-items:center;gap:6px}
 nav.main a{padding:8px 14px;border-radius:999px;color:var(--soft);font-size:15px;text-decoration:none;transition:color .15s,background-color .15s}
 nav.main a:hover{color:var(--tx);background:#ffffff0d}
 nav.main a[aria-current=page]{color:var(--tx);background:#ffffff14}
+/* Boule lumineuse : posée sous l’onglet actif, elle glisse vers la page choisie (assets/nav.js) */
+nav.main a{position:relative}
+.orb,.orb i{position:absolute;pointer-events:none}
+.orb{left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;z-index:1}
+.orb i{inset:0;border-radius:50%}
+.orb .ball{background:#fff;box-shadow:0 0 6px #fff,0 0 16px #a9c8ffcc}
+.orb .tail{inset:1px auto 1px 50%;width:64px;opacity:0;background:linear-gradient(90deg,#ffffffcc,#a9c8ff55 35%,transparent);border-radius:99px;transform-origin:0 50%}
+.orb .ring{border:1px solid #fff;opacity:0}
 .burger{display:none;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--tx);font:inherit;cursor:pointer}
 footer.bottom{position:relative;z-index:1;margin-top:80px;padding:48px 0 40px;border-top:1px solid var(--line);color:var(--dim);font-size:14.5px}
 footer.bottom .cols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
@@ -207,5 +215,6 @@ table.keys td:first-child{width:46%;color:var(--tx)}
   nav.main{position:absolute;left:0;right:0;top:68px;display:none;flex-direction:column;align-items:stretch;padding:12px 4vw 18px;border-bottom:1px solid var(--line);background:#050506f5}
   nav.main.open{display:flex}
   nav.main a{padding:12px 14px}
+  .orb{left:auto;right:16px;bottom:calc(50% - 3px)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sp{opacity:.3}}
