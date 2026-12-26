@@ -1,16 +1,16 @@
 {
-  "version": "0.16.0",
+  "version": "0.16.1",
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
-    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.16.0/Nitroxyde-Browser-Setup-0.16.0.exe",
+    "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.16.1/Nitroxyde-Browser-Setup-0.16.1.exe",
     "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.5.0/Nitroxyde-Browser-Android-1.5.0.apk"
   },
   "sha256": {
-    "win": "cdd934033188988eaf1d310879689c1f5a9bcf0e7eb839dca2bd30ac19fefbcc",
+    "win": "fdfa404636c0995c242a644195e47a3b3c0ae355bcf81e9961382aa0ea36543a",
     "android": "aeba6dfc7c6221267db929bb0a9f7ce40f716844b126fd50ca3f0036924f030a"
   },
   "size": {
-    "win": 147563238,
+    "win": 147563414,
     "android": 26711638
   },
   "android": {
@@ -21,5 +21,5 @@
     "size": 26711638,
     "notes": "Nouveau : installe un site comme une vraie appli (menu ⋮ > Installer l'appli) : plein écran sans barre, musique en arrière-plan avec commandes dans les notifications et sur les écouteurs. Thèmes refaits : Matrix (phrases du film, pluie de code nette) et Nightcall (conduite de nuit vers la ville)."
   },
-  "notes": "Thèmes Matrix et Nightcall refaits. Matrix : intro avec les phrases du film et pluie de code bien plus nette, sans curseur clignotant. Nightcall : tu conduis de nuit vers la ville néon, tu doubles les voitures lentes et croises celles d'en face, sous les lampadaires et le soleil couchant."
+  "notes": "Correction : le panneau Musique n'affiche plus le mot « null » au-dessus de la liste des morceaux."
 }
