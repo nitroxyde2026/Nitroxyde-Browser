@@ -1,0 +1,142 @@
+Attributes: Application, 0x122466bc0, pid: 28715, label: 'Nitroxyde'
+Element subtree:
+ →Application, 0x122466bc0, pid: 28715, label: 'Nitroxyde'
+    Window (Main), 0x122466d00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x122466e40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x122466f80, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1224670c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x122467200, {{0.0, 0.0}, {402.0, 118.0}}
+              Other, 0x122467340, {{4.0, 68.0}, {394.0, 44.0}}
+                Button, 0x122467480, {{4.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Accueil', label: 'Accueil'
+                Other, 0x1224675c0, {{50.0, 68.0}, {264.0, 44.0}}
+                  TextField, 0x122467700, {{86.0, 68.0}, {186.0, 44.0}}, identifier: 'adresse', placeholderValue: 'Recherche ou adresse', value: m.youtube.com
+                  Button, 0x122467840, {{272.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Actualiser', label: 'Actualiser'
+                  Image, 0x122467980, {{63.0, 81.0}, {15.0, 18.3}}, identifier: 'lock.fill', label: 'verrouiller'
+                Button, 0x122467ac0, {{356.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Menu', label: 'Menu'
+                Button, 0x122467c00, {{324.0, 76.0}, {28.0, 28.0}}, identifier: 'nx-Onglets', label: 'Onglets'
+                  StaticText, 0x122467d40, {{334.7, 82.0}, {7.0, 16.0}}, label: '1'
+            Other, 0x122467e80, {{0.0, 118.0}, {402.0, 756.0}}
+              WebView, 0x122468000, {{0.0, 118.0}, {402.0, 756.0}}
+                WebView, 0x122468140, {{0.0, 118.0}, {402.0, 756.0}}
+                  WebView, 0x122468280, {{0.0, 118.0}, {402.0, 756.0}}
+                    Other, 0x1224683c0, {{0.0, 0.0}, {402.0, 756.0}}
+                      Other, 0x122468500, {{0.0, 0.0}, {402.0, 756.0}}
+                        Other, 0x122468640, {{0.0, 118.0}, {402.0, 756.0}}
+                          Other, 0x122468780, {{0.0, 118.0}, {402.0, 4355.0}}, label: 'Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster) - YouTube'
+                            Other, 0x1224688c0, {{0.0, 166.0}, {402.0, 226.0}}
+                            Other, 0x122468a00, {{0.0, 166.0}, {402.0, 226.0}}, label: 'YouTube Video Player'
+                              Other, 0x122468b40, {{0.0, 166.0}, {402.0, 10.0}}
+                                Other, 0x122468c80, {{0.0, 166.0}, {402.0, 226.0}}, label: 'Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster), 3 minutes 33 seconds', value: 15 seconds, Focused
+                              Button, 0x122468dc0, {{0.0, 166.0}, {192.0, 73.0}}, label: 'TAP TO UNMUTE'
+                              Other, 0x122468f00, {{12.0, 166.0}, {378.0, 214.0}}
+                              Other, 0x122469040, {{0.0, 166.0}, {354.0, 226.0}}
+                            Other, 0x122469180, {{0.0, 166.0}, {402.0, 10.0}}
+                            Other, 0x1224692c0, {{0.0, 117.0}, {402.0, 50.0}}, label: 'banner'
+                              Link, 0x122469400, {{0.0, 118.0}, {117.0, 48.0}}, label: 'YouTube Home'
+                              Button, 0x122469540, {{174.0, 118.0}, {49.0, 48.0}}, label: 'Search YouTube'
+                              Button, 0x122469680, {{222.0, 118.0}, {49.0, 48.0}}, label: 'More options'
+                              Link, 0x1224697c0, {{316.0, 133.0}, {63.0, 17.0}}, label: 'Open App'
+                                Link, 0x122469900, {{316.0, 133.0}, {63.0, 17.0}}, label: 'Open App'
+                                  StaticText, 0x122469a40, {{316.0, 133.0}, {63.0, 17.0}}, label: 'Open App', value: Open App
+                            Other, 0x122469b80, {{0.0, 392.0}, {402.0, 67.0}}, label: 'Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster) @RickAstleyYT 19 million likes 1.8B views 17 years ago #RickAstley
+more'
+                            Button, 0x122469cc0, {{14.0, 464.0}, {42.0, 37.0}}, label: 'Rick Astley 4.57M subscribers'
+                            Button, 0x122469e00, {{56.0, 466.0}, {78.0, 33.0}}, label: 'Subscribe to Rick Astley.'
+                            Switch, 0x122469f40, {{231.0, 458.0}, {48.0, 49.0}}, label: 'like this video along with 19,602,975 other people', value: 0
+                            Switch, 0x12246a080, {{272.0, 458.0}, {48.0, 49.0}}, label: 'Dislike this video', value: 0
+                            Button, 0x12246a1c0, {{313.0, 458.0}, {48.0, 49.0}}, label: 'Share'
+                            Other, 0x12246a300, {{354.0, 458.0}, {48.0, 49.0}}, label: 'More actions'
+                            Button, 0x12246a440, {{16.0, 514.0}, {370.0, 93.0}}, label: 'Comments'
+                            Link, 0x12246a580, {{12.0, 870.0}, {40.0, 41.0}}, label: 'Go to channel Chef Nick'
+                              Image, 0x12246a6c0, {{12.0, 870.0}, {40.0, 41.0}}, label: 'Go to channel Chef Nick'
+                            Link, 0x12246a800, {{64.0, 870.0}, {290.0, 54.0}}, label: 'I Ate The World’s Rarest Foods by Chef Nick 27,651,799 views 1 hour, 22 minutes
+
+New'
+                              Link, 0x12246a940, {{64.0, 870.0}, {190.0, 18.0}}, label: 'I Ate The World’s Rarest Foods by Chef Nick 27,651,799 views 1 hour, 22 minutes', value: 3
+                                StaticText, 0x12246aa80, {{64.0, 870.0}, {190.0, 18.0}}, label: 'I Ate The World’s Rarest Foods by Chef Nick 27,651,799 views 1 hour, 22 minutes', value: I Ate The World’s ...
+                              Link, 0x12246abc0, {{64.0, 906.0}, {24.0, 16.0}}
+                                StaticText, 0x12246ad00, {{64.0, 906.0}, {24.0, 16.0}}, label: 'New', value: New
+                            Button, 0x12246ae40, {{354.0, 862.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246af80, {{12.0, 1186.0}, {40.0, 44.0}}, label: 'Go to channel Rick Astley'
+                            Link, 0x12246b0c0, {{64.0, 1186.0}, {280.0, 35.0}}, label: 'Rick Astley - Together Forever (Official Video) [4K Remaster] by Rick Astley 210,518,490 views 3 minutes, 24 seconds'
+                              Link, 0x12246b200, {{64.0, 1186.0}, {280.0, 35.0}}, label: 'Rick Astley - Together Forever (Official Video) [4K Remaster] by Rick Astley 210,518,490 views 3 minutes, 24 seconds', value: 3
+                                StaticText, 0x12246b340, {{64.0, 1186.0}, {280.0, 35.0}}, label: 'Rick Astley - Together Forever (Official Video) [4K Remaster] by Rick Astley 210,518,490 views 3 minutes, 24 seconds', value: Rick Astley - Toge...
+                            Button, 0x12246b480, {{354.0, 1178.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246b5c0, {{12.0, 1501.0}, {40.0, 44.0}}, label: 'Go to channel Tyler Vitelli'
+                            Link, 0x12246b700, {{64.0, 1501.0}, {200.0, 18.0}}, label: 'Illegal Things We All Did As Kids by Tyler Vitelli 6,021,436 views 22 minutes'
+                              Link, 0x12246b840, {{64.0, 1501.0}, {200.0, 18.0}}, label: 'Illegal Things We All Did As Kids by Tyler Vitelli 6,021,436 views 22 minutes', value: 3
+                                StaticText, 0x12246b980, {{64.0, 1501.0}, {200.0, 18.0}}, label: 'Illegal Things We All Did As Kids by Tyler Vitelli 6,021,436 views 22 minutes', value: Illegal Things We ...
+                            Button, 0x12246bac0, {{354.0, 1493.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246bc00, {{12.0, 1807.0}, {40.0, 45.0}}, label: 'Go to channel Multiverse of Movies'
+                            Link, 0x12246bd40, {{64.0, 1808.0}, {202.0, 18.0}}, label: 'Home Alone, but with John Wick by Multiverse of Movies 4,964,299 views 4 minutes, 8 seconds'
+                              Link, 0x12246be80, {{64.0, 1808.0}, {202.0, 18.0}}, label: 'Home Alone, but with John Wick by Multiverse of Movies 4,964,299 views 4 minutes, 8 seconds', value: 3
+                                StaticText, 0x12246c000, {{64.0, 1808.0}, {202.0, 18.0}}, label: 'Home Alone, but with John Wick by Multiverse of Movies 4,964,299 views 4 minutes, 8 seconds', value: Home Alone, but wi...
+                            Button, 0x12246c140, {{354.0, 1800.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246c280, {{12.0, 2114.0}, {40.0, 44.0}}, label: 'Go to channel Doofus Central'
+                            Link, 0x12246c3c0, {{64.0, 2114.0}, {290.0, 71.0}}, label: 'How Painful Is Every Minecraft Death In Real Life? by Doofus Central 1,736,560 views 32 minutes
+
+New'
+                              Link, 0x12246c500, {{64.0, 2114.0}, {276.0, 35.0}}, label: 'How Painful Is Every Minecraft Death In Real Life? by Doofus Central 1,736,560 views 32 minutes', value: 3
+                                StaticText, 0x12246c640, {{64.0, 2114.0}, {276.0, 35.0}}, label: 'How Painful Is Every Minecraft Death In Real Life? by Doofus Central 1,736,560 views 32 minutes', value: How Painful Is Eve...
+                              Link, 0x12246c780, {{64.0, 2167.0}, {24.0, 16.0}}
+                                StaticText, 0x12246c8c0, {{64.0, 2167.0}, {24.0, 16.0}}, label: 'New', value: New
+                            Button, 0x12246ca00, {{354.0, 2106.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246cb40, {{12.0, 2446.0}, {40.0, 45.0}}, label: 'Go to channel The Geo Brief'
+                            Link, 0x12246cc80, {{64.0, 2447.0}, {290.0, 71.0}}, label: 'The One Guest Nobody Expected To See At Clint Eastwood's Funeral by The Geo Brief and 10 more 1,907,923 views 32 minutes
+
+New'
+                              Link, 0x12246cdc0, {{64.0, 2447.0}, {268.0, 35.0}}, label: 'The One Guest Nobody Expected To See At Clint Eastwood's Funeral by The Geo Brief and 10 more 1,907,923 views 32 minutes', value: 3
+                                StaticText, 0x12246cf00, {{64.0, 2447.0}, {268.0, 35.0}}, label: 'The One Guest Nobody Expected To See At Clint Eastwood's Funeral by The Geo Brief and 10 more 1,907,923 views 32 minutes', value: The One Guest Nobo...
+                              Link, 0x12246d040, {{64.0, 2500.0}, {24.0, 16.0}}
+                                StaticText, 0x12246d180, {{64.0, 2500.0}, {24.0, 16.0}}, label: 'New', value: New
+                            Button, 0x12246d2c0, {{354.0, 2439.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246d400, {{12.0, 2781.0}, {40.0, 43.0}}, label: 'Go to channel Drew Dirksen TV'
+                            Link, 0x12246d540, {{64.0, 2781.0}, {218.0, 17.0}}, label: 'I Tested the World's Weirdest Beds! by Drew Dirksen TV 737,107 views 1 hour, 5 minutes'
+                              Link, 0x12246d680, {{64.0, 2781.0}, {218.0, 17.0}}, label: 'I Tested the World's Weirdest Beds! by Drew Dirksen TV 737,107 views 1 hour, 5 minutes', value: 3
+                                StaticText, 0x12246d7c0, {{64.0, 2781.0}, {218.0, 17.0}}, label: 'I Tested the World's Weirdest Beds! by Drew Dirksen TV 737,107 views 1 hour, 5 minutes', value: I Tested the World...
+                            Button, 0x12246d900, {{354.0, 2773.0}, {48.0, 48.0}}, label: 'Action menu'
+                            Link, 0x12246da40, {{12.0, 3087.0}, {40.0, 44.0}}, label: 'Go to channel Toon'
+                            Link, 0x12246db80, {{64.0, 3087.0}, {290.0, 71.0}}, label: 'Why The Grinch WORKED and Illumination's Grinch DIDN'T by Toon 282,237 views 26 minutes
+
+New'
+                              Link, 0x12246dcc0, {{64.0, 3087.0}, {270.0, 35.0}}, label: 'Why The Grinch WORKED and Illumination's Grinch DIDN'T by Toon 282,237 views 26 minutes', value: 3
+                                StaticText, 0x12246de00, {{64.0, 3087.0}, {270.0, 35.0}}, label: 'Why The Grinch WORKED and Illumination's Grinch DIDN'T by Toon 282,237 views 26 minutes', value: Why The Grinch WOR...
+                              Link, 0x12246df40, {{64.0, 3140.0}, {24.0, 16.0}}
+                                StaticText, 0x12246e080, {{64.0, 3140.0}, {24.0, 16.0}}, label: 'New', value: New
+                            Button, 0x12246e1c0, {{354.0, 3079.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246e300, {{12.0, 3419.0}, {40.0, 45.0}}, label: 'Go to channel a-ha'
+                            Link, 0x12246e440, {{64.0, 3420.0}, {235.0, 18.0}}, label: 'a-ha - Take On Me (Official Video) [4K] by a-ha 2,564,296,743 views 4 minutes, 4 seconds'
+                              Link, 0x12246e580, {{64.0, 3420.0}, {235.0, 18.0}}, label: 'a-ha - Take On Me (Official Video) [4K] by a-ha 2,564,296,743 views 4 minutes, 4 seconds', value: 3
+                                StaticText, 0x12246e6c0, {{64.0, 3420.0}, {235.0, 18.0}}, label: 'a-ha - Take On Me (Official Video) [4K] by a-ha 2,564,296,743 views 4 minutes, 4 seconds', value: a-ha - Take On Me ...
+                            Button, 0x12246e800, {{354.0, 3412.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246e940, {{12.0, 3726.0}, {40.0, 44.0}}, label: 'Go to channel Comedy Cake'
+                            Link, 0x12246ea80, {{64.0, 3726.0}, {251.0, 18.0}}, label: 'When Comedians Make Hecklers Lose It by Comedy Cake 15,611,305 views 20 minutes'
+                              Link, 0x12246ebc0, {{64.0, 3726.0}, {251.0, 18.0}}, label: 'When Comedians Make Hecklers Lose It by Comedy Cake 15,611,305 views 20 minutes', value: 3
+                                StaticText, 0x12246ed00, {{64.0, 3726.0}, {251.0, 18.0}}, label: 'When Comedians Make Hecklers Lose It by Comedy Cake 15,611,305 views 20 minutes', value: When Comedians Mak...
+                            Button, 0x12246ee40, {{354.0, 3718.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246ef80, {{12.0, 4032.0}, {40.0, 44.0}}, label: 'Go to channel WHAM!'
+                            Link, 0x12246f0c0, {{64.0, 4032.0}, {245.0, 18.0}}, label: 'Wham! - Last Christmas (Official Video) by WHAM! 1,222,448,522 views 4 minutes, 39 seconds'
+                              Link, 0x12246f200, {{64.0, 4032.0}, {245.0, 18.0}}, label: 'Wham! - Last Christmas (Official Video) by WHAM! 1,222,448,522 views 4 minutes, 39 seconds', value: 3
+                                StaticText, 0x12246f340, {{64.0, 4032.0}, {245.0, 18.0}}, label: 'Wham! - Last Christmas (Official Video) by WHAM! 1,222,448,522 views 4 minutes, 39 seconds', value: Wham! - Last Chris...
+                            Button, 0x12246f480, {{354.0, 4024.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Link, 0x12246f5c0, {{12.0, 4337.0}, {40.0, 45.0}}, label: 'Go to channel Tyler Vitelli Reacts'
+                            Link, 0x12246f700, {{64.0, 4338.0}, {180.0, 18.0}}, label: 'The Deadliest Toys Ever Sold by Tyler Vitelli Reacts and Tyler Vitelli 2 1,358,468 views 21 minutes'
+                              Link, 0x12246f840, {{64.0, 4338.0}, {180.0, 18.0}}, label: 'The Deadliest Toys Ever Sold by Tyler Vitelli Reacts and Tyler Vitelli 2 1,358,468 views 21 minutes', value: 3
+                                StaticText, 0x12246f980, {{64.0, 4338.0}, {180.0, 18.0}}, label: 'The Deadliest Toys Ever Sold by Tyler Vitelli Reacts and Tyler Vitelli 2 1,358,468 views 21 minutes', value: The Deadliest Toys...
+                            Button, 0x12246fac0, {{354.0, 4330.0}, {48.0, 49.0}}, label: 'Action menu'
+                            Other, 0x12246fc00, {{0.0, 118.0}, {402.0, 10.0}}
+                  Other, 0x12246fd40, {{369.0, 146.0}, {30.0, 666.0}}, label: 'Barre de défilement verticale, 6 pages', value: 0 %
+                    Other, 0x12246fe80, {{396.0, 183.0}, {3.0, 626.0}}
+                  Other, 0x122470000, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x122470140, {{65.0, 868.0}, {272.0, 3.0}}
+                  Other, 0x122470280, {{369.0, 146.0}, {30.0, 666.0}}, label: 'Barre de défilement verticale, 6 pages', value: 0 %
+                    Other, 0x1224703c0, {{396.0, 183.0}, {3.0, 626.0}}
+                  Other, 0x122470500, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x122470640, {{65.0, 868.0}, {272.0, 3.0}}
+Path to element:
+ →Application, 0x122466bc0, pid: 28715, label: 'Nitroxyde'
+Query chain:
+ →Find: Target Application 'fr.nitroxyde.browser'
+  Output: {
+    Application, 0x122470780, pid: 28715, label: 'Nitroxyde'
+  }

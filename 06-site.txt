@@ -1,0 +1,187 @@
+Attributes: Application, 0x10865b700, pid: 19991, label: 'Nitroxyde'
+Element subtree:
+ →Application, 0x10865b700, pid: 19991, label: 'Nitroxyde'
+    Window (Main), 0x116de2080, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x116de08c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x116de0780, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x116de2f80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x116de0640, {{0.0, 0.0}, {402.0, 118.0}}
+              Other, 0x116de30c0, {{4.0, 68.0}, {394.0, 44.0}}
+                Button, 0x116de3840, {{4.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Accueil', label: 'Accueil'
+                Other, 0x116de2e40, {{50.0, 68.0}, {264.0, 44.0}}
+                  TextField, 0x116de3980, {{86.0, 68.0}, {186.0, 44.0}}, identifier: 'adresse', placeholderValue: 'Recherche ou adresse', value: nitroxyde.fr
+                  Button, 0x116de2940, {{272.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Actualiser', label: 'Actualiser'
+                  Image, 0x116de2bc0, {{63.0, 81.0}, {15.0, 18.3}}, identifier: 'lock.fill', label: 'verrouiller'
+                Button, 0x116de3700, {{356.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Menu', label: 'Menu'
+                Button, 0x116de3e80, {{324.0, 76.0}, {28.0, 28.0}}, identifier: 'nx-Onglets', label: 'Onglets'
+                  StaticText, 0x116de35c0, {{334.7, 82.0}, {7.0, 16.0}}, label: '1'
+            Other, 0x116de2440, {{0.0, 118.0}, {402.0, 756.0}}
+              WebView, 0x116de21c0, {{0.0, 118.0}, {402.0, 756.0}}
+                WebView, 0x116de1e00, {{0.0, 118.0}, {402.0, 756.0}}
+                  WebView, 0x116de3d40, {{0.0, 118.0}, {402.0, 756.0}}
+                    Other, 0x116de2d00, {{0.0, 0.0}, {402.0, 756.0}}
+                      Other, 0x10865c000, {{0.0, 0.0}, {402.0, 756.0}}
+                        Other, 0x10865c140, {{0.0, 118.0}, {402.0, 756.0}}
+                          Other, 0x10865c280, {{0.0, 118.0}, {402.0, 5030.0}}, label: 'Nitroxyde Browser — le navigateur rapide, léger et privé', Focused
+                            Link, 0x10865c3c0, {{0.0, 137.0}, {124.0, 21.0}}, label: 'Aller au contenu', Focused
+                              StaticText, 0x10865c500, {{0.0, 137.0}, {124.0, 21.0}}, label: 'Aller au contenu', value: Aller au contenu, Focused
+                            Other, 0x10865c640, {{0.0, 118.0}, {402.0, 69.0}}, label: 'banner', Focused
+                              Link, 0x10865c780, {{16.0, 136.0}, {163.0, 32.0}}, label: 'Nitroxyde Browser, accueil', Focused
+                              Button, 0x10865c8c0, {{317.0, 129.0}, {70.0, 46.0}}, label: 'Menu', Focused
+                            Other, 0x10865ca00, {{0.0, 187.0}, {402.0, 4338.0}}, label: 'main', Focused
+                              StaticText, 0x10865cb40, {{31.0, 246.0}, {306.0, 18.0}}, label: 'Navigateur · Windows · version de test', value: Navigateur · Windo..., Focused
+                              Other, 0x10865cc80, {{16.0, 285.0}, {370.0, 88.0}}, label: 'Ton navigateur
+mérite mieux.', value: 1, Focused
+                                StaticText, 0x10865cdc0, {{16.0, 285.0}, {261.0, 49.0}}, label: 'Ton navigateur', value: Ton navigateur, Focused
+                                StaticText, 0x10865cf00, {{16.0, 324.0}, {123.0, 49.0}}, label: 'mérite ', value: mérite , Focused
+                                StaticText, 0x10865d040, {{138.0, 324.0}, {118.0, 49.0}}, label: 'mieux.', value: mieux., Focused
+                              Other, 0x10865d180, {{16.0, 390.0}, {370.0, 109.0}}, Focused
+                                StaticText, 0x10865d2c0, {{16.0, 393.0}, {369.0, 102.0}}, label: 'Nitroxyde est un navigateur basé sur Chromium, pensé pour la vitesse, la mémoire et la vie privée. Bloqueur de pubs intégré, aperçu IA au-dessus des résultats, mode Gaming.', value: Nitroxyde est un n..., Focused
+                              Link, 0x10865d400, {{43.0, 543.0}, {172.0, 21.0}}, label: 'Voir le téléchargement', Focused
+                                StaticText, 0x10865d540, {{43.0, 543.0}, {172.0, 21.0}}, label: 'Voir le téléchargement', value: Voir le télécharge..., Focused
+                              Link, 0x10865d680, {{43.0, 608.0}, {174.0, 21.0}}, label: 'Voir les fonctionnalités', Focused
+                                StaticText, 0x10865d7c0, {{43.0, 608.0}, {174.0, 21.0}}, label: 'Voir les fonctionnalités', value: Voir les fonctionn..., Focused
+                              Other, 0x10865d900, {{16.0, 662.0}, {370.0, 35.0}}, Focused
+                                StaticText, 0x10865da40, {{16.0, 662.0}, {306.0, 35.0}}, label: 'Gratuit · disponible sur ordinateur et Android, iPhone plus tard', value: Gratuit · disponib..., Focused
+                              StaticText, 0x10865db80, {{33.0, 1184.0}, {16.0, 19.0}}, label: '✓', Focused
+                              StaticText, 0x10865dcc0, {{48.0, 1184.0}, {45.0, 19.0}}, label: 'Gratuit', value: Gratuit, Focused
+                              StaticText, 0x10865de00, {{140.0, 1184.0}, {16.0, 19.0}}, label: '✓', Focused
+                              StaticText, 0x10865df40, {{155.0, 1184.0}, {87.0, 19.0}}, label: 'Sans compte', value: Sans compte, Focused
+                              StaticText, 0x10865e080, {{33.0, 1235.0}, {16.0, 19.0}}, label: '✓', Focused
+                              StaticText, 0x10865e1c0, {{48.0, 1235.0}, {101.0, 19.0}}, label: 'Sans télémétrie', value: Sans télémétrie, Focused
+                              StaticText, 0x10865e300, {{33.0, 1286.0}, {16.0, 19.0}}, label: '✓', Focused
+                              StaticText, 0x10865e440, {{48.0, 1286.0}, {165.0, 19.0}}, label: 'Bloqueur de pubs intégré', value: Bloqueur de pubs i..., Focused
+                              StaticText, 0x10865e580, {{33.0, 1337.0}, {16.0, 19.0}}, label: '✓', Focused
+                              StaticText, 0x10865e6c0, {{48.0, 1337.0}, {129.0, 19.0}}, label: 'Basé sur Chromium', value: Basé sur Chromium, Focused
+                              Other, 0x10865e800, {{16.0, 1431.0}, {370.0, 37.0}}, label: 'Pensé pour ne rien gaspiller.', value: 2, Focused
+                                StaticText, 0x10865e940, {{16.0, 1431.0}, {361.0, 37.0}}, label: 'Pensé pour ne rien gaspiller.', value: Pensé pour ne rien..., Focused
+                              Other, 0x10865ea80, {{16.0, 1478.0}, {370.0, 85.0}}, Focused
+                                StaticText, 0x10865ebc0, {{16.0, 1481.0}, {350.0, 78.0}}, label: 'Un navigateur complet, construit autour d’une idée : te laisser le contrôle de la vitesse, de la mémoire et de tes données.', value: Un navigateur comp..., Focused
+                              StaticText, 0x10865ed00, {{24.0, 1635.0}, {17.0, 18.0}}, label: '01', value: 01, Focused
+                              Other, 0x10865ee40, {{88.0, 1627.0}, {290.0, 28.0}}, label: 'Bloqueur de pubs intégré', value: 3, Focused
+                                StaticText, 0x10865ef80, {{88.0, 1627.0}, {246.0, 27.0}}, label: 'Bloqueur de pubs intégré', value: Bloqueur de pubs i..., Focused
+                              Other, 0x10865f0c0, {{88.0, 1674.0}, {290.0, 113.0}}, Focused
+                                StaticText, 0x10865f200, {{88.0, 1677.0}, {286.0, 106.0}}, label: 'Les listes d’uBlock Origin, EasyList et Liste FR, renouvelées chaque jour : plus de 300 000 règles contre les pubs, les traceurs et les pop-ups.', value: Les listes d’uBloc..., Focused
+                              StaticText, 0x10865f340, {{24.0, 1843.0}, {17.0, 18.0}}, label: '02', value: 02, Focused
+                              Other, 0x10865f480, {{88.0, 1835.0}, {290.0, 28.0}}, label: 'Aperçu IA sur tes recherches', value: 3, Focused
+                                StaticText, 0x10865f5c0, {{88.0, 1835.0}, {282.0, 27.0}}, label: 'Aperçu IA sur tes recherches', value: Aperçu IA sur tes ..., Focused
+                              Other, 0x10865f700, {{88.0, 1882.0}, {290.0, 113.0}}, Focused
+                                StaticText, 0x10865f840, {{88.0, 1885.0}, {289.0, 106.0}}, label: 'La réponse de Groq, ChatGPT, Gemini ou Claude s’affiche au-dessus des résultats, qui restent visibles en dessous.', value: La réponse de Groq..., Focused
+                              StaticText, 0x10865f980, {{24.0, 2051.0}, {17.0, 18.0}}, label: '03', value: 03, Focused
+                              Other, 0x10865fac0, {{88.0, 2043.0}, {290.0, 28.0}}, label: 'Mémoire maîtrisée', value: 3, Focused
+                                StaticText, 0x10865fc00, {{88.0, 2043.0}, {182.0, 27.0}}, label: 'Mémoire maîtrisée', value: Mémoire maîtrisée, Focused
+                              Other, 0x10865fd40, {{88.0, 2090.0}, {290.0, 85.0}}, Focused
+                                StaticText, 0x10865fe80, {{88.0, 2093.0}, {290.0, 78.0}}, label: 'Les onglets inactifs s’endorment et un budget mémoire que tu fixes libère le reste automatiquement.', value: Les onglets inacti..., Focused
+                              StaticText, 0x1086bc000, {{24.0, 2231.0}, {17.0, 18.0}}, label: '04', value: 04, Focused
+                              Other, 0x1086bc140, {{88.0, 2223.0}, {290.0, 28.0}}, label: 'Mode Gaming', value: 3, Focused
+                                StaticText, 0x1086bc280, {{88.0, 2223.0}, {137.0, 27.0}}, label: 'Mode Gaming', value: Mode Gaming, Focused
+                              Other, 0x1086bc3c0, {{88.0, 2270.0}, {290.0, 85.0}}, Focused
+                                StaticText, 0x1086bc500, {{88.0, 2273.0}, {275.0, 78.0}}, label: 'Téléchargements en pause, navigateur en priorité basse, CPU et RAM en direct dans la barre.', value: Téléchargements en..., Focused
+                              Other, 0x1086bc640, {{16.0, 2405.0}, {370.0, 52.0}}, Focused
+                                Link, 0x1086bc780, {{43.0, 2420.0}, {195.0, 21.0}}, label: 'Toutes les fonctionnalités', Focused
+                                  StaticText, 0x1086bc8c0, {{43.0, 2420.0}, {195.0, 21.0}}, label: 'Toutes les fonctionnalités', value: Toutes les fonctio..., Focused
+                              Other, 0x1086bca00, {{16.0, 2573.0}, {370.0, 37.0}}, label: 'Installe-le en cinq minutes.', value: 2, Focused
+                                StaticText, 0x1086bcb40, {{16.0, 2573.0}, {343.0, 37.0}}, label: 'Installe-le en cinq minutes.', value: Installe-le en cin..., Focused
+                              Other, 0x1086bcc80, {{16.0, 2620.0}, {370.0, 113.0}}, Focused
+                                StaticText, 0x1086bcdc0, {{16.0, 2623.0}, {363.0, 106.0}}, label: 'Windows affiche un avertissement parce que Nitroxyde n’est pas encore signé numériquement. Nous t’expliquons chaque clic, avec des images.', value: Windows affiche un..., Focused
+                              StaticText, 0x1086bcf00, {{54.0, 2799.0}, {53.0, 16.0}}, label: 'Étape 1', value: Étape 1, Focused
+                              Other, 0x1086bd040, {{43.0, 2830.0}, {316.0, 28.0}}, label: 'Télécharge', value: 3, Focused
+                                StaticText, 0x1086bd180, {{43.0, 2830.0}, {109.0, 27.0}}, label: 'Télécharge', value: Télécharge, Focused
+                              Other, 0x1086bd2c0, {{43.0, 2869.0}, {316.0, 49.0}}, Focused
+                                StaticText, 0x1086bd400, {{43.0, 2871.0}, {291.0, 44.0}}, label: 'Récupère l’installateur depuis cette page et garde-le si ton navigateur te le demande.', value: Récupère l’install..., Focused
+                              StaticText, 0x1086bd540, {{54.0, 2993.0}, {53.0, 16.0}}, label: 'Étape 2', value: Étape 2, Focused
+                              Other, 0x1086bd680, {{43.0, 3024.0}, {316.0, 28.0}}, label: 'Autorise', value: 3, Focused
+                                StaticText, 0x1086bd7c0, {{43.0, 3024.0}, {82.0, 27.0}}, label: 'Autorise', value: Autorise, Focused
+                              Other, 0x1086bd900, {{43.0, 3063.0}, {316.0, 49.0}}, Focused
+                                StaticText, 0x1086bda40, {{43.0, 3065.0}, {298.0, 44.0}}, label: 'Clique sur « Informations complémentaires » puis « Exécuter quand même ».', value: Clique sur « Infor..., Focused
+                              StaticText, 0x1086bdb80, {{54.0, 3187.0}, {53.0, 16.0}}, label: 'Étape 3', value: Étape 3, Focused
+                              Other, 0x1086bdcc0, {{43.0, 3218.0}, {316.0, 28.0}}, label: 'Choisis ton mode', value: 3, Focused
+                                StaticText, 0x1086bde00, {{43.0, 3218.0}, {171.0, 27.0}}, label: 'Choisis ton mode', value: Choisis ton mode, Focused
+                              Other, 0x1086bdf40, {{43.0, 3257.0}, {316.0, 49.0}}, Focused
+                                StaticText, 0x1086be080, {{43.0, 3259.0}, {306.0, 44.0}}, label: 'Basique ou Gaming au premier lancement. Tu peux changer à tout moment.', value: Basique ou Gaming ..., Focused
+                              Other, 0x1086be1c0, {{16.0, 3358.0}, {370.0, 52.0}}, Focused
+                                Link, 0x1086be300, {{43.0, 3373.0}, {203.0, 21.0}}, label: 'Guide d’installation illustré', Focused
+                                  StaticText, 0x1086be440, {{43.0, 3373.0}, {203.0, 21.0}}, label: 'Guide d’installation illustré', value: Guide d’installati..., Focused
+                              Other, 0x1086be580, {{16.0, 3526.0}, {370.0, 37.0}}, label: 'Questions fréquentes', value: 2, Focused
+                                StaticText, 0x1086be6c0, {{16.0, 3526.0}, {277.0, 37.0}}, label: 'Questions fréquentes', value: Questions fréquentes, Focused
+                              Other, 0x1086be800, {{16.0, 3585.0}, {370.0, 71.0}}, Focused
+                                Button, 0x1086be940, {{16.0, 3585.0}, {370.0, 70.0}}, label: 'Nitroxyde est-il gratuit ? +', Focused
+                                  Button, 0x1086bea80, {{20.0, 3605.0}, {207.0, 23.0}}, label: 'Nitroxyde est-il gratuit ?', value: Nitroxyde est-il g..., Focused
+                                  Button, 0x1086bebc0, {{367.0, 3605.0}, {15.0, 30.0}}, label: '+', Focused
+                              Other, 0x1086bed00, {{16.0, 3655.0}, {370.0, 88.0}}, Focused
+                                Button, 0x1086bee40, {{16.0, 3655.0}, {370.0, 87.0}}, label: 'Pourquoi Windows affiche-t-il un avertissement ? +', Focused
+                                  Button, 0x1086bef80, {{20.0, 3675.0}, {281.0, 46.0}}, label: 'Pourquoi Windows affiche-t-il un avertissement ?', value: Pourquoi Windows a..., Focused
+                                  Button, 0x1086bf0c0, {{367.0, 3675.0}, {15.0, 30.0}}, label: '+', Focused
+                              Other, 0x1086bf200, {{16.0, 3742.0}, {370.0, 71.0}}, Focused
+                                Button, 0x1086bf340, {{16.0, 3742.0}, {370.0, 70.0}}, label: 'Est-ce sûr ? +', Focused
+                                  Button, 0x1086bf480, {{20.0, 3762.0}, {104.0, 23.0}}, label: 'Est-ce sûr ?', value: Est-ce sûr ?, Focused
+                                  Button, 0x1086bf5c0, {{367.0, 3762.0}, {15.0, 30.0}}, label: '+', Focused
+                              Other, 0x1086bf700, {{16.0, 3812.0}, {370.0, 88.0}}, Focused
+                                Button, 0x1086bf840, {{16.0, 3812.0}, {370.0, 87.0}}, label: 'Mon antivirus bloque le fichier, que faire ? +', Focused
+                                  Button, 0x1086bf980, {{20.0, 3832.0}, {300.0, 46.0}}, label: 'Mon antivirus bloque le fichier, que faire ?', value: Mon antivirus bloq..., Focused
+                                  Button, 0x1086bfac0, {{367.0, 3832.0}, {15.0, 30.0}}, label: '+', Focused
+                              Other, 0x1086bfc00, {{16.0, 3899.0}, {370.0, 88.0}}, Focused
+                                Button, 0x1086bfd40, {{16.0, 3899.0}, {370.0, 87.0}}, label: 'Nitroxyde envoie-t-il des données sur moi ? +', Focused
+                                  Button, 0x1086bfe80, {{20.0, 3919.0}, {322.0, 46.0}}, label: 'Nitroxyde envoie-t-il des données sur moi ?', value: Nitroxyde envoie-t..., Focused
+                                  Button, 0x1086c0000, {{367.0, 3919.0}, {15.0, 30.0}}, label: '+', Focused
+                              Other, 0x1086c0140, {{16.0, 4004.0}, {370.0, 29.0}}, Focused
+                                Link, 0x1086c0280, {{16.0, 4007.0}, {186.0, 22.0}}, label: 'Voir toutes les questions', Focused
+                                  StaticText, 0x1086c03c0, {{16.0, 4007.0}, {186.0, 22.0}}, label: 'Voir toutes les questions', value: Voir toutes les qu..., Focused
+                              Other, 0x1086c0500, {{56.0, 4186.0}, {290.0, 66.0}}, label: 'Prêt à essayer Nitroxyde ?', value: 2, Focused
+                                StaticText, 0x1086c0640, {{110.0, 4186.0}, {182.0, 66.0}}, label: 'Prêt à essayer Nitroxyde ?', value: Prêt à essayer Nit..., Focused
+                              Other, 0x1086c0780, {{53.0, 4262.0}, {296.0, 85.0}}, Focused
+                                StaticText, 0x1086c08c0, {{68.0, 4265.0}, {266.0, 78.0}}, label: 'Gratuit, sans compte. Le guide t’accompagne pas à pas, même si Windows affiche un avertissement.', value: Gratuit, sans comp..., Focused
+                              Link, 0x1086c0a00, {{116.0, 4387.0}, {170.0, 21.0}}, label: 'Télécharger Nitroxyde', Focused
+                                StaticText, 0x1086c0b40, {{116.0, 4387.0}, {170.0, 21.0}}, label: 'Télécharger Nitroxyde', value: Télécharger Nitrox..., Focused
+                              Link, 0x1086c0c80, {{128.0, 4452.0}, {146.0, 21.0}}, label: 'Lire le guide d’aide', Focused
+                                StaticText, 0x1086c0dc0, {{128.0, 4452.0}, {146.0, 21.0}}, label: 'Lire le guide d’aide', value: Lire le guide d’aide, Focused
+                            Other, 0x1086c0f00, {{0.0, 4605.0}, {402.0, 544.0}}, label: 'content information', Focused
+                              Link, 0x1086c1040, {{16.0, 4654.0}, {170.0, 42.0}}, label: 'NTRX Nitroxyde', Focused
+                              Other, 0x1086c1180, {{16.0, 4707.0}, {170.0, 93.0}}, Focused
+                                StaticText, 0x1086c12c0, {{16.0, 4709.0}, {164.0, 88.0}}, label: 'Un navigateur basé sur Chromium, pensé pour la vitesse, la mémoire et la vie privée.', value: Un navigateur basé..., Focused
+                              Other, 0x1086c1400, {{216.0, 4654.0}, {170.0, 20.0}}, label: 'NAVIGATEUR', value: 4, Focused
+                                StaticText, 0x1086c1540, {{216.0, 4654.0}, {96.0, 19.0}}, label: 'NAVIGATEUR', value: NAVIGATEUR, Focused
+                              Link, 0x1086c1680, {{216.0, 4688.0}, {100.0, 19.0}}, label: 'Fonctionnalités', Focused
+                                StaticText, 0x1086c17c0, {{216.0, 4688.0}, {100.0, 19.0}}, label: 'Fonctionnalités', value: Fonctionnalités, Focused
+                              Link, 0x1086c1900, {{216.0, 4717.0}, {78.0, 19.0}}, label: 'Télécharger', Focused
+                                StaticText, 0x1086c1a40, {{216.0, 4717.0}, {78.0, 19.0}}, label: 'Télécharger', value: Télécharger, Focused
+                              Link, 0x1086c1b80, {{216.0, 4746.0}, {86.0, 19.0}}, label: 'Premiers pas', Focused
+                                StaticText, 0x1086c1cc0, {{216.0, 4746.0}, {86.0, 19.0}}, label: 'Premiers pas', value: Premiers pas, Focused
+                              Other, 0x1086c1e00, {{16.0, 4831.0}, {170.0, 20.0}}, label: 'AIDE', value: 4, Focused
+                                StaticText, 0x1086c1f40, {{16.0, 4831.0}, {36.0, 19.0}}, label: 'AIDE', value: AIDE, Focused
+                              Link, 0x1086c2080, {{16.0, 4865.0}, {109.0, 42.0}}, label: 'Windows bloque l’installation', Focused
+                                StaticText, 0x1086c21c0, {{16.0, 4865.0}, {109.0, 42.0}}, label: 'Windows bloque l’installation', value: Windows bloque l’i..., Focused
+                              Link, 0x1086c2300, {{16.0, 4917.0}, {104.0, 19.0}}, label: 'Vérifier le fichier', Focused
+                                StaticText, 0x1086c2440, {{16.0, 4917.0}, {104.0, 19.0}}, label: 'Vérifier le fichier', value: Vérifier le fichier, Focused
+                              Link, 0x1086c2580, {{16.0, 4946.0}, {76.0, 19.0}}, label: 'Désinstaller', Focused
+                                StaticText, 0x1086c26c0, {{16.0, 4946.0}, {76.0, 19.0}}, label: 'Désinstaller', value: Désinstaller, Focused
+                              Link, 0x1086c2800, {{16.0, 4975.0}, {139.0, 19.0}}, label: 'Questions fréquentes', Focused
+                                StaticText, 0x1086c2940, {{16.0, 4975.0}, {139.0, 19.0}}, label: 'Questions fréquentes', value: Questions fréquentes, Focused
+                              Other, 0x1086c2a80, {{216.0, 4831.0}, {170.0, 20.0}}, label: 'LÉGAL', value: 4, Focused
+                                StaticText, 0x1086c2bc0, {{216.0, 4831.0}, {50.0, 19.0}}, label: 'LÉGAL', value: LÉGAL, Focused
+                              Link, 0x1086c2d00, {{216.0, 4865.0}, {95.0, 19.0}}, label: 'Confidentialité', Focused
+                                StaticText, 0x1086c2e40, {{216.0, 4865.0}, {95.0, 19.0}}, label: 'Confidentialité', value: Confidentialité, Focused
+                              Link, 0x1086c2f80, {{216.0, 4894.0}, {111.0, 19.0}}, label: 'Mentions légales', Focused
+                                StaticText, 0x1086c30c0, {{216.0, 4894.0}, {111.0, 19.0}}, label: 'Mentions légales', value: Mentions légales, Focused
+                              StaticText, 0x1086c3200, {{16.0, 5056.0}, {164.0, 19.0}}, label: '© Nitroxyde · nitroxyde.fr', value: © Nitroxyde · nitr..., Focused
+                              StaticText, 0x1086c3340, {{16.0, 5087.0}, {101.0, 19.0}}, label: 'Version de test', value: Version de test , Focused
+                              StaticText, 0x1086c3480, {{116.0, 5087.0}, {41.0, 19.0}}, label: '0.17.1', value: 0.17.1, Focused
+                              StaticText, 0x1086c35c0, {{156.0, 5087.0}, {140.0, 19.0}}, label: '· basé sur Chromium', value:  · basé sur Chromium, Focused
+                  Other, 0x1086c3700, {{369.0, 146.0}, {30.0, 666.0}}, label: 'Barre de défilement verticale, 7 pages', value: 0 %
+                    Other, 0x1086c3840, {{396.0, 149.0}, {3.0, 98.7}}
+                  Other, 0x1086c3980, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x1086c3ac0, {{65.0, 868.0}, {272.0, 3.0}}
+                  Other, 0x1086c3c00, {{369.0, 146.0}, {30.0, 666.0}}, label: 'Barre de défilement verticale, 7 pages', value: 0 %
+                    Other, 0x1086c3d40, {{396.0, 149.0}, {3.0, 98.7}}
+                  Other, 0x1086c3e80, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x1086c4000, {{65.0, 868.0}, {272.0, 3.0}}
+    Window, 0x1086c4140, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1086c4280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1086c43c0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x10865b700, pid: 19991, label: 'Nitroxyde'
+Query chain:
+ →Find: Target Application 'fr.nitroxyde.browser'
+  Output: {
+    Application, 0x1086c4500, pid: 19991, label: 'Nitroxyde'
+  }

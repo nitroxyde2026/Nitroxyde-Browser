@@ -1,0 +1,25 @@
+Xcode 26.6
+Build version 17F113
+{ version: 1798376069151, files: 6, rules: 170262 } réseau 126563 exceptions 3824 masquage 13385 [ 33824, 33824, 33824, 33824, 10387, 13385 ]
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/Nitroxyde-Browser/Nitroxyde-Browser/ios/Nitroxyde.xcodeproj
+total 55200
+-rw-r--r--  1 runner  staff  27857084 Dec 27 12:55 Nitroxyde-iOS.ipa
+drwxr-xr-x  3 runner  staff        96 Dec 27 12:55 Payload
+3c43ec716661a94363d85b92f66872c623fc3600ab93edf25a10f324d3f7e458  ipa/Nitroxyde-iOS.ipa
+    iPhone 17 Pro (8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F) (Shutdown) 
+fr.nitroxyde.browser: 16197
+16197	0	UIKitApplication:fr.nitroxyde.browser[5396][rb-legacy]
+Test Case '-[NitroxydeTests.Parcours test1Lancement]' started.
+Test Case '-[NitroxydeTests.Parcours test1Lancement]' passed (33.190 seconds).
+Test Case '-[NitroxydeTests.Parcours test2ReglagesEtTheme]' started.
+Test Case '-[NitroxydeTests.Parcours test2ReglagesEtTheme]' passed (25.534 seconds).
+Test Case '-[NitroxydeTests.Parcours test3RechercheEtOnglets]' started.
+Test Case '-[NitroxydeTests.Parcours test3RechercheEtOnglets]' passed (41.996 seconds).
+Test Case '-[NitroxydeTests.Parcours test4Google]' started.
+Test Case '-[NitroxydeTests.Parcours test4Google]' passed (23.207 seconds).
+Test Case '-[NitroxydeTests.Parcours test5Bloqueur]' started.
+2026-12-27 13:09:37.827457+0000 NitroxydeTests-Runner[18625:56916] NX score : 100 points out of 100 (11 services, 22 checks)
+Test Case '-[NitroxydeTests.Parcours test5Bloqueur]' passed (153.901 seconds).

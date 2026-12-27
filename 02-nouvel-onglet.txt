@@ -1,0 +1,71 @@
+Attributes: Application, 0x116d7a940, pid: 18870, label: 'Nitroxyde'
+Element subtree:
+ →Application, 0x116d7a940, pid: 18870, label: 'Nitroxyde'
+    Window (Main), 0x116d7aa80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x116d7abc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x116d7ad00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x116d7ae40, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x116d7af80, {{0.0, 0.0}, {402.0, 118.0}}
+              Other, 0x116d7b0c0, {{4.0, 68.0}, {394.0, 44.0}}
+                Button, 0x116d7b200, {{4.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Accueil', label: 'Accueil'
+                Other, 0x116d7b340, {{50.0, 68.0}, {264.0, 44.0}}
+                  TextField, 0x116d7b5c0, {{86.0, 68.0}, {186.0, 44.0}}, identifier: 'adresse', placeholderValue: 'Recherche ou adresse'
+                  Button, 0x116d7b700, {{272.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Actualiser', label: 'Actualiser'
+                  Image, 0x116d7b840, {{63.0, 81.0}, {15.0, 19.0}}, identifier: 'shield', label: 'Protection'
+                Button, 0x116d7b980, {{356.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Menu', label: 'Menu'
+                Button, 0x116d7bc00, {{324.0, 76.0}, {28.0, 28.0}}, identifier: 'nx-Onglets', label: 'Onglets'
+                  StaticText, 0x116d7be80, {{334.7, 82.0}, {7.0, 16.0}}, label: '1'
+            Other, 0x116d7bd40, {{0.0, 118.0}, {402.0, 756.0}}
+              WebView, 0x116d7bac0, {{0.0, 118.0}, {402.0, 756.0}}
+                WebView, 0x116d7b480, {{0.0, 118.0}, {402.0, 756.0}}
+                  WebView, 0x116dc0000, {{0.0, 118.0}, {402.0, 756.0}}
+                    Other, 0x116dc0140, {{0.0, 0.0}, {402.0, 756.0}}
+                      Other, 0x116dc0280, {{0.0, 0.0}, {402.0, 756.0}}
+                        Other, 0x116dc03c0, {{0.0, 118.0}, {402.0, 756.0}}
+                          Other, 0x116dc0500, {{0.0, 118.0}, {402.0, 756.0}}, label: 'Nouvel onglet', Focused
+                            Button, 0x116dc0640, {{346.0, 130.0}, {44.0, 44.0}}, label: 'Réglages', Focused
+                            Other, 0x116dc0780, {{0.0, 118.0}, {402.0, 756.0}}, label: 'main', Focused
+                              Image, 0x116dc08c0, {{86.0, 225.0}, {230.0, 98.0}}, label: 'Nitroxyde', Focused
+                              StaticText, 0x116dc0a00, {{146.0, 337.0}, {110.0, 56.0}}, label: '13:06', value: 13:06, Focused
+                              StaticText, 0x116dc0b40, {{128.0, 395.0}, {146.0, 17.0}}, label: 'Dimanche 27 Décembre', value: Dimanche 27 Décembre, Focused
+                              Other, 0x116dc0c80, {{18.0, 432.0}, {366.0, 52.0}}, label: 'form', Focused
+                                SearchField, 0x116dc0dc0, {{37.0, 433.0}, {300.0, 50.0}}, placeholderValue: 'Rechercher ou saisir une adresse', value: Rechercher ou sais..., Focused
+                                  Other, 0x116dc0f00, {{45.0, 447.0}, {284.0, 21.0}}, Focused
+                                    StaticText, 0x116dc1040, {{45.0, 447.0}, {240.0, 21.0}}, label: 'Rechercher ou saisir une adresse', value: Rechercher ou sais..., Focused
+                                  StaticText, 0x116dc1180, {{45.0, 447.0}, {240.0, 21.0}}, label: 'Rechercher ou saisir une adresse', value: Rechercher ou sais..., Focused
+                                Button, 0x116dc12c0, {{337.0, 438.0}, {40.0, 40.0}}, label: 'Rechercher', Focused
+                              StaticText, 0x116dc1400, {{63.0, 517.0}, {100.0, 19.0}}, label: 'Seismic Souls', value: Seismic Souls, Focused
+                              StaticText, 0x116dc1540, {{63.0, 539.0}, {35.0, 16.0}}, label: 'NUYA', value: NUYA, Focused
+                              Button, 0x116dc1680, {{277.0, 515.0}, {42.0, 42.0}}, label: 'Piste suivante', Focused
+                              Button, 0x116dc17c0, {{331.0, 515.0}, {42.0, 42.0}}, label: 'Lecture', Focused
+                              Link, 0x116dc1900, {{29.0, 649.0}, {48.0, 15.0}}, label: 'YouTube', Focused
+                                StaticText, 0x116dc1a40, {{29.0, 649.0}, {48.0, 15.0}}, label: 'YouTube', value: YouTube, Focused
+                              Link, 0x116dc1b80, {{99.0, 649.0}, {56.0, 15.0}}, label: 'Wikipédia', Focused
+                                StaticText, 0x116dc1cc0, {{99.0, 649.0}, {56.0, 15.0}}, label: 'Wikipédia', value: Wikipédia, Focused
+                              Link, 0x116dc1e00, {{179.0, 649.0}, {44.0, 15.0}}, label: 'Discord', Focused
+                                StaticText, 0x116dc1f40, {{179.0, 649.0}, {44.0, 15.0}}, label: 'Discord', value: Discord, Focused
+                              Link, 0x116dc2080, {{247.0, 649.0}, {56.0, 15.0}}, label: 'Nitroxyde', Focused
+                                StaticText, 0x116dc21c0, {{247.0, 649.0}, {56.0, 15.0}}, label: 'Nitroxyde', value: Nitroxyde, Focused
+                              Button, 0x116dc2300, {{314.0, 588.0}, {70.0, 76.0}}, label: '+ Ajouter', Focused
+                              Button, 0x116dc2440, {{18.0, 684.0}, {69.0, 76.0}}, label: 'Sombre', Focused
+                              Button, 0x116dc2580, {{92.0, 684.0}, {69.0, 76.0}}, label: 'Clair', Focused
+                              Button, 0x116dc26c0, {{166.0, 684.0}, {70.0, 76.0}}, label: 'TRON', Focused
+                              Button, 0x116dc2800, {{241.0, 684.0}, {69.0, 76.0}}, label: 'Matrix', Focused
+                              Button, 0x116dc2940, {{315.0, 684.0}, {69.0, 76.0}}, label: 'Outrun', Focused
+                              Other, 0x116dc2a80, {{128.0, 780.0}, {146.0, 15.0}}, Focused
+                                StaticText, 0x116dc2bc0, {{128.0, 780.0}, {146.0, 15.0}}, label: 'Recherche : DuckDuckGo', value: Recherche : DuckDu..., Focused
+                  Other, 0x116dc2d00, {{369.0, 146.0}, {30.0, 666.0}}, label: 'Barre de défilement verticale, 1 page', value: 0 %
+                    Other, 0x116dc2e40, {{396.0, 183.0}, {3.0, 626.0}}
+                  Other, 0x116dc2f80, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x116dc30c0, {{65.0, 868.0}, {272.0, 3.0}}
+                  Other, 0x116dc3200, {{369.0, 146.0}, {30.0, 666.0}}, label: 'Barre de défilement verticale, 1 page', value: 0 %
+                    Other, 0x116dc3340, {{396.0, 183.0}, {3.0, 626.0}}
+                  Other, 0x116dc3480, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x116dc35c0, {{65.0, 868.0}, {272.0, 3.0}}
+Path to element:
+ →Application, 0x116d7a940, pid: 18870, label: 'Nitroxyde'
+Query chain:
+ →Find: Target Application 'fr.nitroxyde.browser'
+  Output: {
+    Application, 0x116dc3700, pid: 18870, label: 'Nitroxyde'
+  }
