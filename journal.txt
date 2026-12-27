@@ -1,0 +1,12 @@
+Xcode 26.6
+Build version 17F113
+{ version: 1798368989241, files: 6, rules: 170225 } réseau 126526 exceptions 3824 masquage 13385 [ 33824, 33824, 33824, 33824, 10350, 13385 ]
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/Nitroxyde-Browser/Nitroxyde-Browser/ios/Nitroxyde.xcodeproj
+total 56024
+-rw-r--r--  1 runner  staff  27856387 Dec 27 10:58 Nitroxyde-iOS.ipa
+drwxr-xr-x  3 runner  staff        96 Dec 27 10:58 Payload
+346db9b4cf89b944294ad22b71016e46beedd54cd748d4df331caac483b9642b  ipa/Nitroxyde-iOS.ipa
+    iPhone 17 Pro (CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2) (Shutdown) 
