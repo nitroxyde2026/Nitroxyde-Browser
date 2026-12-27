@@ -611,7 +611,7 @@ public class MainActivity extends Activity implements Music.Listener {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setAllowFileAccess(false);
         // Identité « Chrome mobile » : sans la mention WebView, Google et d'autres acceptent la connexion
-        if (baseUA == null) baseUA = s.getUserAgentString().replace("; wv", "").replaceAll("Version/\\d+\\.\\d+ ", "");
+        if (baseUA == null) baseUA = s.getUserAgentString().replace("; wv", "").replaceAll("Version/\\d+\\.\\d+ ", "") + " Nitroxyde/" + Updater.installed(this);
         s.setUserAgentString(baseUA);
         CookieManager.getInstance().setAcceptCookie(true);
         applySiteSettings(wv);
@@ -1152,7 +1152,7 @@ public class MainActivity extends Activity implements Music.Listener {
         if (webPage && t != null) {
             s.toggle(R.drawable.ic_desktop, "Version pour ordinateur", null, t.desktop, on -> {
                 t.desktop = on;
-                w.getSettings().setUserAgentString(on ? baseUA.replaceAll("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "") : baseUA);
+                w.getSettings().setUserAgentString(on ? baseUA.replaceAll("\\(Linux; Android[^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "").replaceAll(host(u).endsWith("whatsapp.com") ? " Nitroxyde/\\S+" : "$^", "") : baseUA);   // WhatsApp Web refuse tout nom ajouté après « Chrome »
                 w.reload();
             });
             s.row(R.drawable.ic_install, "Installer l'appli", "Sur l'écran d'accueil, en plein écran", () -> WebApps.install(this, w, t.icon));

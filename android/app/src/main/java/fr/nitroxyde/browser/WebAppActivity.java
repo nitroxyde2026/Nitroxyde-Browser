@@ -201,7 +201,7 @@ public final class WebAppActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setOffscreenPreRaster(true);   // défilement plus fluide : la page est préparée au-delà de l'écran
         s.setTextZoom(store.num("zoom", 100));
-        s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replaceAll("Version/\\d+\\.\\d+ ", ""));   // comme Chrome : connexion Google acceptée
+        s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replaceAll("Version/\\d+\\.\\d+ ", "") + " Nitroxyde/" + Updater.installed(this));   // moteur Chrome + notre nom, comme Edge ou Opera
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, !store.bool("cookies3", false));
         w.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
