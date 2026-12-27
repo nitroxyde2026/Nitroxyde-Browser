@@ -1,0 +1,6 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "composedMessage CONTAINS "NX ""
+Timestamp               Ty Process[PID:TID]
+2026-12-27 11:37:17.573 Df Nitroxyde[16619:d57f] (Foundation) NX bloqueur pret : 6 fichiers, 170231 regles
+2026-12-27 11:39:06.006 Df Nitroxyde[21037:102f0] (Foundation) NX bloqueur pret : 6 fichiers, 170231 regles
+2026-12-27 11:39:46.192 Df Nitroxyde[21551:10977] (Foundation) NX bloqueur pret : 6 fichiers, 170231 regles
