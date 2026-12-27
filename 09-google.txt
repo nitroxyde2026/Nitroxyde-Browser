@@ -1,0 +1,154 @@
+Attributes: Application, 0x104b6e360, pid: 16528, label: 'Nitroxyde'
+Element subtree:
+ →Application, 0x104b6e360, pid: 16528, label: 'Nitroxyde'
+    Window (Main), 0x104b70d00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104b6c490, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104b6d920, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x104b6ff30, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x104b70600, {{0.0, 0.0}, {402.0, 118.0}}
+              Other, 0x104b6e010, {{4.0, 68.0}, {394.0, 44.0}}
+                Button, 0x104b6ba70, {{4.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Accueil', label: 'Accueil'
+                Other, 0x104b717e0, {{50.0, 68.0}, {264.0, 44.0}}
+                  TextField, 0x104b6d220, {{86.0, 68.0}, {186.0, 44.0}}, identifier: 'adresse', placeholderValue: 'Recherche ou adresse', value: accounts.google.com
+                  Button, 0x104b6acc0, {{272.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Actualiser', label: 'Actualiser'
+                  Image, 0x104b6dcc0, {{63.0, 81.0}, {15.0, 18.3}}, identifier: 'lock.fill', label: 'verrouiller'
+                Button, 0x104b6b710, {{356.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Menu', label: 'Menu'
+                Button, 0x104b6c140, {{324.0, 76.0}, {28.0, 28.0}}, identifier: 'nx-Onglets', label: 'Onglets'
+                  StaticText, 0x104b6b010, {{334.7, 82.0}, {7.0, 16.0}}, label: '1'
+            Other, 0x104b67ce0, {{0.0, 118.0}, {402.0, 756.0}}
+              WebView, 0x104b6b390, {{0.0, 118.0}, {402.0, 756.0}}
+                WebView, 0x104b64cf0, {{0.0, 118.0}, {402.0, 756.0}}
+                  WebView, 0x104b6bdc0, {{0.0, 118.0}, {402.0, 756.0}}
+                    Other, 0x104b92dc0, {{0.0, 0.0}, {402.0, 757.0}}
+                      Other, 0x104b67280, {{0.0, 0.0}, {402.0, 757.0}}
+                        Other, 0x104b6d5b0, {{0.0, 84.0}, {402.0, 757.0}}
+                          Other, 0x104b66f20, {{0.0, 84.0}, {402.0, 757.0}}, label: 'YouTube'
+                            Other, 0x104b66bc0, {{8.0, 108.0}, {370.0, 401.0}}, label: 'main'
+                              Other, 0x104b66850, {{24.0, 179.0}, {354.0, 42.0}}, label: 'Connexion', value: 1
+                                StaticText, 0x104b65730, {{24.0, 179.0}, {155.0, 42.0}}, label: 'Connexion', value: Connexion
+                              Other, 0x104b5c980, {{24.0, 236.0}, {354.0, 25.0}}
+                                StaticText, 0x104b6a930, {{24.0, 237.0}, {140.0, 22.0}}, label: 'Accéder à YouTube', value: Accéder à YouTube
+                              TextField, 0x104b6f4e0, {{26.0, 302.0}, {350.0, 53.0}}, label: 'Adresse e-mail ou téléphone', value: nxtest.essai.navig..., Keyboard Focused, Focused
+                              Other, 0x104b6ea60, {{24.0, 359.0}, {354.0, 18.0}}
+                                StaticText, 0x104b69170, {{48.0, 359.0}, {181.0, 17.0}}, label: 'Impossible de trouver ce compte', value: Impossible de trou...
+                              Other, 0x104b7ccd0, {{24.0, 376.0}, {354.0, 33.0}}
+                                Button, 0x104ba8e00, {{24.0, 385.0}, {168.0, 20.0}}, label: 'Adresse e-mail oubliée ?'
+                              Other, 0x104baa6e0, {{281.0, 456.0}, {97.0, 53.0}}
+                                Button, 0x104b7d030, {{281.0, 462.0}, {97.0, 41.0}}, label: 'Suivant'
+                              Other, 0x104b87e70, {{7.0, 456.0}, {143.0, 53.0}}
+                                Other, 0x104bab130, {{7.0, 456.0}, {143.0, 53.0}}
+                                  Other, 0x104baadd0, {{7.0, 462.0}, {143.0, 41.0}}, label: 'Créer un compte'
+                            Other, 0x104baaa60, {{8.0, 745.0}, {370.0, 96.0}}, label: 'content information'
+                              Other, 0x104ba9850, {{8.0, 761.0}, {156.0, 33.0}}
+                                Other, 0x104bab490, {{8.0, 761.0}, {156.0, 33.0}}, label: 'Changer de langue ​Français (France)', value: Français (France)
+
+                              Other, 0x104b58170, {{12.0, 801.0}, {253.0, 32.0}}
+                                Other, 0x104b683c0, {{12.0, 801.0}, {49.0, 32.0}}
+                                  Link, 0x104b88870, {{24.0, 808.0}, {25.0, 17.0}}, label: 'Ouvrir le centre d'aide Compte Google (externe, s'ouvre dans une nouvelle fenêtre)'
+                                    StaticText, 0x104ba94c0, {{24.0, 808.0}, {25.0, 17.0}}, label: 'Ouvrir le centre d'aide Compte Google (externe, s'ouvre dans une nouvelle fenêtre)', value: Aide
+                                Other, 0x104ba8700, {{68.0, 801.0}, {106.0, 32.0}}
+                                  Link, 0x104b664e0, {{80.0, 808.0}, {82.0, 17.0}}, label: 'Règles de confidentialité (externe, s'ouvre dans une nouvelle fenêtre)'
+                                    StaticText, 0x104ba8a90, {{80.0, 808.0}, {82.0, 17.0}}, label: 'Règles de confidentialité (externe, s'ouvre dans une nouvelle fenêtre)', value: Confidentialité
+                                Other, 0x104ba9160, {{181.0, 801.0}, {85.0, 32.0}}
+                                  Link, 0x104ba6f00, {{193.0, 808.0}, {60.0, 17.0}}, label: 'Conditions d'utilisation de Google (lien externe, s'ouvre dans une nouvelle fenêtre)'
+                                    StaticText, 0x104ba83b0, {{193.0, 808.0}, {60.0, 17.0}}, label: 'Conditions d'utilisation de Google (lien externe, s'ouvre dans une nouvelle fenêtre)', value: Conditions
+                            Other, 0x104ba7ce0, {{0.0, 84.0}, {4.0, 5.0}}
+                              Other, 0x104ba8050, {{2.0, 2.0}, {0.0, 0.0}}
+                                Other, 0x104ba75c0, {{2.0, 86.0}, {4.0, 5.0}}
+                  Other, 0x104ba7950, {{369.0, 146.0}, {30.0, 348.0}}, label: 'Barre de défilement verticale, 3 pages', value: 9 %
+                    Other, 0x104ba7270, {{396.0, 159.0}, {3.0, 227.7}}
+                  Other, 0x104ba64b0, {{56.0, 461.0}, {290.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x104ba6b70, {{59.0, 488.0}, {284.0, 3.0}}
+                  Other, 0x104ba6820, {{369.0, 146.0}, {30.0, 348.0}}, label: 'Barre de défilement verticale, 3 pages', value: 9 %
+                    Other, 0x104ba5340, {{396.0, 159.0}, {3.0, 227.7}}
+                  Other, 0x104ba6140, {{56.0, 461.0}, {290.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x104ba5dd0, {{59.0, 488.0}, {284.0, 3.0}}
+    Window, 0x104ba4c50, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104ba5a60, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104ba56d0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104ba4fb0, {{0.0, 494.0}, {402.0, 380.0}}
+          Other, 0x104ba48e0, {{0.0, 494.0}, {402.0, 44.0}}
+            Other, 0x104ba3e60, {{0.0, 494.0}, {402.0, 44.0}}
+          Other, 0x104ba4550, {{0.0, 494.0}, {402.0, 44.0}}
+            Other, 0x104ba41f0, {{0.0, 494.0}, {402.0, 44.0}}
+              Toolbar, 0x104b93f60, {{0.0, 494.0}, {402.0, 44.0}}, identifier: 'Toolbar', label: 'Barre d’outils'
+                Other, 0x104b92a30, {{0.0, 494.0}, {402.0, 44.0}}
+                  Other, 0x104b934d0, {{0.0, 494.0}, {402.0, 44.0}}
+                    Button, 0x104b96600, {{0.0, 494.0}, {47.7, 44.0}}, label: 'Précédent', Disabled
+                    Button, 0x104b96ca0, {{50.7, 494.0}, {33.7, 44.0}}, label: 'Suivant', Disabled
+                    Button, 0x104ba1b00, {{353.7, 494.0}, {48.3, 44.0}}, label: 'OK'
+          Other, 0x104b9fec0, {{0.0, 538.0}, {402.0, 336.0}}, identifier: 'inputView'
+    Window, 0x104b9e600, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104ba05c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104ba0940, {{0.0, 494.0}, {402.0, 380.0}}
+          Other, 0x104ba0240, {{0.0, 494.0}, {402.0, 44.0}}
+          Other, 0x104ba30e0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x104ba37a0, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x104ba3b00, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'CenterPageView'
+                Other, 0x104b9e270, {{0.0, -62.0}, {402.0, 1245.0}}
+                  ScrollView, 0x104b9d5f0, {{0.0, 538.0}, {402.0, 45.0}}
+                Other, 0x104b9cef0, {{0.0, 538.0}, {402.0, 45.0}}
+                  Other, 0x104b9d980, {{0.0, 538.0}, {402.0, 45.0}}, label: 'Prédictions de saisie'
+                    Other, 0x104b9e990, {{0.0, 538.0}, {402.0, 45.0}}
+                      Other, 0x104b9f7a0, {{30.0, 538.0}, {342.0, 45.0}}
+                        Button, 0x104b9ed10, {{30.0, 538.0}, {342.0, 45.0}}, label: 'Passwords'
+                          Image, 0x104b9def0, {{150.5, 552.0}, {13.0, 23.0}}, identifier: 'kb-autofill-key'
+          Other, 0x104b9f420, {{0.0, 538.0}, {402.0, 336.0}}
+            Other, 0x104ba2650, {{0.0, 538.0}, {402.0, 336.0}}
+              Other, 0x104ba3430, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x104b9f090, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x104b9fb40, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x104b9b8c0, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x104b976f0, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x104ba29f0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x104ba2d70, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x104b97a50, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x104b9cb60, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x104b9c450, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x104b9c7e0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x104b9ad80, {{2.0, 590.0}, {40.0, 54.0}}, label: 'q'
+                  Key, 0x104b9d260, {{42.0, 590.0}, {40.0, 54.0}}, label: 'w'
+                  Key, 0x10510f890, {{82.0, 590.0}, {40.0, 54.0}}, label: 'e'
+                  Key, 0x10517d360, {{122.0, 590.0}, {40.0, 54.0}}, label: 'r'
+                  Key, 0x10515b490, {{162.0, 590.0}, {40.0, 54.0}}, label: 't'
+                  Key, 0x105187500, {{202.0, 590.0}, {40.0, 54.0}}, label: 'y'
+                  Key, 0x10518d060, {{242.0, 590.0}, {40.0, 54.0}}, label: 'u'
+                  Key, 0x10513ec30, {{282.0, 590.0}, {40.0, 54.0}}, label: 'i'
+                  Key, 0x1051821a0, {{322.0, 590.0}, {40.0, 54.0}}, label: 'o'
+                  Key, 0x1051822c0, {{362.0, 590.0}, {40.0, 54.0}}, label: 'p'
+                  Key, 0x105195000, {{22.0, 644.0}, {40.0, 54.0}}, label: 'a'
+                  Key, 0x105195120, {{62.0, 644.0}, {40.0, 54.0}}, label: 's'
+                  Key, 0x105191890, {{102.0, 644.0}, {40.0, 54.0}}, label: 'd'
+                  Key, 0x1051919b0, {{142.0, 644.0}, {40.0, 54.0}}, label: 'f'
+                  Key, 0x105191050, {{182.0, 644.0}, {40.0, 54.0}}, label: 'g'
+                  Key, 0x105191170, {{222.0, 644.0}, {40.0, 54.0}}, label: 'h'
+                  Key, 0x10518f020, {{262.0, 644.0}, {40.0, 54.0}}, label: 'j'
+                  Key, 0x10518f140, {{302.0, 644.0}, {40.0, 54.0}}, label: 'k'
+                  Key, 0x10518bc80, {{342.0, 644.0}, {40.0, 54.0}}, label: 'l'
+                  Button, 0x10518bda0, {{2.0, 698.0}, {52.0, 54.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x1051903f0, {{62.0, 698.0}, {40.0, 54.0}}, label: 'z'
+                  Key, 0x10518d340, {{102.0, 698.0}, {40.0, 54.0}}, label: 'x'
+                  Key, 0x10518d460, {{142.0, 698.0}, {40.0, 54.0}}, label: 'c'
+                  Key, 0x10517bdf0, {{182.0, 698.0}, {40.0, 54.0}}, label: 'v'
+                  Key, 0x10517bf10, {{222.0, 698.0}, {40.0, 54.0}}, label: 'b'
+                  Key, 0x10518f440, {{262.0, 698.0}, {40.0, 54.0}}, label: 'n'
+                  Key, 0x10518f560, {{302.0, 698.0}, {40.0, 54.0}}, label: 'm'
+                  Key, 0x10518c6e0, {{350.0, 698.0}, {52.0, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x10518c800, {{2.0, 752.0}, {50.0, 54.0}}, identifier: 'more', label: 'numbers'
+                  Button, 0x10518ffd0, {{52.0, 752.0}, {50.0, 54.0}}, identifier: 'emoji', label: 'Emoji'
+                  Key, 0x1051900f0, {{102.0, 752.0}, {200.0, 54.0}}, identifier: 'space', label: 'space'
+                  Button, 0x10518b860, {{302.0, 752.0}, {100.0, 54.0}}, identifier: 'Go', label: 'go'
+          Other, 0x104b97000, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x104b94d10, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Clavier suivant', value: Français (France)
+              StaticText, 0x104b96280, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x104b97380, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dicter'
+              StaticText, 0x104b95790, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x104b93870, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dicter'
+              StaticText, 0x104b95430, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x104b6e360, pid: 16528, label: 'Nitroxyde'
+Query chain:
+ →Find: Target Application 'fr.nitroxyde.browser'
+  Output: {
+    Application, 0x104b99f80, pid: 16528, label: 'Nitroxyde'
+  }

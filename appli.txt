@@ -1,0 +1,16 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "composedMessage CONTAINS "NX ""
+Timestamp               Ty Process[PID:TID]
+2026-12-27 12:35:42.090 Df Nitroxyde[8651:71ad] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:36:47.490 Df Nitroxyde[11929:95aa] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:37:17.739 Df Nitroxyde[12850:a046] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:37:50.155 Df Nitroxyde[14483:b0dc] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:38:00.793 Df Nitroxyde[14739:b46e] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:38:07.289 Df Nitroxyde[14913:b6bb] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:39:01.041 Df Nitroxyde[16528:c972] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:39:29.282 Df Nitroxyde[17346:d27b] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:40:27.291 Df Nitroxyde[19728:ec6e] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:40:58.844 Df NitroxydeTests-Runner[11467:8f75] (Foundation) NX score : 100 points out of 100 (11 services, 22 checks)
+2026-12-27 12:41:07.286 Df Nitroxyde[21611:ff0f] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+2026-12-27 12:41:44.440 Df Nitroxyde[22810:10b4f] (Foundation) NX bloqueur pret : 6 fichiers, 170250 regles
+Child process terminated with signal 15: Terminated

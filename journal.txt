@@ -1,0 +1,26 @@
+Xcode 16.4
+Build version 16F6
+{ version: 1798374571025, files: 6, rules: 170250 } réseau 126551 exceptions 3824 masquage 13385 [ 33824, 33824, 33824, 33824, 10375, 13385 ]
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/Nitroxyde-Browser/Nitroxyde-Browser/ios/Nitroxyde.xcodeproj
+total 54432
+-rw-r--r--  1 runner  staff  27856861 Dec 27 12:30 Nitroxyde-iOS.ipa
+drwxr-xr-x  3 runner  staff        96 Dec 27 12:30 Payload
+e51cb943b9e17c48e5bf0a7bd9fabd4056d699c2121ad97bb7129fa30082b46e  ipa/Nitroxyde-iOS.ipa
+    iPhone 17 Pro (364BE462-64FB-4DF8-8207-68405537E436) (Shutdown) 
+fr.nitroxyde.browser: 8651
+8651	0	UIKitApplication:fr.nitroxyde.browser[3603][rb-legacy]
+Test Case '-[NitroxydeTests.Parcours test1Lancement]' started.
+Test Case '-[NitroxydeTests.Parcours test1Lancement]' passed (39.902 seconds).
+Test Case '-[NitroxydeTests.Parcours test2ReglagesEtTheme]' started.
+/Users/runner/work/Nitroxyde-Browser/Nitroxyde-Browser/ios/Tests/Parcours.swift:32: error: -[NitroxydeTests.Parcours test2ReglagesEtTheme] : XCTAssertTrue failed - réglages non ouverts
+Test Case '-[NitroxydeTests.Parcours test2ReglagesEtTheme]' failed (49.494 seconds).
+Test Case '-[NitroxydeTests.Parcours test3RechercheEtOnglets]' started.
+Test Case '-[NitroxydeTests.Parcours test3RechercheEtOnglets]' passed (53.476 seconds).
+Test Case '-[NitroxydeTests.Parcours test4Google]' started.
+Test Case '-[NitroxydeTests.Parcours test4Google]' passed (27.856 seconds).
+Test Case '-[NitroxydeTests.Parcours test5Bloqueur]' started.
+2026-12-27 12:40:58.844616+0000 NitroxydeTests-Runner[11467:36725] NX score : 100 points out of 100 (11 services, 22 checks)
+Test Case '-[NitroxydeTests.Parcours test5Bloqueur]' passed (161.608 seconds).

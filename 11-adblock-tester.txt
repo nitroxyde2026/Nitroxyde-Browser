@@ -1,0 +1,289 @@
+Attributes: Application, 0x104a6e230, pid: 19728, label: 'Nitroxyde'
+Element subtree:
+ →Application, 0x104a6e230, pid: 19728, label: 'Nitroxyde'
+    Window (Main), 0x104a74fd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x104a74150, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x104a73d30, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x104a74570, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x104a74990, {{0.0, 0.0}, {402.0, 118.0}}
+              Other, 0x104a6de10, {{4.0, 68.0}, {394.0, 44.0}}
+                Button, 0x104a6d9f0, {{4.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Accueil', label: 'Accueil'
+                Other, 0x104ab9110, {{50.0, 68.0}, {264.0, 44.0}}
+                  TextField, 0x104ab9530, {{86.0, 68.0}, {186.0, 44.0}}, identifier: 'adresse', placeholderValue: 'Recherche ou adresse', value: adblock-tester.com
+                  Button, 0x104ab9950, {{272.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Actualiser', label: 'Actualiser'
+                  Image, 0x104ab8b70, {{63.0, 81.0}, {15.0, 18.3}}, identifier: 'lock.fill', label: 'verrouiller'
+                Button, 0x104aba5b0, {{356.0, 68.0}, {42.0, 44.0}}, identifier: 'nx-Menu', label: 'Menu'
+                Button, 0x104aba190, {{324.0, 76.0}, {28.0, 28.0}}, identifier: 'nx-Onglets', label: 'Onglets'
+                  StaticText, 0x104ab9d70, {{334.7, 82.0}, {7.0, 16.0}}, label: '1'
+            Other, 0x104a75610, {{0.0, 118.0}, {402.0, 756.0}}
+              WebView, 0x104a75730, {{0.0, 118.0}, {402.0, 756.0}}
+                WebView, 0x104a7e7d0, {{0.0, 118.0}, {402.0, 756.0}}
+                  WebView, 0x104a7e8f0, {{0.0, 118.0}, {402.0, 756.0}}
+                    Other, 0x104a7ea10, {{0.0, 0.0}, {402.0, 756.0}}
+                      Other, 0x104a7eb30, {{0.0, 0.0}, {402.0, 756.0}}
+                        Other, 0x104a7ec50, {{0.0, 118.0}, {402.0, 756.0}}
+                          Other, 0x104a7ed70, {{0.0, 118.0}, {402.0, 5272.0}}, label: 'AdBlock Tester: test your AdBlock extensions', Focused
+                            Other, 0x104a7ee90, {{214.0, 177.0}, {162.0, 24.0}}, label: 'Night mode', Focused
+                              StaticText, 0x104a7efb0, {{232.0, 178.0}, {86.0, 21.0}}, label: 'Night mode', value: Night mode, Focused
+                            Other, 0x104a7f0d0, {{116.0, 250.0}, {251.0, 108.0}}, label: 'AdBlock Tester (version 3.1.1 from 11/23/2023)', value: 1, Focused
+                              StaticText, 0x104a7f1f0, {{116.0, 250.0}, {142.0, 81.0}}, label: 'AdBlock Tester', value: AdBlock Tester, Focused
+                              StaticText, 0x104a7f310, {{116.0, 338.0}, {6.0, 20.0}}, label: '(', value: (, Focused
+                              StaticText, 0x104a7f430, {{121.0, 338.0}, {52.0, 20.0}}, label: 'version', value: version, Focused
+                              StaticText, 0x104a7f550, {{172.0, 338.0}, {5.0, 20.0}}, label: ' ', value:  , Focused
+                              StaticText, 0x104a7f670, {{176.0, 338.0}, {30.0, 20.0}}, label: '3.1.1', value: 3.1.1, Focused
+                              StaticText, 0x10510c640, {{209.0, 338.0}, {34.0, 20.0}}, label: 'from', value: from, Focused
+                              StaticText, 0x10518e3c0, {{242.0, 338.0}, {5.0, 20.0}}, label: ' ', value:  , Focused
+                              StaticText, 0x10518e4e0, {{246.0, 338.0}, {78.0, 20.0}}, label: '11/23/2023', value: 11/23/2023, Focused
+                              StaticText, 0x105195840, {{323.0, 338.0}, {7.0, 20.0}}, label: ')', value: ), Focused
+                            Other, 0x105195960, {{26.0, 382.0}, {351.0, 610.0}}, Focused
+                              StaticText, 0x10515aa10, {{26.0, 385.0}, {336.0, 169.0}}, label: 'Choosing an ad blocker but don't know where to test it? This site contains various advertising and analytic services you can use to test the effectiveness of your Adblocker. Some examples of Adblockers you can test are:', value: Choosing an ad blo..., Focused
+                              StaticText, 0x10515ab30, {{26.0, 559.0}, {304.0, 82.0}}, label: 'Total Adblock, AdBlock, AdBlock Plus, AdGuard, Ghostery, uBlock Origin, AdBlocker Ultimate and others.', value: Total Adblock, AdB..., Focused
+                              StaticText, 0x10515ac50, {{26.0, 675.0}, {303.0, 53.0}}, label: 'RECOMMENDED IF YOUR SCORE IS UNDER 90/100:', value: RECOMMENDED IF YOU..., Focused
+                              StaticText, 0x10515ad70, {{26.0, 704.0}, {346.0, 111.0}}, label: 'Total Adblock blocked the most ads + tracking scripts in our tests. It’s currently up to 80% off (limited-time discount).', value: Total Adblock bloc..., Focused
+                              Link, 0x10515b0b0, {{26.0, 791.0}, {349.0, 53.0}}, label: '👉 Improve your score with Total Adblock', Focused
+                                StaticText, 0x10515b1d0, {{26.0, 791.0}, {349.0, 53.0}}, label: '👉 Improve your score with Total Adblock', value: 👉 Improve your sc..., Focused
+                              StaticText, 0x105148050, {{26.0, 878.0}, {292.0, 24.0}}, label: 'BEST RATED AD BLOCKERS 2026', value: BEST RATED AD BLOC..., Focused
+                              StaticText, 0x105148170, {{26.0, 878.0}, {349.0, 82.0}}, label: 'We put together a full breakdown of the top ad blockers in 2025.', value: We put together a ..., Focused
+                              Link, 0x105148290, {{26.0, 936.0}, {317.0, 53.0}}, label: 'See our top picks and how they scored', Focused
+                                StaticText, 0x1051483b0, {{26.0, 936.0}, {317.0, 53.0}}, label: 'See our top picks and how they scored', value: See our top picks ..., Focused
+                              StaticText, 0x1051484d0, {{158.0, 965.0}, {6.0, 24.0}}, label: '.', value: ., Focused
+                            Other, 0x1051485f0, {{26.0, 1018.0}, {351.0, 233.0}}, Focused
+                              StaticText, 0x105148710, {{58.0, 1021.0}, {311.0, 53.0}}, label: 'Using multiple ad blockers at the same time can', value: Using multiple ad ..., Focused
+                              StaticText, 0x105148830, {{131.0, 1050.0}, {94.0, 24.0}}, label: 'negatively', value: negatively , Focused
+                              StaticText, 0x105148950, {{224.0, 1050.0}, {137.0, 24.0}}, label: 'affect their work.', value: affect their work., Focused
+                              StaticText, 0x105148a70, {{58.0, 1108.0}, {312.0, 82.0}}, label: 'Due to caching when refreshing the page, the results of the previous check may still be visible. To avoid this, try', value: Due to caching whe..., Focused
+                              Link, 0x105148b90, {{58.0, 1195.0}, {264.0, 53.0}}, label: 'refreshing the page with clearing cache', Focused
+                                StaticText, 0x105148cb0, {{58.0, 1195.0}, {264.0, 53.0}}, label: 'refreshing the page with clearing cache', value: refreshing the pag..., Focused
+                              StaticText, 0x105148dd0, {{106.0, 1224.0}, {6.0, 24.0}}, label: '.', value: ., Focused
+                            Other, 0x105148ef0, {{26.0, 1372.0}, {41.0, 23.0}}, Focused
+                            Other, 0x105149010, {{26.0, 1325.0}, {333.0, 36.0}}, label: 'Contextual advertising', value: 2, Focused
+                              Other, 0x105149130, {{26.0, 1325.0}, {306.0, 36.0}}, label: 'Contextual advertising', value: 2, Focused
+                                StaticText, 0x105149250, {{26.0, 1325.0}, {306.0, 36.0}}, label: 'Contextual advertising', value: Contextual adverti..., Focused
+                            Other, 0x105149370, {{84.0, 1373.0}, {72.0, 21.0}}, Focused
+                              StaticText, 0x105149490, {{91.0, 1373.0}, {58.0, 19.0}}, label: 'medium', value: medium, Focused
+                            Button, 0x1051495b0, {{173.0, 1373.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x1051496d0, {{26.0, 1412.0}, {351.0, 320.0}}, Focused
+                              StaticText, 0x1051497f0, {{26.0, 1415.0}, {349.0, 111.0}}, label: 'Usually this is the most important type of ADS, but ADS providers blocks this website, so right now it's not reliable way of testing it.', value: Usually this is th..., Focused
+                              StaticText, 0x105189990, {{26.0, 1560.0}, {348.0, 169.0}}, label: 'This is the most common form of advertising and tracking on the internet. It’s very easy for website owners to set up. These services collect data about you in order to find the right advertisement for you.', value: This is the most c..., Focused
+                            Other, 0x105189c70, {{44.0, 1768.0}, {33.0, 19.0}}, Focused
+                            Other, 0x10518a0d0, {{94.0, 1765.0}, {229.0, 24.0}}, label: 'Custom', value: 4, Focused
+                              Other, 0x10518a1f0, {{94.0, 1765.0}, {68.0, 24.0}}, label: 'Custom', value: 4, Focused
+                                StaticText, 0x10518a4d0, {{94.0, 1765.0}, {68.0, 24.0}}, label: 'Custom', value: Custom, Focused
+                            Button, 0x10518a5f0, {{340.0, 1767.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x10518a710, {{44.0, 1804.0}, {333.0, 122.0}}, Focused
+                              Other, 0x10518a830, {{44.0, 1804.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x10518a950, {{44.0, 1807.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x10517f2e0, {{154.0, 1807.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x10517f400, {{168.0, 1807.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x10517f520, {{44.0, 1842.0}, {333.0, 84.0}}, label: 'Block visibility:  ✅ test passed', Focused
+                                StaticText, 0x10517f640, {{44.0, 1845.0}, {114.0, 24.0}}, label: 'Block visibility', value: Block visibility, Focused
+                                StaticText, 0x10517f760, {{157.0, 1845.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x10517f880, {{171.0, 1845.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x10516c860, {{44.0, 1962.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a7f790, {{94.0, 1959.0}, {229.0, 24.0}}, label: 'Google AdSense', value: 4, Focused
+                              Other, 0x104a7f8b0, {{94.0, 1959.0}, {142.0, 24.0}}, label: 'Google AdSense', value: 4, Focused
+                                StaticText, 0x104a7f9d0, {{94.0, 1959.0}, {142.0, 24.0}}, label: 'Google AdSense', value: Google AdSense, Focused
+                            Button, 0x104a7faf0, {{340.0, 1961.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a7fc10, {{44.0, 1998.0}, {333.0, 122.0}}, Focused
+                              Other, 0x104a7fd30, {{44.0, 1998.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a7fe50, {{44.0, 2001.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a7ff70, {{154.0, 2001.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a80090, {{168.0, 2001.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a801b0, {{44.0, 2036.0}, {333.0, 84.0}}, label: 'Block visibility:  ✅ test passed', Focused
+                                StaticText, 0x104a802d0, {{44.0, 2039.0}, {114.0, 24.0}}, label: 'Block visibility', value: Block visibility, Focused
+                                StaticText, 0x104a803f0, {{157.0, 2039.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a80510, {{171.0, 2039.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104a80630, {{44.0, 2156.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a80750, {{94.0, 2153.0}, {229.0, 24.0}}, label: 'Yandex Direct', value: 4, Focused
+                              Other, 0x104a80870, {{94.0, 2153.0}, {120.0, 24.0}}, label: 'Yandex Direct', value: 4, Focused
+                                StaticText, 0x104a80990, {{94.0, 2153.0}, {120.0, 24.0}}, label: 'Yandex Direct', value: Yandex Direct, Focused
+                            Button, 0x104a80ab0, {{340.0, 2155.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a80bd0, {{44.0, 2192.0}, {333.0, 122.0}}, Focused
+                              Other, 0x104a80cf0, {{44.0, 2192.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a80e10, {{44.0, 2195.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a80f30, {{154.0, 2195.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a81050, {{168.0, 2195.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a81170, {{44.0, 2230.0}, {333.0, 84.0}}, label: 'Block visibility:  ✅ test passed', Focused
+                                StaticText, 0x104a81290, {{44.0, 2233.0}, {114.0, 24.0}}, label: 'Block visibility', value: Block visibility, Focused
+                                StaticText, 0x104a813b0, {{157.0, 2233.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a814d0, {{171.0, 2233.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104a815f0, {{26.0, 2435.0}, {41.0, 24.0}}, Focused
+                            Other, 0x104a81710, {{26.0, 2388.0}, {333.0, 36.0}}, label: 'Analytics Tools', value: 2, Focused
+                              Other, 0x104a81830, {{26.0, 2388.0}, {204.0, 36.0}}, label: 'Analytics Tools', value: 2, Focused
+                                StaticText, 0x104a81950, {{26.0, 2388.0}, {203.0, 36.0}}, label: 'Analytics Tools', value: Analytics Tools, Focused
+                            Other, 0x104a81a70, {{84.0, 2436.0}, {72.0, 21.0}}, Focused
+                              StaticText, 0x104a81b90, {{91.0, 2437.0}, {58.0, 19.0}}, label: 'medium', value: medium, Focused
+                            Button, 0x104a81cb0, {{173.0, 2437.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a81dd0, {{26.0, 2476.0}, {351.0, 146.0}}, Focused
+                              StaticText, 0x104a81ef0, {{26.0, 2479.0}, {346.0, 140.0}}, label: 'These services monitor your actions on the site and collect information about you. They are only useful to the sites' owners. Unfortunately, blocking them sometimes can completely break the site.', value: These services mon..., Focused
+                            Other, 0x104a82010, {{44.0, 2657.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a82280, {{94.0, 2654.0}, {229.0, 24.0}}, label: 'Google Analytics', value: 4, Focused
+                              Other, 0x104a823a0, {{94.0, 2654.0}, {146.0, 24.0}}, label: 'Google Analytics', value: 4, Focused
+                                StaticText, 0x104a824c0, {{94.0, 2654.0}, {146.0, 24.0}}, label: 'Google Analytics', value: Google Analytics, Focused
+                            Button, 0x104a825e0, {{340.0, 2657.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a82700, {{44.0, 2694.0}, {333.0, 68.0}}, Focused
+                              Other, 0x104a82820, {{44.0, 2694.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a82940, {{44.0, 2697.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a82a60, {{154.0, 2697.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a82b80, {{168.0, 2697.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a82ca0, {{44.0, 2732.0}, {333.0, 30.0}}, label: 'Script execution:  ✅ test passed', Focused
+                                StaticText, 0x104a82dc0, {{44.0, 2735.0}, {130.0, 24.0}}, label: 'Script execution', value: Script execution, Focused
+                                StaticText, 0x104a82ee0, {{173.0, 2735.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a83000, {{187.0, 2735.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104a83120, {{44.0, 2797.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a83240, {{94.0, 2794.0}, {229.0, 24.0}}, label: 'Hotjar', value: 4, Focused
+                              Other, 0x104a83360, {{94.0, 2794.0}, {54.0, 24.0}}, label: 'Hotjar', value: 4, Focused
+                                StaticText, 0x104a83480, {{94.0, 2794.0}, {54.0, 24.0}}, label: 'Hotjar', value: Hotjar, Focused
+                            Button, 0x104a835a0, {{340.0, 2797.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a836c0, {{44.0, 2834.0}, {333.0, 68.0}}, Focused
+                              Other, 0x104a837e0, {{44.0, 2834.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a83900, {{44.0, 2837.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a83a20, {{154.0, 2837.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a83b40, {{168.0, 2837.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a83c60, {{44.0, 2872.0}, {333.0, 30.0}}, label: 'Script execution:  ✅ test passed', Focused
+                                StaticText, 0x104a83d80, {{44.0, 2875.0}, {130.0, 24.0}}, label: 'Script execution', value: Script execution, Focused
+                                StaticText, 0x104a83ea0, {{173.0, 2875.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a83fc0, {{187.0, 2875.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104a840e0, {{44.0, 2937.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a84200, {{94.0, 2934.0}, {229.0, 24.0}}, label: 'Yandex.Metrica', value: 4, Focused
+                              Other, 0x104a84320, {{94.0, 2934.0}, {135.0, 24.0}}, label: 'Yandex.Metrica', value: 4, Focused
+                                StaticText, 0x104a84440, {{94.0, 2934.0}, {135.0, 24.0}}, label: 'Yandex.Metrica', value: Yandex.Metrica, Focused
+                            Button, 0x104a84560, {{340.0, 2937.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a84680, {{44.0, 2974.0}, {333.0, 68.0}}, Focused
+                              Other, 0x104a847a0, {{44.0, 2974.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a848c0, {{44.0, 2977.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a849e0, {{154.0, 2977.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x10516c980, {{168.0, 2977.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x10516caa0, {{44.0, 3012.0}, {333.0, 30.0}}, label: 'Script execution:  ✅ test passed', Focused
+                                StaticText, 0x10516cbc0, {{44.0, 3015.0}, {130.0, 24.0}}, label: 'Script execution', value: Script execution, Focused
+                                StaticText, 0x104b70d00, {{173.0, 3015.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104b6c490, {{187.0, 3015.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104b67280, {{26.0, 3163.0}, {41.0, 23.0}}, Focused
+                            Other, 0x104ba7ce0, {{26.0, 3116.0}, {333.0, 36.0}}, label: 'Banner advertising', value: 2, Focused
+                              Other, 0x104b66f20, {{26.0, 3116.0}, {254.0, 36.0}}, label: 'Banner advertising', value: 2, Focused
+                                StaticText, 0x104ba8050, {{26.0, 3116.0}, {254.0, 36.0}}, label: 'Banner advertising', value: Banner advertising, Focused
+                            Other, 0x104baaa60, {{84.0, 3164.0}, {40.0, 21.0}}, Focused
+                              StaticText, 0x104b6d5b0, {{91.0, 3164.0}, {26.0, 19.0}}, label: 'low', value: low, Focused
+                            Button, 0x104ba9160, {{141.0, 3164.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104b6ff30, {{26.0, 3203.0}, {351.0, 262.0}}, Focused
+                              StaticText, 0x104ba48e0, {{26.0, 3206.0}, {345.0, 256.0}}, label: 'This type of advertising is often used on large websites that sell ad space. It is difficult to block because it is difficult to distinguish between an advertising image and a regular image. Often the rules are written for each site separately, so this check is not entirely accurate. It only checks for the presence of keywords in the file path and the availability of Flash.', value: This type of adver..., Focused
+                            Other, 0x104b6d920, {{44.0, 3501.0}, {33.0, 19.0}}, Focused
+                            Other, 0x10516cce0, {{94.0, 3498.0}, {229.0, 24.0}}, label: 'Flash banners', value: 4, Focused
+                              Other, 0x10516ce00, {{94.0, 3498.0}, {121.0, 24.0}}, label: 'Flash banners', value: 4, Focused
+                                StaticText, 0x10516cf20, {{94.0, 3498.0}, {121.0, 24.0}}, label: 'Flash banners', value: Flash banners, Focused
+                            Button, 0x10516d040, {{340.0, 3500.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x10516d160, {{44.0, 3537.0}, {333.0, 122.0}}, Focused
+                              Other, 0x105185300, {{44.0, 3537.0}, {333.0, 30.0}}, label: 'File loading:  ✅ test passed', Focused
+                                StaticText, 0x105185420, {{44.0, 3540.0}, {92.0, 24.0}}, label: 'File loading', value: File loading, Focused
+                                StaticText, 0x105185540, {{135.0, 3540.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x105185660, {{148.0, 3540.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a82130, {{44.0, 3575.0}, {333.0, 84.0}}, label: 'Block visibility:  ✅ test passed', Focused
+                                StaticText, 0x104a84b00, {{44.0, 3578.0}, {114.0, 24.0}}, label: 'Block visibility', value: Block visibility, Focused
+                                StaticText, 0x104a84c20, {{157.0, 3578.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a84d40, {{171.0, 3578.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x105185780, {{44.0, 3695.0}, {33.0, 19.0}}, Focused
+                            Other, 0x1051858a0, {{94.0, 3692.0}, {229.0, 24.0}}, label: 'Gif image', value: 4, Focused
+                              Other, 0x1051859c0, {{94.0, 3692.0}, {83.0, 24.0}}, label: 'Gif image', value: 4, Focused
+                                StaticText, 0x105185ae0, {{94.0, 3692.0}, {82.0, 24.0}}, label: 'Gif image', value: Gif image, Focused
+                            Button, 0x105185c00, {{340.0, 3694.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x105185d20, {{44.0, 3731.0}, {333.0, 122.0}}, Focused
+                              Other, 0x105185e40, {{44.0, 3731.0}, {333.0, 30.0}}, label: 'File loading:  ✅ test passed', Focused
+                                StaticText, 0x105185f60, {{44.0, 3734.0}, {92.0, 24.0}}, label: 'File loading', value: File loading, Focused
+                                StaticText, 0x105186080, {{135.0, 3734.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x1051861a0, {{148.0, 3734.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x1051862c0, {{44.0, 3769.0}, {333.0, 84.0}}, label: 'Block visibility:  ✅ test passed', Focused
+                                StaticText, 0x1051863e0, {{44.0, 3772.0}, {114.0, 24.0}}, label: 'Block visibility', value: Block visibility, Focused
+                                StaticText, 0x105186500, {{157.0, 3772.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x105186620, {{171.0, 3772.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x105186740, {{44.0, 3889.0}, {33.0, 19.0}}, Focused
+                            Other, 0x105186860, {{94.0, 3886.0}, {229.0, 24.0}}, label: 'Static image', value: 4, Focused
+                              Other, 0x105186980, {{94.0, 3886.0}, {108.0, 24.0}}, label: 'Static image', value: 4, Focused
+                                StaticText, 0x105186aa0, {{94.0, 3886.0}, {108.0, 24.0}}, label: 'Static image', value: Static image, Focused
+                            Button, 0x105186bc0, {{340.0, 3888.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x105186ce0, {{44.0, 3925.0}, {333.0, 122.0}}, Focused
+                              Other, 0x105186e00, {{44.0, 3925.0}, {333.0, 30.0}}, label: 'File loading:  ✅ test passed', Focused
+                                StaticText, 0x105186f20, {{44.0, 3928.0}, {92.0, 24.0}}, label: 'File loading', value: File loading, Focused
+                                StaticText, 0x105187040, {{135.0, 3928.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x105187160, {{148.0, 3928.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x1051929c0, {{44.0, 3963.0}, {333.0, 84.0}}, label: 'Block visibility:  ✅ test passed', Focused
+                                StaticText, 0x104b6b390, {{44.0, 3966.0}, {114.0, 24.0}}, label: 'Block visibility', value: Block visibility, Focused
+                                StaticText, 0x104ba6820, {{157.0, 3966.0}, {10.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104b6bdc0, {{171.0, 3966.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104ba7270, {{26.0, 4168.0}, {41.0, 24.0}}, Focused
+                            Other, 0x104b92dc0, {{26.0, 4121.0}, {333.0, 36.0}}, label: 'Error Monitoring', value: 2, Focused
+                              Other, 0x104a84e60, {{26.0, 4121.0}, {219.0, 36.0}}, label: 'Error Monitoring', value: 2, Focused
+                                StaticText, 0x104a84f80, {{26.0, 4121.0}, {219.0, 36.0}}, label: 'Error Monitoring', value: Error Monitoring, Focused
+                            Other, 0x104a850a0, {{84.0, 4169.0}, {40.0, 21.0}}, Focused
+                              StaticText, 0x104a851c0, {{91.0, 4170.0}, {26.0, 19.0}}, label: 'low', value: low, Focused
+                            Button, 0x104a852e0, {{141.0, 4170.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a85400, {{26.0, 4209.0}, {351.0, 175.0}}, Focused
+                              StaticText, 0x104a85520, {{26.0, 4212.0}, {336.0, 169.0}}, label: 'Unlike analytics tools, these services are used to track and measure errors on websites. Services monitor almost all user actions so that the error message is as complete as possible. Most often, if you turn these off, nothing will break.', value: Unlike analytics t..., Focused
+                            Other, 0x104a85640, {{44.0, 4419.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a85760, {{94.0, 4416.0}, {229.0, 24.0}}, label: 'Sentry', value: 4, Focused
+                              Other, 0x104a85880, {{94.0, 4416.0}, {59.0, 24.0}}, label: 'Sentry', value: 4, Focused
+                                StaticText, 0x104a859a0, {{94.0, 4416.0}, {59.0, 24.0}}, label: 'Sentry', value: Sentry, Focused
+                            Button, 0x104a85ac0, {{340.0, 4419.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a85be0, {{44.0, 4456.0}, {333.0, 68.0}}, Focused
+                              Other, 0x104a85d00, {{44.0, 4456.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a85e20, {{44.0, 4459.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a85f40, {{154.0, 4459.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a86060, {{168.0, 4459.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a86180, {{44.0, 4494.0}, {333.0, 30.0}}, label: 'Script execution:  ✅ test passed', Focused
+                                StaticText, 0x104a862a0, {{44.0, 4497.0}, {130.0, 24.0}}, label: 'Script execution', value: Script execution, Focused
+                                StaticText, 0x104a863c0, {{173.0, 4497.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a864e0, {{187.0, 4497.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x104a86600, {{44.0, 4559.0}, {33.0, 19.0}}, Focused
+                            Other, 0x104a86720, {{94.0, 4556.0}, {229.0, 24.0}}, label: 'Bugsnag', value: 4, Focused
+                              Other, 0x104a86840, {{94.0, 4556.0}, {77.0, 24.0}}, label: 'Bugsnag', value: 4, Focused
+                                StaticText, 0x104a86960, {{94.0, 4556.0}, {77.0, 24.0}}, label: 'Bugsnag', value: Bugsnag, Focused
+                            Button, 0x104a86a80, {{340.0, 4559.0}, {36.0, 20.0}}, label: 'close', Focused
+                            Other, 0x104a86ba0, {{44.0, 4596.0}, {333.0, 68.0}}, Focused
+                              Other, 0x104a86cc0, {{44.0, 4596.0}, {333.0, 30.0}}, label: 'Script loading:  ✅ test passed', Focused
+                                StaticText, 0x104a86de0, {{44.0, 4599.0}, {111.0, 24.0}}, label: 'Script loading', value: Script loading, Focused
+                                StaticText, 0x104a86f00, {{154.0, 4599.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x104a87020, {{168.0, 4599.0}, {130.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                              Other, 0x104a87140, {{44.0, 4634.0}, {333.0, 30.0}}, label: 'Script execution:  ✅ test passed', Focused
+                                StaticText, 0x104a87260, {{44.0, 4637.0}, {130.0, 24.0}}, label: 'Script execution', value: Script execution, Focused
+                                StaticText, 0x104a87380, {{173.0, 4637.0}, {11.0, 24.0}}, label: ':', value: : , Focused
+                                StaticText, 0x105192ae0, {{187.0, 4637.0}, {129.0, 24.0}}, label: '✅ test passed', value: ✅ test passed, Focused
+                            Other, 0x105192c00, {{0.0, 1304.0}, {402.0, 66.0}}, label: '100 points out of 100 (11 services, 22 checks)', value: 3, Focused
+                              Other, 0x105192d20, {{26.0, 1312.0}, {197.0, 33.0}}, value: 3, Focused
+                                StaticText, 0x105192e40, {{26.0, 1312.0}, {47.0, 33.0}}, label: '100', value: 100, Focused
+                                StaticText, 0x105192f60, {{78.0, 1319.0}, {50.0, 24.0}}, label: 'points', value: points, Focused
+                                StaticText, 0x105193080, {{132.0, 1319.0}, {48.0, 24.0}}, label: 'out of', value: out of, Focused
+                                StaticText, 0x1051931a0, {{179.0, 1319.0}, {35.0, 24.0}}, label: ' 100', value:  100, Focused
+                              StaticText, 0x105145ea0, {{26.0, 1342.0}, {6.0, 19.0}}, label: '(', value: (, Focused
+                              StaticText, 0x105145fc0, {{31.0, 1342.0}, {73.0, 19.0}}, label: '11 services', value: 11 services, Focused
+                              StaticText, 0x1051460e0, {{103.0, 1342.0}, {9.0, 19.0}}, label: ', ', value: , , Focused
+                              StaticText, 0x105146200, {{111.0, 1342.0}, {69.0, 19.0}}, label: '22 checks', value: 22 checks, Focused
+                              StaticText, 0x105199760, {{179.0, 1342.0}, {6.0, 19.0}}, label: ')', value: ), Focused
+                            Other, 0x105199bf0, {{26.0, 4845.0}, {351.0, 378.0}}, label: 'content information', Focused
+                              StaticText, 0x105199d10, {{26.0, 4848.0}, {121.0, 24.0}}, label: 'AdBlock Tester', value: AdBlock Tester, Focused
+                              StaticText, 0x105199e30, {{151.0, 4851.0}, {6.0, 20.0}}, label: '(', value: (, Focused
+                              StaticText, 0x105199f50, {{156.0, 4851.0}, {52.0, 20.0}}, label: 'version', value: version, Focused
+                              StaticText, 0x10519a070, {{207.0, 4851.0}, {5.0, 20.0}}, value:  , Focused
+                              StaticText, 0x10519a190, {{211.0, 4851.0}, {31.0, 20.0}}, label: '3.1.1', value: 3.1.1, Focused
+                              StaticText, 0x10519a2b0, {{241.0, 4851.0}, {6.0, 20.0}}, label: ')', value: ), Focused
+                              StaticText, 0x10519a3d0, {{26.0, 4877.0}, {349.0, 82.0}}, label: 'Want a stronger result? If any checks failed, your blocker is still letting some ads/trackers through.', value: Want a stronger re..., Focused
+                              StaticText, 0x10519a4f0, {{26.0, 4964.0}, {29.0, 24.0}}, label: '✅', value: ✅ , Focused
+                              StaticText, 0x10519a610, {{26.0, 4964.0}, {346.0, 53.0}}, label: 'Total Adblock performed best overall in our tests.', value: Total Adblock perf..., Focused
+                              StaticText, 0x10519a730, {{26.0, 5022.0}, {46.0, 24.0}}, label: 'Grab', value: Grab , Focused
+                              StaticText, 0x10519a850, {{71.0, 5022.0}, {114.0, 24.0}}, label: 'while it lasts!', value: while it lasts!, Focused
+                              StaticText, 0x10519a970, {{26.0, 5080.0}, {349.0, 140.0}}, label: 'Thank you for visiting AdBlock Tester. If you have any feedback or ideas for new features, feel free to reach out at whitematchmarketing@gmail.com.We're always looking to improve your experience.', value: Thank you for visi..., Focused
+                            Other, 0x10519aa90, {{26.0, 5249.0}, {351.0, 88.0}}, Focused
+                              StaticText, 0x10519abb0, {{26.0, 5250.0}, {338.0, 83.0}}, label: 'Website with ads, analytics trackers, metrics, error catchers. Check your blocker: AdBlock, AdBlock Plus, AdGuard, Ghostery, uBlock Origin, AdBlocker Ultimate…', value: Website with ads, ..., Focused
+                  Other, 0x10519af90, {{369.0, 146.0}, {30.0, 672.0}}, label: 'Barre de défilement verticale, 8 pages', value: 0 %
+                    Other, 0x10519b0b0, {{396.0, 808.0}, {3.0, 7.0}}
+                  Other, 0x10519b1d0, {{56.0, 841.0}, {290.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x10519b2f0, {{336.0, 868.0}, {7.0, 3.0}}
+                  Other, 0x10519b410, {{369.0, 146.0}, {30.0, 672.0}}, label: 'Barre de défilement verticale, 8 pages', value: 0 %
+                    Other, 0x10519b530, {{396.0, 808.0}, {3.0, 7.0}}
+                  Other, 0x10519b650, {{56.0, 841.0}, {290.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                    Other, 0x10519b770, {{336.0, 868.0}, {7.0, 3.0}}
+Path to element:
+ →Application, 0x104a6e230, pid: 19728, label: 'Nitroxyde'
+Query chain:
+ →Find: Target Application 'fr.nitroxyde.browser'
+  Output: {
+    Application, 0x104ba2650, pid: 19728, label: 'Nitroxyde'
+  }
