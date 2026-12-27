@@ -115,7 +115,9 @@ function render(s) {
   // Interrupteurs
   document.querySelectorAll('[data-k]').forEach(e => { const sw = e.classList.contains('sw') ? e : e.querySelector('.sw'); sw.classList.toggle('on', !!s[e.dataset.k]); });
   $('darkRow').hidden = !s.darkOk;
-  $('blk').textContent = (s.blocked || 0).toLocaleString('fr-FR') + ' publicités et traceurs bloqués au total';
+  // iPhone : cookies tiers déjà bloqués par WebKit, navigateur par défaut réservé aux applis validées par Apple
+  if (s.ios) document.querySelectorAll('[data-k=cookies3],[data-nx=defaultBrowser]').forEach(e => { e.hidden = true; });
+  $('blk').textContent = s.ios ? (s.rules ? s.rules.toLocaleString('fr-FR') + ' règles actives, renouvelées chaque jour' : 'Préparation des règles…') : (s.blocked || 0).toLocaleString('fr-FR') + ' publicités et traceurs bloqués au total';
   $('themes').replaceChildren(...s.themes.map(([id, n]) => h('button', { className: id === s.theme ? 'on' : '', textContent: n, onclick: () => id !== s.theme && nx('theme', { id }) })));
   $('zoom').replaceChildren(...[80, 90, 100, 115, 130, 150].map(v => h('option', { value: v, textContent: v + ' %', selected: v === s.zoom })));
   $('engine').replaceChildren(...s.engines.map(([id, n]) => h('option', { value: id, textContent: n, selected: id === s.engineId })));

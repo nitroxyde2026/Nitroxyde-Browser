@@ -1,0 +1,64 @@
+# Projet Xcode généré par XcodeGen (« xcodegen » dans ce dossier, après outils/preparer.sh)
+name: Nitroxyde
+options:
+  bundleIdPrefix: fr.nitroxyde
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Nitroxyde:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [web, filtres]
+      - path: App/web
+ type: folder
+      - path: App/filtres
+ type: folder
+    settings:
+      base:
+ PRODUCT_BUNDLE_IDENTIFIER: fr.nitroxyde.browser
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+ CFBundleDisplayName: Nitroxyde
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+ CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen:
+   UIColorName: Fond
+ UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [audio]
+ UIFileSharingEnabled: true
+ LSSupportsOpeningDocumentsInPlace: true
+ ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        NSCameraUsageDescription: Un site que tu visites demande la caméra (photo, appel vidéo).
+        NSMicrophoneUsageDescription: Un site que tu visites demande le micro (appel, message vocal).
+        NSPhotoLibraryAddUsageDescription: Enregistrer une image dans tes photos.
+  NitroxydeTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Nitroxyde
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Nitroxyde:
+    build:
+      targets:
+        Nitroxyde: all
+ NitroxydeTests: [test]
+    test:
+      targets: [NitroxydeTests]

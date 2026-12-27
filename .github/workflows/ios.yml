@@ -1,0 +1,70 @@
+name: Construire et tester l'application iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Préparer le projet
+ run: |
+          mkdir -p sortie
+   which xcodegen || brew install xcodegen
+          xcodebuild -version | tee sortie/journal.txt
+          bash ios/outils/preparer.sh 2>&1 | tee -a sortie/journal.txt
+
+      - name: Construire l'application (iPhone, sans signature)
+        run: |
+          set -o pipefail
+          cd ios
+   xcodebuild -project Nitroxyde.xcodeproj -scheme Nitroxyde -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > ../sortie/construction.txt 2>&1 || { grep -E "error:|warning: .*nearly" ../sortie/construction.txt | sort -u | tee -a ../sortie/journal.txt; exit 1; }
+   grep -E "warning:" ../sortie/construction.txt | sort -u | head -40 >> ../sortie/journal.txt || true
+   mkdir -p ipa/Payload && cp -R build/Build/Products/Release-iphoneos/Nitroxyde.app ipa/Payload/
+   (cd ipa && zip -qry ../../sortie/Nitroxyde-iOS.ipa Payload)
+          ls -l ../sortie | tee -a ../sortie/journal.txt
+
+      - name: Parcours dans le simulateur
+ run: |
+          cd ios
+   ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(l[-1])")
+          xcrun simctl list devices available | grep "$ID" | tee -a ../sortie/journal.txt
+          xcrun simctl boot "$ID" || true
+   xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array fr-FR || true
+   xcrun simctl spawn "$ID" log stream --predicate 'eventMessage CONTAINS "NX "' --style compact > ../sortie/appli.txt 2>&1 &
+   set +e
+          xcodebuild test -project Nitroxyde.xcodeproj -scheme Nitroxyde -destination "id=$ID" -derivedDataPath build -resultBundlePath res.xcresult > ../sortie/tests.txt 2>&1
+   CODE=$?
+   grep -E "error:|Test Case|NX " ../sortie/tests.txt | tee -a ../sortie/journal.txt
+          xcrun xcresulttool export attachments --path res.xcresult --output-path captures
+          python3 - <<'PY'
+          import json, os, shutil
+          for t in json.load(open('captures/manifest.json')):
+       for a in t.get('attachments', []):
+    n = a.get('suggestedHumanReadableName', '')
+    if n[:2].isdigit(): shutil.copy('captures/' + a['exportedFileName'], '../sortie/' + n.split('_')[0] + '.png')
+   PY
+   cd ../sortie && for f in *.png; do sips -Z 1100 "$f" >/dev/null; done
+   exit $CODE
+
+      # Résultats consultables sans compte : branche « ios-apercu », remplacée à chaque essai
+      - name: Enregistrer les captures et les journaux
+        if: always()
+ run: |
+          cd sortie && rm -f construction.txt.gz && gzip -f construction.txt tests.txt 2>/dev/null || true
+   [ -f Nitroxyde-iOS.ipa ] && shasum -a 256 Nitroxyde-iOS.ipa >> journal.txt && mv Nitroxyde-iOS.ipa "$RUNNER_TEMP/"
+   git init -q -b ios-apercu && git config user.name nitroxyde && git config user.email nitroxyde@users.noreply.github.com
+   git add -A && git commit -qm "Essai iOS ${GITHUB_SHA::7}"
+   git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-apercu

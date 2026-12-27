@@ -6,3 +6,9 @@ android/local.properties
 android/signature.properties
 *.jks
 *.keystore
+# iOS : fichiers copiés ou générés à la construction
+ios/App/web/
+ios/App/filtres/
+ios/App/Info.plist
+ios/*.xcodeproj/
+ios/build/
