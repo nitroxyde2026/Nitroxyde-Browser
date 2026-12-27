@@ -1,4 +1,4 @@
-const { WebContentsView } = require('electron');
+const { app, WebContentsView } = require('electron');
 const path = require('path');
 const store = require('./store');
 
@@ -19,7 +19,7 @@ const MUSIC = ['music', 'ytmusic', 'spotify', 'deezer'], AIS = ['chatgpt', 'gemi
 const MINW = { discord: 800, whatsapp: 720, spotify: 760, deezer: 900, ytmusic: 0, telegram: 0, chatgpt: 0, gemini: 0, claude: 0 };
 const MOBILE = { ytmusic: 700 };
 exports.DEFW = { discord: 600, whatsapp: 560, spotify: 560, deezer: 600 };   // largeur d'ouverture conseillée (mémorisée ensuite par service)
-const MOBILE_UA = `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Mobile Safari/537.36`;
+const MOBILE_UA = `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Mobile Safari/537.36 Nitroxyde/${app.getVersion()}`;
 const widths = new Map(), modes = new Map(), modeT = new Map();
 function fit(id, v) {
   const w = widths.get(v) || 440, s = store.get('settings'), user = (s.sideZoom || {})[id] || 1;
@@ -68,6 +68,7 @@ function createApp(id) {
   v.setBackgroundColor('#ffffff');
   v.webContents.setWindowOpenHandler(({ url }) => { api.createTab(url); return { action: 'deny' }; });
   const wc = v.webContents;
+  if (id === 'whatsapp') wc.setUserAgent(wc.session.getUserAgent().replace(/ Nitroxyde\/\S+/, ''));   // WhatsApp Web refuse tout nom ajouté après « Chrome »
   wc.on('focus', () => require('./popup').hide());
   wc.on('did-finish-load', () => fit(id, v));
   wc.on('did-navigate', () => fit(id, v));

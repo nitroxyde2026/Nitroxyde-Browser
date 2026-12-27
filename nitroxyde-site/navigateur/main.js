@@ -71,7 +71,9 @@ const state = { win: null, active: null, tabs: [], find: false, full: false, spa
 const closed = [];
 let nextId = 1;
 
-const load = (wc, url) => wc.loadURL(url).catch(() => {});
+// WhatsApp Web refuse tout nom de navigateur ajouté après « Chrome » : il reçoit l'identité du moteur seul
+const PLAIN = /^https:\/\/([\w-]+\.)*whatsapp\.com(\/|$)/i, uaFor = (wc, url) => { const u = wc.session.getUserAgent(); return PLAIN.test(url) ? u.replace(/ Nitroxyde\/\S+/, '') : u; };
+const load = (wc, url) => { const u = uaFor(wc, url); if (wc.getUserAgent() !== u) wc.setUserAgent(u); return wc.loadURL(url).catch(() => {}); };
 const page = name => createTab(PAGES + '#' + name);
 const zoom = (wc, d) => wc && wc.setZoomLevel(Math.max(-3, Math.min(5, wc.getZoomLevel() + d)));
 
@@ -416,7 +418,7 @@ function spawn(t) {
   });
   wc.on('before-input-event', keys);
   const nav = (e, url, inPlace, isMain) => { if ((e.isMainFrame ?? isMain) === false) return;   // un cadre (connexion Google, lecteur…) ne doit jamais remplacer la page
-    const c = clean(url, t.priv); if (c !== url) { e.preventDefault(); load(wc, c); } };
+    const c = clean(url, t.priv); if (c !== url || wc.getUserAgent() !== uaFor(wc, c)) { e.preventDefault(); load(wc, c); } };
   wc.on('will-navigate', nav);
   wc.on('will-redirect', nav);
   wc.on('did-start-navigation', (e, url, inPlace, isMain) => { if ((e.isMainFrame ?? isMain) && !(e.isSameDocument ?? inPlace)) { t.blocked = 0; paint(e.url || url); } });
@@ -572,8 +574,9 @@ function launchMode() {
 }
 app.whenReady().then(() => { LAUNCH = launchMode(); return splash.open(!LAUNCH && !net.isOnline()); }).then(() => {
   for (const p of [PART, PRIV]) guard(session.fromPartition(p));
-  // Identité « navigateur Chrome » : sans le mot Electron, Google, Discord ou WhatsApp acceptent la connexion plus souvent
-  const UA = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*nitroxyde[\s-]?(browser|navigation)\/\S+/i, '');
+  // Identité : moteur Chrome suivi de notre nom, comme Edge ou Opera. Se présenter comme « Chrome » tout court fait refuser la
+  // connexion par Google (« Ce navigateur ou cette application ne sont peut-être pas sécurisés »).
+  const UA = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*nitroxyde[\s-]?(browser|navigation)\/\S+/i, '') + ' Nitroxyde/' + app.getVersion();
   for (const p of [PART, PRIV, SIDE]) {
     const ses = session.fromPartition(p);
     ses.setUserAgent(UA); ses.setSpellCheckerEnabled(false);   // le correcteur orthographique coûte de la mémoire
