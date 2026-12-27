@@ -34,7 +34,7 @@ final class BrowserVC: UIViewController {
     private var update: Update?, checking = false, updError = "", lastPopup = Date.distantPast, lastCheck = Date.distantPast
     private let relay = Relay()
     private var barTop: Bool { store.bool("barTop", true) }
-    private var tab: Tab? { tabs.indices.contains(cur) ? tabs[cur] : nil }
+    private var shownTab: Tab? { tabs.indices.contains(cur) ? tabs[cur] : nil }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { th.light && intro == nil ? .darkContent : .lightContent }
 
@@ -63,7 +63,7 @@ final class BrowserVC: UIViewController {
  #if DEBUG
         if env["NX_SANSINTRO"] != nil { play = false }
  if let t = env["NX_THEME"] { setTheme(t, intro: false) }
-        if let u = env["NX_URL"], let x = URL(string: u) { tab?.web.load(URLRequest(url: x)) }
+        if let u = env["NX_URL"], let x = URL(string: u) { shownTab?.web.load(URLRequest(url: x)) }
         #else
         _ = env
         #endif
@@ -89,7 +89,7 @@ final class BrowserVC: UIViewController {
         icon(home, "house", "Accueil") { [weak self] in self?.goHome() }
         icon(reload, "arrow.clockwise", "Actualiser") { [weak self] in
             guard let s = self else { return }
-     if s.field.isFirstResponder { s.field.text = ""; s.suggest("") } else if let w = s.tab?.web { if w.isLoading { w.stopLoading() } else { w.reload() } }
+     if s.field.isFirstResponder { s.field.text = ""; s.suggest("") } else if let w = s.shownTab?.web { if w.isLoading { w.stopLoading() } else { w.reload() } }
  }
         icon(menuBtn, "ellipsis", "Menu") { [weak self] in self?.showMenu() }
         tabsBtn.accessibilityLabel = "Onglets"
@@ -212,9 +212,9 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
     func openTab(_ u: URL?, show: Bool = true, config: WKWebViewConfiguration? = nil) -> Tab {
         let t = Tab(makeWeb(config))
         t.watch = [
-            t.web.observe(\.estimatedProgress) { [weak self, weak t] _, _ in if let t, t === self?.tab { self?.showProgress() } },
-            t.web.observe(\.isLoading) { [weak self, weak t] _, _ in if let t, t === self?.tab { self?.showProgress() } },
-     t.web.observe(\.url) { [weak self, weak t] _, _ in if let t, t === self?.tab { self?.showURL() } },
+            t.web.observe(\.estimatedProgress) { [weak self, weak t] _, _ in if let t, t === self?.shownTab { self?.showProgress() } },
+            t.web.observe(\.isLoading) { [weak self, weak t] _, _ in if let t, t === self?.shownTab { self?.showProgress() } },
+     t.web.observe(\.url) { [weak self, weak t] _, _ in if let t, t === self?.shownTab { self?.showURL() } },
      t.web.observe(\.title) { [weak t] w, _ in if let t { t.title = t.isWeb ? (w.title?.isEmpty == false ? w.title! : t.host) : (w.title ?? "Nouvel onglet") } }]
  tabs.append(t)
         if config == nil { applyBlocker(t); if let u { t.web.load(URLRequest(url: u)) } else { local(t.web, "newtab.html") } }
@@ -223,7 +223,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
         return t
     }
     private func local(_ w: WKWebView, _ page: String) { w.loadFileURL(Web.page(page, stateJSON()), allowingReadAccessTo: Web.dir) }
-    private func goHome() { if let w = tab?.web { field.resignFirstResponder(); local(w, "newtab.html") } }
+    private func goHome() { if let w = shownTab?.web { field.resignFirstResponder(); local(w, "newtab.html") } }
     private func openSettings() {
         if let i = tabs.firstIndex(where: { $0.web.url?.lastPathComponent == "settings.html" }) { select(i); refreshPages() } else { local(openTab(nil).web, "settings.html") }
     }
@@ -248,7 +248,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
     private func count() { tabsBtn.setTitle("\(tabs.count)", for: .normal) }
     @objc private func longTabs(_ g: UILongPressGestureRecognizer) { if g.state == .began { UIImpactFeedbackGenerator(style: .medium).impactOccurred(); openTab(nil) } }
     private func showGrid() {
-        guard let t = tab else { return }
+        guard let t = shownTab else { return }
         field.resignFirstResponder()
         t.web.takeSnapshot(with: nil) { [weak self] img, _ in
      guard let s = self else { return }
@@ -272,14 +272,14 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
     // MARK: Barre d'adresse
     private func showURL() {
         guard !field.isFirstResponder else { return }
-        let t = tab, web = t?.isWeb ?? false, settings = t?.web.url?.lastPathComponent == "settings.html"
+        let t = shownTab, web = t?.isWeb ?? false, settings = t?.web.url?.lastPathComponent == "settings.html"
         field.text = web ? Web.host(t!.url) : ""
         field.attributedPlaceholder = NSAttributedString(string: settings ? "Réglages" : "Recherche ou adresse", attributes: [.foregroundColor: th.dim])
         lock.image = UIImage(systemName: !web ? "shield" : t!.url.hasPrefix("https") ? "lock.fill" : "lock.open.fill")
  lock.tintColor = !web ? th.ac : t!.url.hasPrefix("https") ? th.dim : UIColor(hex: 0xff8a8a)
     }
     private func showProgress() {
-        guard let w = tab?.web else { return }
+        guard let w = shownTab?.web else { return }
         reload.setImage(UIImage(systemName: w.isLoading || field.isFirstResponder ? "xmark" : "arrow.clockwise", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .medium)), for: .normal)
  progressW.constant = view.bounds.width * CGFloat(max(0.08, w.estimatedProgress))
  UIView.animate(withDuration: 0.25) { self.progress.alpha = w.isLoading ? 1 : 0; self.view.layoutIfNeeded() }
@@ -287,7 +287,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
     private func navigate(_ s: String) {
         guard let u = Web.resolve(s) else { return }
         field.resignFirstResponder()
- tab?.web.load(URLRequest(url: u))
+ shownTab?.web.load(URLRequest(url: u))
     }
     /// Favoris et historique (sur l'iPhone) tout de suite, puis suggestions de DuckDuckGo
     private func suggest(_ text: String) {
@@ -314,7 +314,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
 
     // MARK: Menu
     private func showMenu() {
- guard let t = tab else { return }
+ guard let t = shownTab else { return }
         let u = t.url, web = t.isWeb, h = Web.host(u)
  typealias R = Sheet.Row
         var page: [R] = [R(icon: "plus", title: "Nouvel onglet", run: { [weak self] in self?.openTab(nil) })]
@@ -439,7 +439,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
 
 // MARK: - Saisie et suggestions
 extension BrowserVC: UITextFieldDelegate, UITableViewDataSource, UITableViewDelegate {
-    func textFieldDidBeginEditing(_ f: UITextField) { f.text = tab?.isWeb == true ? tab!.url : ""; showProgress(); DispatchQueue.main.async { f.selectAll(nil) } }
+    func textFieldDidBeginEditing(_ f: UITextField) { f.text = shownTab?.isWeb == true ? shownTab!.url : ""; showProgress(); DispatchQueue.main.async { f.selectAll(nil) } }
     func textFieldDidEndEditing(_ f: UITextField) { sugSeq += 1; showSug([]); showURL(); showProgress() }
     func textFieldShouldReturn(_ f: UITextField) -> Bool { let s = f.text ?? ""; if !s.trimmingCharacters(in: .whitespaces).isEmpty { navigate(s) }; return true }
 
