@@ -1,0 +1,33 @@
+name: Renouveler les filtres du bloqueur iOS
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 4 * * *'
+  push:
+    paths: ['ios/outils/filtres.js', '.github/workflows/ios-filtres.yml']
+
+permissions:
+  contents: write
+
+concurrency: ios-filtres
+
+jobs:
+  filtres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Convertir et publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node ios/outils/filtres.js filtres
+          gh release view ios-filtres || gh release create ios-filtres --latest=false --title "Filtres du bloqueur iOS" --notes "Listes publiques converties pour WebKit, renouvelées chaque jour. Fichiers lus par l'application iPhone."
+          gh release upload ios-filtres filtres/regles-*.json --clobber
+          gh release upload ios-filtres filtres/infos.json --clobber
