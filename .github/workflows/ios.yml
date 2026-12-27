@@ -59,7 +59,6 @@ jobs:
 
       # Première publication de chaque version, seulement si tous les essais passent
       - name: Publier l'application
-        if: matrix.mac == 'macos-26'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -67,4 +66,4 @@ jobs:
           [ -n "$V" ]
           if gh release view "ios-v$V" > /dev/null 2>&1; then echo "Version $V déjà publiée"; exit 0; fi
           H=$(shasum -a 256 ios/ipa/Nitroxyde-iOS.ipa | cut -d' ' -f1)
-          gh release create "ios-v$V" ios/ipa/Nitroxyde-iOS.ipa --prerelease --latest=false --target "$GITHUB_SHA" --title "Nitroxyde pour iPhone et iPad $V (test)" --notes "Version de test non signée, pour iOS 16 ou plus récent. À installer avec AltStore ou Sideloadly et un identifiant Apple. SHA-256 : $H"
+          gh release create "ios-v$V" ios/ipa/Nitroxyde-iOS.ipa --prerelease --latest=false --target "$GITHUB_SHA" --title "Nitroxyde pour iPhone et iPad $V (test)" --notes "Version de test non signée, pour iOS 16 ou plus récent. À installer avec AltStore ou Sideloadly et un identifiant Apple. SHA-256 : $H" || gh release view "ios-v$V"

@@ -337,7 +337,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
  opts.append(R(icon: "paintpalette", title: "Thème", sub: Theme.name(th.id), run: { [weak self] in self?.showThemes() }))
         if web { opts.append(R(icon: "desktopcomputer", title: "Version pour ordinateur", on: t.desktop, run: { t.desktop.toggle(); t.web.reload() })) }
         opts.append(R(icon: "rectangle.topthird.inset.filled", title: "Barre d'adresse en haut", on: barTop, run: { [weak self] in guard let s = self else { return }; s.setOption("barTop", !s.barTop) }))
- opts.append(R(icon: "shield", title: "Bloquer pubs et traceurs", sub: blocker.rules > 0 ? "\(blocker.rules.formatted()) règles actives" : "Préparation des règles…", on: blocker.on, run: { [weak self] in
+ opts.append(R(icon: "shield", title: "Bloquer pubs et traceurs", sub: blocker.rules > 0 ? "\(blocker.rules.formatted(.number.locale(Locale(identifier: "fr_FR")))) règles actives" : "Préparation des règles…", on: blocker.on, run: { [weak self] in
      guard let s = self else { return }; s.setOption("adblock", !s.blocker.on); t.web.reload() }))
  if web, blocker.on { opts.append(R(icon: "shield.slash", title: "Bloquer sur " + h, sub: "À couper si ce site s'affiche mal", on: !blocker.isOff(h), run: { [weak self] in
      guard let s = self else { return }; s.blocker.setOff(h, !s.blocker.isOff(h)); s.applyBlocker(t); t.web.reload() })) }
