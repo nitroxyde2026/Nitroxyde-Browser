@@ -13,6 +13,9 @@ final class Parcours: XCTestCase {
     private func shot(_ n: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = n; a.lifetime = .keepAlways; add(a)
+        // Ce qui est réellement affiché, en texte
+        let t = XCTAttachment(string: app.debugDescription)
+ t.name = n; t.lifetime = .keepAlways; add(t)
     }
     private func text(_ s: String, _ t: TimeInterval = 20) -> Bool { app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch.waitForExistence(timeout: t) }
 
@@ -20,7 +23,7 @@ final class Parcours: XCTestCase {
  start(["NX_RAZ": "1"])
         sleep(3); shot("01-lancement")
         XCTAssertTrue(app.webViews.buttons["Réglages"].waitForExistence(timeout: 25), "nouvel onglet absent")
-        sleep(2); shot("02-nouvel-onglet")
+        sleep(14); shot("02-nouvel-onglet")
     }
     func test2ReglagesEtTheme() {
         start(["NX_SANSINTRO": "1"])
@@ -37,11 +40,11 @@ final class Parcours: XCTestCase {
         XCTAssertTrue(f.waitForExistence(timeout: 20))
         f.tap(); f.typeText("nitroxyde"); sleep(3); shot("05-suggestions")
         f.typeText(".fr\n"); sleep(8); shot("06-site")
-        app.buttons["Menu"].tap()
+        app.buttons["nx-Menu"].tap()
         XCTAssertTrue(app.staticTexts["Historique"].waitForExistence(timeout: 5), "menu absent")
         sleep(1); shot("07-menu")
         app.staticTexts["Nouvel onglet"].tap(); sleep(2)
-        app.buttons["Onglets"].tap()
+        app.buttons["nx-Onglets"].tap()
  XCTAssertTrue(app.staticTexts["2 onglets"].waitForExistence(timeout: 8), "sélecteur d'onglets absent")
         sleep(1); shot("08-onglets")
     }
@@ -54,7 +57,7 @@ final class Parcours: XCTestCase {
     }
     func test5Bloqueur() {
         start(["NX_SANSINTRO": "1"]); sleep(45)   // première compilation des règles
-        app.buttons["Menu"].tap(); sleep(2)
+        app.buttons["nx-Menu"].tap(); sleep(2)
         app.swipeUp(); sleep(1); shot("10-bloqueur")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'règles actives'")).firstMatch.exists, "règles non chargées")
  start(["NX_SANSINTRO": "1", "NX_URL": "https://adblock-tester.com/"]); sleep(30)

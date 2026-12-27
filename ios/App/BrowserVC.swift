@@ -49,21 +49,24 @@ final class BrowserVC: UIViewController {
         blocker.onChange = { [weak self] in self?.applyBlocker(); self?.refreshPages() }
  blocker.start()
 
- for u in store.strings("tabs") { openTab(URL(string: u), show: false) }
+ let env = ProcessInfo.processInfo.environment
+ var start = store.strings("tabs")
+ #if DEBUG
+ if let u = env["NX_URL"] { start = [u] }
+ #endif
+        for u in start { openTab(URL(string: u), show: false) }
         if tabs.isEmpty { openTab(nil, show: false) }
         select(max(0, min(store.int("tab", 0), tabs.count - 1)))
 
         let nc = NotificationCenter.default
  nc.addObserver(self, selector: #selector(leave), name: UIApplication.didEnterBackgroundNotification, object: nil)
         nc.addObserver(self, selector: #selector(back), name: UIApplication.willEnterForegroundNotification, object: nil)
-        let env = ProcessInfo.processInfo.environment
- let seen = store.str("launchSeen", "")
+        let seen = store.str("launchSeen", "")
         store.put("launchSeen", Web.version)
         var play = true
  #if DEBUG
         if env["NX_SANSINTRO"] != nil { play = false }
  if let t = env["NX_THEME"] { setTheme(t, intro: false) }
-        if let u = env["NX_URL"], let x = URL(string: u) { shownTab?.web.load(URLRequest(url: x)) }
         #else
         _ = env
         #endif
@@ -80,7 +83,7 @@ final class BrowserVC: UIViewController {
     // MARK: Interface
     private func icon(_ b: UIButton, _ name: String, _ label: String, _ f: @escaping () -> Void) {
         b.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)), for: .normal)
-        b.accessibilityLabel = label
+ b.accessibilityLabel = label; b.accessibilityIdentifier = "nx-" + label
         b.addAction(UIAction { _ in f() }, for: .touchUpInside)
         b.widthAnchor.constraint(equalToConstant: 42).isActive = true
         b.heightAnchor.constraint(equalToConstant: 44).isActive = true
@@ -92,7 +95,7 @@ final class BrowserVC: UIViewController {
      if s.field.isFirstResponder { s.field.text = ""; s.suggest("") } else if let w = s.shownTab?.web { if w.isLoading { w.stopLoading() } else { w.reload() } }
  }
         icon(menuBtn, "ellipsis", "Menu") { [weak self] in self?.showMenu() }
-        tabsBtn.accessibilityLabel = "Onglets"
+        tabsBtn.accessibilityLabel = "Onglets"; tabsBtn.accessibilityIdentifier = "nx-Onglets"
         tabsBtn.titleLabel?.font = .systemFont(ofSize: 13, weight: .bold)
         tabsBtn.layer.cornerRadius = 7; tabsBtn.layer.borderWidth = 2
         tabsBtn.addAction(UIAction { [weak self] _ in self?.showGrid() }, for: .touchUpInside)
@@ -209,7 +212,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
  return w
     }
     @discardableResult
-    func openTab(_ u: URL?, show: Bool = true, config: WKWebViewConfiguration? = nil) -> Tab {
+    func openTab(_ u: URL?, show: Bool = true, page: String = "newtab.html", config: WKWebViewConfiguration? = nil) -> Tab {
         let t = Tab(makeWeb(config))
         t.watch = [
             t.web.observe(\.estimatedProgress) { [weak self, weak t] _, _ in if let t, t === self?.shownTab { self?.showProgress() } },
@@ -217,7 +220,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
      t.web.observe(\.url) { [weak self, weak t] _, _ in if let t, t === self?.shownTab { self?.showURL() } },
      t.web.observe(\.title) { [weak t] w, _ in if let t { t.title = t.isWeb ? (w.title?.isEmpty == false ? w.title! : t.host) : (w.title ?? "Nouvel onglet") } }]
  tabs.append(t)
-        if config == nil { applyBlocker(t); if let u { t.web.load(URLRequest(url: u)) } else { local(t.web, "newtab.html") } }
+        if config == nil { applyBlocker(t); if let u { t.web.load(URLRequest(url: u)) } else { local(t.web, page) } }   // un seul chargement : WebKit perd le second s'il suit aussitôt
  if show { select(tabs.count - 1) }
         count()
         return t
@@ -225,7 +228,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
     private func local(_ w: WKWebView, _ page: String) { w.loadFileURL(Web.page(page, stateJSON()), allowingReadAccessTo: Web.dir) }
     private func goHome() { if let w = shownTab?.web { field.resignFirstResponder(); local(w, "newtab.html") } }
     private func openSettings() {
-        if let i = tabs.firstIndex(where: { $0.web.url?.lastPathComponent == "settings.html" }) { select(i); refreshPages() } else { local(openTab(nil).web, "settings.html") }
+        if let i = tabs.firstIndex(where: { $0.web.url?.lastPathComponent == "settings.html" }) { select(i); refreshPages() } else { openTab(nil, page: "settings.html") }
     }
     func select(_ i: Int) {
         guard tabs.indices.contains(i) else { return }

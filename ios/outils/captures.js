@@ -6,5 +6,5 @@ if (mode === 'simulateur') {
   console.log(d[k].find(x => /^iPhone \d+/.test(x.name)).udid);
 } else for (const t of JSON.parse(fs.readFileSync(path.join(from, 'manifest.json'), 'utf8'))) for (const a of t.attachments || []) {
   const n = a.suggestedHumanReadableName || '';
-  if (/^\d\d-/.test(n)) fs.copyFileSync(path.join(from, a.exportedFileName), path.join(to, n.split('_')[0] + '.png'));
+  if (/^\d\d-/.test(n)) fs.copyFileSync(path.join(from, a.exportedFileName), path.join(to, n.split('_')[0] + path.extname(a.exportedFileName)));
 }
