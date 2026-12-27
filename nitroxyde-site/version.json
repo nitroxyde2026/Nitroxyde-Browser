@@ -3,23 +3,23 @@
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
     "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.17.1/Nitroxyde-Browser-Setup-0.17.1.exe",
-    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.0/Nitroxyde-Browser-Android-1.6.0.apk"
+    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.1/Nitroxyde-Browser-Android-1.6.1.apk"
   },
   "sha256": {
     "win": "9574bd5ccdb85e91a1a73fe4eb18fc980bcb63752e293835f92ba08e2e85bc05",
-    "android": "ad497bdc4755e2af88b2bbaec65e9fb2d461a6a5d8dfa5bdb8e2bf59e726e5f4"
+    "android": "d9f35d25dbf6c98c4409f492ade4afc3ea2ad5e5c007beae0ac8548855b471a7"
   },
   "size": {
     "win": 147579294,
-    "android": 26721258
+    "android": 26721350
   },
   "android": {
-    "version": "1.6.0",
-    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.0/Nitroxyde-Browser-Android-1.6.0.apk",
+    "version": "1.6.1",
+    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.1/Nitroxyde-Browser-Android-1.6.1.apk",
     "page": "https://www.nitroxyde.fr/telecharger#android",
-    "sha256": "ad497bdc4755e2af88b2bbaec65e9fb2d461a6a5d8dfa5bdb8e2bf59e726e5f4",
-    "size": 26721258,
-    "notes": "Bloqueur de pubs beaucoup plus puissant : listes d’uBlock Origin, EasyList, Liste FR et AdGuard renouvelées automatiquement, pubs vidéo YouTube retirées, espaces publicitaires masqués, pop-ups de pub refermées. Un site s’affiche mal ? Menu ⋮ > « Bloquer sur ce site » pour couper le bloqueur seulemen"
+    "sha256": "d9f35d25dbf6c98c4409f492ade4afc3ea2ad5e5c007beae0ac8548855b471a7",
+    "size": 26721350,
+    "notes": "Connexion Google (YouTube, Gmail…) plus fiable : Nitroxyde se présente maintenant sous son propre nom, ce qui évite le message « Ce navigateur ou cette application ne sont peut-être pas sécurisés »."
   },
   "notes": "Correction : la connexion à un compte Google (YouTube, Gmail…) n’est plus refusée avec le message « Ce navigateur ou cette application ne sont peut-être pas sécurisés »."
 }
