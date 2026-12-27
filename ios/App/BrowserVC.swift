@@ -14,7 +14,11 @@ final class Tab {
 /// Évite que la page garde le navigateur en mémoire
 private final class Relay: NSObject, WKScriptMessageHandler {
     weak var to: BrowserVC?
-    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { if m.name == "nxMedia", let on = m.body as? Bool { to?.music.page(playing: on) } }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+ if m.name == "nxMedia", let on = m.body as? Bool { to?.music.page(playing: on) }
+ // Commandes : seulement depuis nos propres pages, jamais depuis un site
+        if m.name == "nxCmd", m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.protocol == "file", let w = m.webView, w.url?.isFileURL == true, let s = m.body as? String, s.hasPrefix("nx:"), let u = URL(string: s) { to?.command(u, w) }
+    }
 }
 
 /// Nitroxyde pour iPhone et iPad : même interface que sur Android. Pages dans WebKit, le moteur imposé par Apple.
@@ -196,7 +200,7 @@ row.topAnchor.constraint(equalTo: bar.topAnchor, constant: 6), row.bottomAnchor.
      c.preferences.isElementFullscreenEnabled = true
      // Identité : moteur de Safari suivi de notre nom, comme Firefox ou Edge sur iPhone
      c.applicationNameForUserAgent = "Version/\(UIDevice.current.systemVersion) Mobile/15E148 Safari/604.1 Nitroxyde/\(Web.version)"
-            c.userContentController.add(relay, name: "nxMedia")
+            c.userContentController.add(relay, name: "nxMedia"); c.userContentController.add(relay, name: "nxCmd")
         }
         let w = WKWebView(frame: host.bounds, configuration: c)
         w.navigationDelegate = self; w.uiDelegate = self

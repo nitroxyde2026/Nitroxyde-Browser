@@ -96,7 +96,7 @@ footer a{color:var(--ac);text-decoration:none}
 <script>
 const $ = id => document.getElementById(id);
 const h = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
-const nx = (cmd, args = {}) => { location.href = 'nx:' + cmd + '?' + new URLSearchParams(args); };
+const nx = (cmd, args = {}) => { const u = 'nx:' + cmd + '?' + new URLSearchParams(args), m = window.webkit?.messageHandlers?.nxCmd; if (m) m.postMessage(u); else location.href = u; };   // iOS : message direct
 let S = {};
 function render(s) {
   S = s;
