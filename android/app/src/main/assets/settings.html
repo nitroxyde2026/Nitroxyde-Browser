@@ -107,7 +107,7 @@ function render(s) {
   const u = s.update || {};
   $('upd').classList.toggle('new', !!u.version);
   $('ut').textContent = u.checking ? 'Recherche…' : u.version ? 'Nitroxyde ' + u.version + ' est disponible' : 'Nitroxyde est à jour';
-  $('un').textContent = u.version ? (u.notes || 'Installation en un geste, tes onglets et réglages sont gardés.') : u.error ? u.error : 'Vérification automatique, notification dès qu’une version sort.';
+  $('un').textContent = u.version ? (u.notes || 'Installation en un geste, tes onglets et réglages sont gardés.') : u.error ? u.error : s.ios ? 'Vérification automatique à l’ouverture.' : 'Vérification automatique, notification dès qu’une version sort.';
   $('ub').textContent = u.version ? 'Installer' : 'Vérifier';
   $('ub').className = u.version ? 'btn' : 'btn ghost';
   $('ub').onclick = () => nx(u.version ? 'install' : 'update');

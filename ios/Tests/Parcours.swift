@@ -57,12 +57,14 @@ final class Parcours: XCTestCase {
     }
     func test5Bloqueur() {
         start(["NX_SANSINTRO": "1"]); sleep(45)   // première compilation des règles
-        app.buttons["nx-Menu"].tap(); sleep(2)
-        app.swipeUp(); sleep(1); shot("10-bloqueur")
+        app.buttons["nx-Menu"].tap()
+        XCTAssertTrue(app.staticTexts["Historique"].waitForExistence(timeout: 8), "menu absent sur le nouvel onglet")
+        app.tables.firstMatch.swipeUp(); sleep(2); shot("10-bloqueur")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'règles actives'")).firstMatch.exists, "règles non chargées")
  start(["NX_SANSINTRO": "1", "NX_URL": "https://adblock-tester.com/"]); sleep(30)
- let s = app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS 'points out of'")).firstMatch
+ let s = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'points out of'")).firstMatch
         NSLog("NX score : %@", s.exists ? s.label : "introuvable"); shot("11-adblock-tester")
+        XCTAssertTrue(s.exists && s.label.contains("100 points out of 100"), "score du bloqueur insuffisant")
         start(["NX_SANSINTRO": "1", "NX_URL": "https://www.lefigaro.fr/"]); sleep(15); shot("12-lefigaro")
         start(["NX_SANSINTRO": "1", "NX_URL": "https://m.youtube.com/watch?v=dQw4w9WgXcQ"]); sleep(18); shot("13-youtube")
     }
