@@ -153,6 +153,7 @@ final class WebApps {
             Bitmap b = fetchBitmap(c[0], ua);
             if (b != null && b.getWidth() >= 48) { d.src = b; d.maskable = !c[2].isEmpty(); break; }
         }
+        d.app.start = startUrl(d.app.start);
         if (d.src == null && favicon != null && favicon.getWidth() >= 48) d.src = favicon;
         if (TextUtils.isEmpty(d.app.name)) d.app.name = Uri.parse(pageUrl).getHost();
         d.app.name = d.app.name.trim();
@@ -175,6 +176,15 @@ final class WebApps {
             if (x > 0) try { best = Math.max(best, Integer.parseInt(s.substring(0, x))); } catch (Exception ignored) { }
         }
         return best;
+    }
+
+    /**
+     * Adresse de départ sans paramètres de suivi (utm_…). Indispensable pour Spotify : son manifeste donne
+     * « /?utm_source=pwa_install », adresse pour laquelle il sert toujours sa version ordinateur, même à un téléphone.
+     */
+    static String startUrl(String u) {
+        String c = u == null ? null : Blocker.clean(u);
+        return c == null ? u : c;
     }
 
     static boolean sameSite(String a, String b) {

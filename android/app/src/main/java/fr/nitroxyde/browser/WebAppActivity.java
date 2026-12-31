@@ -136,7 +136,7 @@ public final class WebAppActivity extends Activity {
             if (app.start == null || !app.start.startsWith("http")) return false;
             if (app.name == null) app.name = Uri.parse(app.start).getHost();
         }
-        name = app.name; start = app.start;
+        name = app.name; start = WebApps.startUrl(app.start);   // répare aussi les applis installées avant la 1.6.2
         bg = WebApps.color(app.bg, 0xFF0F0F12);
         theme = WebApps.color(app.theme, bg);
         icon = WebApps.icon(this, id);

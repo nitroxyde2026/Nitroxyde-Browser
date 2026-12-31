@@ -1,1 +1,1 @@
-Connexion Google (YouTube, Gmail…) plus fiable : Nitroxyde se présente maintenant sous son propre nom, ce qui évite le message « Ce navigateur ou cette application ne sont peut-être pas sécurisés ».
+Spotify installé comme appli s'ouvre maintenant en version mobile, plus en version ordinateur. Les applis déjà installées sont corrigées toutes seules.
