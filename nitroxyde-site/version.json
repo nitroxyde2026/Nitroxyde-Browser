@@ -3,23 +3,23 @@
   "url": "https://nitroxyde.fr/telecharger",
   "files": {
     "win": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/v0.17.1/Nitroxyde-Browser-Setup-0.17.1.exe",
-    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.1/Nitroxyde-Browser-Android-1.6.1.apk"
+    "android": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.2/Nitroxyde-Browser-Android-1.6.2.apk"
   },
   "sha256": {
     "win": "9574bd5ccdb85e91a1a73fe4eb18fc980bcb63752e293835f92ba08e2e85bc05",
-    "android": "d9f35d25dbf6c98c4409f492ade4afc3ea2ad5e5c007beae0ac8548855b471a7"
+    "android": "b534764fadc7619eef5e7963fec3a557342d4e55d11412823a861e81b6521dc2"
   },
   "size": {
     "win": 147579294,
-    "android": 26721350
+    "android": 26721742
   },
   "android": {
-    "version": "1.6.1",
-    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.1/Nitroxyde-Browser-Android-1.6.1.apk",
+    "version": "1.6.2",
+    "file": "https://github.com/nitroxyde2026/Nitroxyde-Browser/releases/download/android-v1.6.2/Nitroxyde-Browser-Android-1.6.2.apk",
     "page": "https://www.nitroxyde.fr/telecharger#android",
-    "sha256": "d9f35d25dbf6c98c4409f492ade4afc3ea2ad5e5c007beae0ac8548855b471a7",
-    "size": 26721350,
-    "notes": "Connexion Google (YouTube, Gmail…) plus fiable : Nitroxyde se présente maintenant sous son propre nom, ce qui évite le message « Ce navigateur ou cette application ne sont peut-être pas sécurisés »."
+    "sha256": "b534764fadc7619eef5e7963fec3a557342d4e55d11412823a861e81b6521dc2",
+    "size": 26721742,
+    "notes": "Spotify installé comme appli s'ouvre maintenant en version mobile, plus en version ordinateur. Les applis déjà installées sont corrigées toutes seules."
   },
   "notes": "Correction : la connexion à un compte Google (YouTube, Gmail…) n’est plus refusée avec le message « Ce navigateur ou cette application ne sont peut-être pas sécurisés »."
 }
